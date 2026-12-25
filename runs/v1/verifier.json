@@ -4,7 +4,10 @@
  "rounds": 3,
  "parents": 4,
  "round": 2,
- "job": null,
+ "job": {
+  "id": "v1-r2",
+  "ref": "asicgen-verifier"
+ },
  "jobs": [
   {
    "id": "v1-r0",
