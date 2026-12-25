@@ -11,7 +11,7 @@ Status: in progress. See the README for setup.
 | Chip-level evaluator and hidden protocols | Working |
 | Architect agent | Working. First live round gave 3 valid instruction sets of 8, the best at cost 92,996 (120k without new instructions, 52k mined) |
 | Verifier agent | Written and tested on handwritten models, no live run yet |
-| Coder training | Done. On 40 held-out designs it solves 27, up from 14. FIFO and UART run in progress |
+| Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 32 correct in round 0, and 12 answers hit the 8,000-token limit. Repair round 1 is running |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Layout | Flow runs on GitHub Actions (`layout/`), first run in progress. No optimizer yet |
 
