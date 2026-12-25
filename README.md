@@ -40,6 +40,16 @@ python -m asicgen.controller my-run step
 
 The architect runs the same way with `python -m asicgen.architect my-arch start`.
 
+The verifier writes test suites, which can then grade the coder:
+
+```bash
+python -m asicgen.verifier my-tests start --modules sync_fifo uart_tx
+```
+
+```bash
+python -m asicgen.controller my-run start --modules sync_fifo uart_tx --suites my-tests
+```
+
 ## Layout
 
 | Path | Contents |
@@ -49,5 +59,6 @@ The architect runs the same way with `python -m asicgen.architect my-arch start`
 | `asicgen/kaggle.py`, `worker/` | Batch inference on Kaggle GPUs |
 | `asicgen/coder.py`, `controller.py` | RTL coder prompts and the generate, grade, repair loop |
 | `asicgen/architect.py`, `isa.py`, `chip.py` | Architect agent and the checks on its instruction sets and chip specs |
+| `asicgen/verifier.py`, `suite.py`, `sandbox.py` | Verification agent, frozen test suites and the sandbox for generated models |
 | `runs/` | State and results of each run |
 | `contracts/` | Module contracts with reference models and test scenarios |

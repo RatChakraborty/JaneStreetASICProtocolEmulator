@@ -10,7 +10,8 @@ Status: in progress. See the README for setup.
 | Kaggle worker, coder agent and controller | Written, live run at repair round 1 |
 | Chip-level evaluator and hidden protocols | Not started |
 | Architect agent | Written, first live run in progress |
-| Verifier agent, coder training, layout, Track B | Not started |
+| Verifier agent | Written and tested on handwritten models, no live run yet |
+| Coder training, layout, Track B | Not started |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -106,6 +107,32 @@ First live coder round (untuned Qwen2.5-Coder-7B, 16 samples per module): 28 of 
 
 Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
 `ESCALATE` to a larger coder and then to the architect.
+
+The verifier (`asicgen/verifier.py`) turns a contract into a frozen test suite without
+seeing any RTL:
+
+1. The 32B model writes several independent Python reference models, each with its own
+   test inputs. The coder uses a different model size, so the two share fewer mistakes.
+2. Each reference model runs in a sandbox on the same inputs, which are standard
+   sequences (random, single pulses, resets in mid-operation) plus the written ones.
+3. Models that agree on every output form a group. The largest group wins if it has at
+   least 3 votes and twice the votes of the next. A corrected model replaces its original
+   and all corrections of one model share one vote, so feedback cannot buy a majority.
+4. Models that disagree are shown the shortest input sequence that separates them, told
+   that either can be wrong, and asked to decide from the contract's text.
+5. Bugs are injected into the winning model. The suite is accepted if the tests catch at
+   least 80% of them. No correct RTL is needed for this.
+6. Two groups with 3 or more votes each at the end mark the contract as ambiguous. The
+   separating inputs are recorded for the architect.
+
+The suite stores expected outputs as data, so grading RTL never runs generated Python.
+`check` runs a suite against the coder's samples (the RTL-scenario matrix below), and
+`calibrate` compares it with the handwritten contracts. Neither result reaches a prompt.
+
+With the handwritten FIFO and UART models, the standard sequences alone catch 16 of 16
+and 15 of 17 bugs injected into known-good RTL, the same as the handwritten tests.
+
+Known limit: agreement does not detect a mistake that most samples share.
 
 ## 3. Test validation
 
