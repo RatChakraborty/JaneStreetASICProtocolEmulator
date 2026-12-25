@@ -12,6 +12,11 @@
    "name": "data",
    "seconds": 100,
    "ok": true
+  },
+  {
+   "name": "baseline test",
+   "seconds": 69,
+   "ok": true
   }
  ],
  "losses": [],
@@ -19,9 +24,32 @@
   "2026-12-25T07:58:48Z Using NVIDIA L4 with 22 GB (1.71 units/hour), 4-bit base model.",
   "2026-12-25T08:00:25Z setup finished in 74 s",
   "2026-12-25T08:02:07Z 7334 training examples, 40 held-out problems, dropped {\"not verified\": 10104, \"not exactly one module\": 1534, \"breaks our RTL rules\": 110, \"duplicate\": 130, \"evaluation module\": 1, \"name used in held-out set\": 900}",
-  "2026-12-25T08:02:07Z data finished in 100 s"
+  "2026-12-25T08:02:07Z data finished in 100 s",
+  "2026-12-25T08:03:17Z baseline test finished in 69 s"
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T08:02:08Z"
+ "updated": "2026-12-25T08:03:17Z",
+ "before": {
+  "held_out": 40,
+  "held_out_answered": 40,
+  "held_out_correct": 14,
+  "modules": {
+   "sync_fifo": {
+    "tries": 8,
+    "compile": 4,
+    "correct": 0,
+    "mean_correctness": 0.102,
+    "best": 0.636
+   },
+   "uart_tx": {
+    "tries": 8,
+    "compile": 7,
+    "correct": 0,
+    "mean_correctness": 0.029,
+    "best": 0.077
+   }
+  },
+  "seconds": 119.69706726074219
+ }
 }
