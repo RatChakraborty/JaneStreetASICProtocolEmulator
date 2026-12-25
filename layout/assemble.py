@@ -13,6 +13,12 @@ MACRO = "RM_IHPSG13_1P_256x16_c2_bm_bist"
 PINS = [f"{k}[{i}]" for k in ("ui", "uo", "uio") for i in range(8)]
 
 
+# Wire values for the estimates before routing, in kOhm and pF per um. The process setup leaves them empty, so the
+# flow uses the technology file, whose 0.09 fF per um leaves out coupling. A routed design has 0.177 (tools/wire_rc.py),
+# and with the lower value the optimizer stopped 5.5 ns too early. Resistance is 0.103 Ohm per square at 0.2 um.
+WIRES = {"*": {f"Metal{i}": {"res": 5.15e-4, "cap": 1.8e-4} for i in (2, 3, 4)}}
+
+
 def open_supply_gap(lef):
     """The macro's abstract without the blocked strip between its two supply columns.
 
@@ -34,6 +40,8 @@ def config(spec):
     c["MACROS"][MACRO]["instances"] = {k: dict(location=xy, orientation="FS") for k, xy in spec["memories"].items()}
     c["MACROS"][MACRO]["lef"] = [f"dir::{MACRO}.lef"]
     c["PDN_MACRO_CONNECTIONS"] = [f"{k} VPWR VGND {rail} VSS!" for k in spec["memories"] for rail in ("VDD!", "VDDARRAY!")]
+    c["LAYERS_RC"] = WIRES
+    c["SIGNAL_WIRE_RC_LAYERS"] = c["CLOCK_WIRE_RC_LAYERS"] = ["Metal2", "Metal3", "Metal4"]
     c.update(spec.get("config", {}))
     return c
 

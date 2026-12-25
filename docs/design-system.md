@@ -11,9 +11,10 @@ Status: in progress. See the README for setup.
 | Chip-level evaluator and hidden protocols | Working |
 | Architect agent | Instruction set done after three rounds, at cost 92,288 (120k without new instructions, 52k mined). Block plan being redone in a new format, because none of the first 8 plans was valid |
 | Verifier agent | Written and tested on handwritten models, no live run yet |
-| Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The 32B model gets the same task next |
+| Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The untuned 32B model wrote 2 correct FIFOs in 16 tries and no correct UART in 48 |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
-| Layout | Flow runs on GitHub Actions (`layout/`), first run in progress. No optimizer yet |
+| Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
+| Layout | The four-lane design routes with 0 errors, passes the power check and matches its circuit. Worst-case timing fails so far, because the flow underestimated wires. Variants run side by side on GitHub Actions (`layout/`) |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)

@@ -5,11 +5,8 @@
  "samples": 8,
  "rounds": 3,
  "parents": 2,
- "round": 2,
- "job": {
-  "id": "prog-b-r2",
-  "ref": "asicgen-programmer"
- },
+ "round": 3,
+ "job": null,
  "jobs": [
   {
    "id": "prog-b-r0",
@@ -826,6 +823,436 @@
      ]
     }
    }
+  },
+  {
+   "id": "prog-b-r2",
+   "log": {
+    "engine": "vllm",
+    "seconds": {
+     "installed": 272,
+     "done": 2384
+    },
+    "finish": {
+     "ps2_rx/new": [
+      [
+       "stop",
+       397
+      ],
+      [
+       "stop",
+       503
+      ]
+     ],
+     "ps2_rx/b31562ed4a": [
+      [
+       "stop",
+       423
+      ],
+      [
+       "stop",
+       435
+      ],
+      [
+       "stop",
+       473
+      ]
+     ],
+     "ps2_rx/e999123505": [
+      [
+       "stop",
+       1137
+      ],
+      [
+       "stop",
+       1095
+      ],
+      [
+       "stop",
+       1037
+      ]
+     ],
+     "i2s_tx/new": [
+      [
+       "stop",
+       451
+      ],
+      [
+       "stop",
+       422
+      ]
+     ],
+     "i2s_tx/869af637cb": [
+      [
+       "stop",
+       745
+      ],
+      [
+       "stop",
+       706
+      ],
+      [
+       "stop",
+       695
+      ]
+     ],
+     "i2s_tx/f105d5d54e": [
+      [
+       "stop",
+       480
+      ],
+      [
+       "stop",
+       489
+      ],
+      [
+       "stop",
+       472
+      ]
+     ],
+     "dmx_tx/new": [
+      [
+       "stop",
+       454
+      ],
+      [
+       "stop",
+       379
+      ]
+     ],
+     "dmx_tx/eb4e5c8a7c": [
+      [
+       "stop",
+       586
+      ],
+      [
+       "stop",
+       492
+      ],
+      [
+       "stop",
+       518
+      ]
+     ],
+     "dmx_tx/c9267c479b": [
+      [
+       "stop",
+       1411
+      ],
+      [
+       "stop",
+       1037
+      ],
+      [
+       "stop",
+       571
+      ]
+     ],
+     "mdio_read/new": [
+      [
+       "stop",
+       645
+      ],
+      [
+       "stop",
+       618
+      ]
+     ],
+     "mdio_read/6af96bf511": [
+      [
+       "stop",
+       678
+      ],
+      [
+       "stop",
+       725
+      ],
+      [
+       "stop",
+       699
+      ]
+     ],
+     "mdio_read/df09c795d2": [
+      [
+       "stop",
+       766
+      ],
+      [
+       "stop",
+       746
+      ],
+      [
+       "stop",
+       748
+      ]
+     ],
+     "lin_header/new": [
+      [
+       "stop",
+       535
+      ],
+      [
+       "stop",
+       782
+      ]
+     ],
+     "lin_header/34d368e476": [
+      [
+       "stop",
+       922
+      ],
+      [
+       "stop",
+       628
+      ],
+      [
+       "length",
+       2500
+      ]
+     ],
+     "lin_header/77b2b8b270": [
+      [
+       "stop",
+       652
+      ],
+      [
+       "stop",
+       732
+      ],
+      [
+       "stop",
+       679
+      ]
+     ],
+     "quadrature/new": [
+      [
+       "stop",
+       322
+      ],
+      [
+       "stop",
+       474
+      ]
+     ],
+     "quadrature/d607f302d5": [
+      [
+       "stop",
+       479
+      ],
+      [
+       "stop",
+       645
+      ],
+      [
+       "stop",
+       837
+      ]
+     ],
+     "quadrature/931b9e47a1": [
+      [
+       "stop",
+       688
+      ],
+      [
+       "stop",
+       650
+      ],
+      [
+       "stop",
+       683
+      ]
+     ],
+     "dht_read/new": [
+      [
+       "stop",
+       325
+      ],
+      [
+       "stop",
+       510
+      ]
+     ],
+     "dht_read/e582a1931f": [
+      [
+       "length",
+       2500
+      ],
+      [
+       "stop",
+       624
+      ],
+      [
+       "stop",
+       572
+      ]
+     ],
+     "dht_read/643f86cf62": [
+      [
+       "stop",
+       497
+      ],
+      [
+       "stop",
+       532
+      ],
+      [
+       "stop",
+       559
+      ]
+     ],
+     "qspi_read/new": [
+      [
+       "stop",
+       1205
+      ],
+      [
+       "stop",
+       1058
+      ]
+     ],
+     "qspi_read/11e06a552b": [
+      [
+       "stop",
+       1013
+      ],
+      [
+       "stop",
+       1024
+      ],
+      [
+       "stop",
+       996
+      ]
+     ],
+     "qspi_read/f9ec180755": [
+      [
+       "stop",
+       641
+      ],
+      [
+       "stop",
+       640
+      ],
+      [
+       "stop",
+       639
+      ]
+     ],
+     "lcd8080/new": [
+      [
+       "stop",
+       387
+      ],
+      [
+       "stop",
+       240
+      ]
+     ],
+     "lcd8080/4bcde556a1": [
+      [
+       "stop",
+       596
+      ],
+      [
+       "stop",
+       467
+      ],
+      [
+       "stop",
+       434
+      ]
+     ],
+     "lcd8080/7b7d216927": [
+      [
+       "stop",
+       605
+      ],
+      [
+       "stop",
+       391
+      ],
+      [
+       "stop",
+       638
+      ]
+     ],
+     "wiegand_tx/new": [
+      [
+       "stop",
+       1002
+      ],
+      [
+       "stop",
+       941
+      ]
+     ],
+     "wiegand_tx/2fd2152268": [
+      [
+       "stop",
+       813
+      ],
+      [
+       "stop",
+       975
+      ],
+      [
+       "stop",
+       939
+      ]
+     ],
+     "wiegand_tx/f842a040c5": [
+      [
+       "stop",
+       791
+      ],
+      [
+       "stop",
+       763
+      ],
+      [
+       "stop",
+       747
+      ]
+     ],
+     "uart_duplex/new": [
+      [
+       "stop",
+       557
+      ],
+      [
+       "stop",
+       713
+      ]
+     ],
+     "uart_duplex/e2b537869e": [
+      [
+       "stop",
+       609
+      ],
+      [
+       "stop",
+       627
+      ],
+      [
+       "stop",
+       595
+      ]
+     ],
+     "uart_duplex/102b6f31c7": [
+      [
+       "stop",
+       554
+      ],
+      [
+       "stop",
+       655
+      ],
+      [
+       "stop",
+       554
+      ]
+     ]
+    }
+   }
   }
  ],
  "tasks": {
@@ -997,6 +1424,90 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 82: 'add r1, r1, 256': 256 = 256 is outside -64..63"
+   },
+   {
+    "id": "50e8dd9369",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin CLK ui3\npin DAT ui4\n\nreg data r1\nreg parity r2\nreg bit_count r3\nreg received_byte r4\nreg error_flag r5\nreg temp r6\n\nstart:\n  li received_byte, 0\n  li parity, 0\n  li bit_count, 0\n  li error_flag, 0\n  wait CLK, 1\n  jmp listen_for_start_bit\n\nlisten_for_start_bit:\n  wait CLK, 0\n  in temp, CLK\n  bz temp, process_start_bit\n  jmp listen_for_start_bit\n\nprocess_start_bit:\n  wait CLK, 1\n  li bit_count, 0\n  li data, 0\n  li parity, 0\n  jmp read_data_bits\n\nread_data_bits:\n  wait CLK, 0\n  in temp, DAT\n  add data, data, data\n  or data, data, temp\n  xor parity, parity, temp\n  wait CLK, 1\n  add bit_count, bit_count, 1\n  li temp, 8\n  eq temp, bit_count, temp\n  bz temp, read_data_bits\n  jmp check_parity_bit\n\ncheck_parity_bit:\n  wait CLK, 0\n  in temp, DAT\n  xor parity, parity, temp\n  wait CLK, 1\n  bz parity, parity_correct\n  li error_flag, 1\n\nparity_correct:\n  wait CLK, 0\n  in temp, DAT\n  wait CLK, 1\n  bz temp, stop_bit_correct\n  li error_flag, 1\n\nstop_bit_correct:\n  wait CLK, 1\n  li temp, 256\n  andn temp, error_flag, temp\n  add received_byte, received_byte, temp\n  push received_byte\n  jmp start",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 231200,
+    "words": 47,
+    "feedback": "On the chip, a checker reports: host received [1, 1, 1, 1]\nThis was 231200 clocks after the start. The host had received [1, 1, 1, 1]."
+   },
+   {
+    "id": "6346e342e9",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin CLK ui0\npin DAT ui1\n\nreg data r1\nreg parity r2\nreg bit_count r3\nreg error r4\n\ninit:\n  li r4, 0           ; Clear error flag\n  wait CLK, 1        ; Wait for CLK to be high (idle)\n  jmp wait_start_bit\n\nreceive_frame:\n  li data, 0         ; Clear data register\n  li parity, 0       ; Clear parity register\n  li bit_count, 8    ; Set bit count to 8 for 8 data bits\n\nreceive_bit:\n  wait CLK, 0        ; Wait for CLK to be low\n  in r0, DAT t       ; Read DAT bit on the same clock\n  and r5, r0, 1      ; Extract the bit\n  add data, data, data\n  or data, data, r5  ; Shift data left and add new bit\n  xor parity, parity, r5 ; Update parity\n  wait CLK, 1        ; Wait for CLK to be high again\n  djnz bit_count, receive_bit\n\nreceive_parity:\n  wait CLK, 0        ; Wait for CLK to be low\n  in r0, DAT t       ; Read DAT bit on the same clock\n  and r5, r0, 1      ; Extract the bit\n  xor parity, parity, r5 ; Update parity\n  wait CLK, 1        ; Wait for CLK to be high again\n\nreceive_stop_bit:\n  wait CLK, 0        ; Wait for CLK to be low\n  wait CLK, 1        ; Wait for CLK to be high (stop bit)\n\ncheck_parity:\n  ltu r5, parity, 1  ; Check if parity is odd (should be 1 for odd parity)\n  bz r5, parity_ok   ; If zero, parity is correct\n  add data, data, 256 ; Add 256 to data if parity is incorrect\nparity_ok:\n  push data          ; Send the data to the host\n  jmp wait_start_bit ; Wait for the next frame\n\nwait_start_bit:\n  wait CLK, 1        ; Wait for CLK to be high (idle)\n  wait CLK, 0        ; Wait for CLK to be low (start bit)\n  jmp receive_frame  ; Start receiving the frame",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 2: 'pin CLK ui0': ui0 belongs to the host link"
+   },
+   {
+    "id": "3ffa054a19",
+    "parent": "b31562ed4a",
+    "round": 2,
+    "source": "lane 0\npin CLK uio0\npin DAT uio1\n\nreg byte r1\nreg parity r2\nreg bitcount r3\nreg temp r4\n\nstart:\n  li byte, 0\n  li parity, 0\n  li bitcount, 0\n  wait CLK, 1\n  adv 300          ; Ensure pins are idle within 300 clocks\n  jmp wait_clk_low\n\nreceive_bit:\n  in temp, DAT t    ; Read DAT on falling CLK\n  add parity, parity, temp\n  and temp, temp, 1\n  shl byte, byte, 1\n  or byte, byte, temp\n  add bitcount, bitcount, 1 ; Increment bitcount by 1\n  wait CLK, 1\n  jmp wait_clk_low\n\nwait_clk_low:\n  wait CLK, 0\n  bz bitcount, receive_bit\n  jmp check_parity\n\ncheck_parity:\n  mov parity, parity, byte\n  and parity, parity, 1\n  xor parity, parity, 1\n  wait CLK, 1\n  in temp, DAT t    ; Read parity bit\n  xor parity, parity, temp\n  wait CLK, 1\n  jmp read_stop_bit\n\nread_stop_bit:\n  wait CLK, 0\n  in temp, DAT t    ; Read stop bit\n  bz temp, error_parity\n  li temp, 1\n  jmp end_frame\n\nerror_parity:\n  li temp, 257\n\nend_frame:\n  add byte, byte, temp\n  push byte\n  wait CLK, 1\n  li byte, 0\n  li parity, 0\n  li bitcount, 0\n  jmp wait_clk_low",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 231200,
+    "words": 42,
+    "feedback": "On the chip, a checker reports: host received [257, 1, 257, 1, 257, 1, 1, 257, 1, 1, 1, 257, 257, 257]\nThis was 231200 clocks after the start. The host had received [257, 1, 257, 1, 257, 1, 1, 257, 1, 1, 1, 257, 257, 257]."
+   },
+   {
+    "id": "9c594ea304",
+    "parent": "b31562ed4a",
+    "round": 2,
+    "source": "lane 0\npin CLK uio0\npin DAT uio1\n\nreg byte r1\nreg parity r2\nreg bitcount r3\nreg temp r4\n\nstart:\n  li byte, 0\n  li parity, 0\n  li bitcount, 0\n  wait CLK, 1\n  adv 300          ; Ensure pins are idle within 300 clocks\n  jmp wait_clk_low\n\nreceive_bit:\n  in temp, DAT t    ; Read DAT on falling CLK\n  add parity, parity, temp\n  and temp, temp, 1\n  shl byte, byte, 1\n  or byte, byte, temp\n  add bitcount, bitcount, 1\n  wait CLK, 1\n  jmp wait_clk_low\n\nwait_clk_low:\n  wait CLK, 0\n  bz bitcount, receive_bit\n  jmp check_parity\n\ncheck_parity:\n  mov parity, parity, byte\n  and parity, parity, 1\n  xor parity, parity, 1\n  wait CLK, 1\n  in temp, DAT t    ; Read parity bit\n  xor parity, parity, temp\n  wait CLK, 1\n  jmp read_stop_bit\n\nread_stop_bit:\n  wait CLK, 0\n  in temp, DAT t    ; Read stop bit\n  bz temp, error_parity\n  li temp, 1\n  jmp end_frame\n\nerror_parity:\n  li temp, 257\n\nend_frame:\n  add byte, byte, temp\n  push byte\n  wait CLK, 1\n  li byte, 0\n  li parity, 0\n  li bitcount, 0\n  jmp wait_clk_low",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 231200,
+    "words": 42,
+    "feedback": "On the chip, a checker reports: host received [257, 1, 257, 1, 257, 1, 1, 257, 1, 1, 1, 257, 257, 257]\nThis was 231200 clocks after the start. The host had received [257, 1, 257, 1, 257, 1, 1, 257, 1, 1, 1, 257, 257, 257]."
+   },
+   {
+    "id": "ce2ec25a45",
+    "parent": "b31562ed4a",
+    "round": 2,
+    "source": "lane 0\npin CLK uio0\npin DAT uio1\n\nreg byte r1\nreg parity r2\nreg bitcount r3\nreg temp r4\n\nstart:\n  li byte, 0\n  li parity, 0\n  li bitcount, 0\n  wait CLK, 1\n  adv 300          ; Ensure pins are idle within 300 clocks\n  jmp wait_clk_low\n\nreceive_bit:\n  in temp, DAT t    ; Read DAT on falling CLK\n  add parity, parity, temp\n  and temp, temp, 1\n  shl byte, byte, 1\n  or byte, byte, temp\n  add bitcount, bitcount, 1  ; Increment bitcount\n  wait CLK, 1\n  jmp wait_clk_low\n\nwait_clk_low:\n  wait CLK, 0\n  bz bitcount, receive_bit\n  jmp check_parity\n\ncheck_parity:\n  mov parity, parity, byte\n  and parity, parity, 1\n  xor parity, parity, 1\n  wait CLK, 1\n  in temp, DAT t    ; Read parity bit\n  xor parity, parity, temp\n  wait CLK, 1\n  jmp read_stop_bit\n\nread_stop_bit:\n  wait CLK, 0\n  in temp, DAT t    ; Read stop bit\n  bz temp, error_parity\n  li temp, 0\n\nend_frame:\n  add byte, byte, temp\n  push byte\n  wait CLK, 1\n  li byte, 0\n  li parity, 0\n  li bitcount, 0\n  jmp wait_clk_low\n\nerror_parity:\n  li temp, 256\n  jmp end_frame",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 231200,
+    "words": 42,
+    "feedback": "On the chip, a checker reports: host received [256, 0, 256, 0, 256, 0, 0, 256, 0, 0, 0, 256, 256, 256]\nThis was 231200 clocks after the start. The host had received [256, 0, 256, 0, 256, 0, 0, 256, 0, 0, 0, 256, 256, 256]."
+   },
+   {
+    "id": "4fb2bce8ed",
+    "parent": "e999123505",
+    "round": 2,
+    "source": "lane 0\npin CLK ui3\npin DAT ui4\n\nreg frame r1\nreg bit r2\nreg parity r3\nreg byte r4\nreg temp r5\n\nstart:\n  li r4, 0          ; Clear the byte accumulator\n  li r2, 0          ; Start bit counter\n  li r3, 0          ; Parity counter\n  li frame, 0       ; Frame start flag\n\nwait_for_start:\n  wait CLK, 0       ; Wait for CLK to go low (start of a bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 0       ; Wait for CLK to go low (start of a bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of start bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get start bit (this read is 3 clocks late)\n  bz r5, start_bit  ; If start bit is 0, proceed to start bit handling\n  jmp wait_for_start ; Otherwise, wait for the next start bit\n\nstart_bit:\n  li frame, 1       ; Set frame start flag\n  li r2, 0          ; Reset bit counter\n  li r3, 0          ; Reset parity counter\n  li r4, 0          ; Clear the byte accumulator\n\nread_bits:\n  wait CLK, 0       ; Wait for CLK to go low (start of a bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get bit (this read is 3 clocks late)\n  add r4, r4, r4    ; Shift byte left by 1 bit\n  or r4, r4, r5     ; Add new bit to the byte\n  add r3, r3, r5    ; Add new bit to the parity\n  inc r2            ; Increment bit counter\n  ltu r5, r2, 8     ; Check if we have read 8 data bits\n  bnz r5, read_bits ; If not, read the next bit\n\nread_parity:\n  wait CLK, 0       ; Wait for CLK to go low (start of parity bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of parity bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get parity bit (this read is 3 clocks late)\n  lts r5, r5, 1     ; Invert the parity bit\n  xor r5, r5, r3    ; Compare received parity with calculated parity\n  bnz r5, parity_error ; If they don't match, handle parity error\n\nread_stop:\n  wait CLK, 0       ; Wait for CLK to go low (start of stop bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of stop bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get stop bit (this read is 3 clocks late)\n  bz r5, stop_bit   ; If stop bit is 1, proceed to stop bit handling\n  jmp wait_for_start ; Otherwise, wait for the next start bit\n\nstop_bit:\n  trypush r4        ; Send the byte to the host\n  bz r5, wait_for_start ; If FIFO is full, wait for the next start bit\n  jmp wait_for_start ; Otherwise, wait for the next start bit\n\nparity_error:\n  add r4, r4, 256   ; Add 256 to the byte to indicate parity error\n  trypush r4        ; Send the byte to the host\n  bz r5, wait_for_start ; If FIFO is full, wait for the next start bit\n  jmp wait_for_start ; Otherwise, wait for the next start bit",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 45: 'inc r2': unknown instruction 'inc'"
+   },
+   {
+    "id": "2c96e6dcd4",
+    "parent": "e999123505",
+    "round": 2,
+    "source": "lane 0\npin CLK ui3\npin DAT ui1\n\nreg frame r1\nreg bit r2\nreg parity r3\nreg byte r4\nreg temp r5\n\nstart:\n  li r4, 0          ; Clear the byte accumulator\n  li r2, 0          ; Start bit counter\n  li r3, 0          ; Parity counter\n  li frame, 0       ; Frame start flag\n\nwait_for_start:\n  wait CLK, 0       ; Wait for CLK to go low (start of a bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 0       ; Wait for CLK to go low (start of a bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of start bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get start bit (this read is 3 clocks late)\n  bz r5, start_bit  ; If start bit is 0, proceed to start bit handling\n  jmp wait_for_start ; Otherwise, wait for the next start bit\n\nstart_bit:\n  li frame, 1       ; Set frame start flag\n  li r2, 0          ; Reset bit counter\n  li r3, 0          ; Reset parity counter\n  li r4, 0          ; Clear the byte accumulator\n\nread_bits:\n  wait CLK, 0       ; Wait for CLK to go low (start of a bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get bit (this read is 3 clocks late)\n  add r4, r4, r4    ; Shift byte left by 1 bit\n  or r4, r4, r5     ; Add new bit to the byte\n  add r3, r3, r5    ; Add new bit to the parity\n  inc r2            ; Increment bit counter\n  ltu r5, r2, 8     ; Check if we have read 8 data bits\n  bnz r5, read_bits ; If not, read the next bit\n\nread_parity:\n  wait CLK, 0       ; Wait for CLK to go low (start of parity bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of parity bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get parity bit (this read is 3 clocks late)\n  lts r5, r5, 1     ; Invert the parity bit\n  xor r5, r5, r3    ; Compare received parity with calculated parity\n  bnz r5, parity_error ; If they don't match, handle parity error\n\nread_stop:\n  wait CLK, 0       ; Wait for CLK to go low (start of stop bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  wait CLK, 1       ; Wait for CLK to go high (middle of stop bit)\n  in r5, CLK        ; Read CLK to sync (this read is 3 clocks late)\n  in r5, DAT        ; Read DAT to get stop bit (this read is 3 clocks late)\n  bz r5, stop_bit   ; If stop bit is 1, proceed to stop bit handling\n  jmp wait_for_start ; Otherwise, wait for the next start bit\n\nstop_bit:\n  trypush r4        ; Send the byte to the host\n  bz r5, wait_for_start ; If FIFO is full, wait for the next start bit\n  jmp wait_for_start ; Otherwise, wait for the next start bit\n\nparity_error:\n  add r4, r4, 256   ; Add 256 to the byte to indicate parity error\n  trypush r4        ; Send the byte to the host\n  bz r5, wait_for_start ; If FIFO is full, wait for the next start bit\n  jmp wait_for_start ; Otherwise, wait for the next start bit",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 3: 'pin DAT ui1': ui1 belongs to the host link"
    }
   ],
   "i2s_tx": [
@@ -1191,6 +1702,78 @@
     "clocks": 400000,
     "words": 21,
     "feedback": "On the chip, a checker reports: time limit: no activity seen\nThis was 400000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "1c92e93173",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin BCLK uo1\npin WS uo2\npin SD uo3\n\nreg sample r1\nreg bclk_period r2\nreg ws_state r3\nreg bit_count r4\n\n  li r2, 40        ; bclk_period = 40\n  li r3, 0         ; ws_state = 0 (left channel)\n  li r4, 16        ; bit_count = 16 (16 bits per sample)\n  set BCLK, 0      ; BCLK idle at 0\n  set WS, r3       ; WS starts with left channel\n\nmain:\n  wait BCLK, 0     ; wait for BCLK to fall\n  adv r2           ; advance by bclk_period (40 clocks)\n  trypull sample   ; try to pull a sample from the host\n  bz sample, main  ; if no sample, loop back\n\n  ; We have a sample, now send it\nsend_sample:\n  wait BCLK, 0     ; wait for BCLK to fall\n  adv r2           ; advance by bclk_period (40 clocks)\n  set WS, r3       ; set WS to current channel\n\n  li bit_count, 16 ; reset bit count for the new sample\nsend_bit:\n  wait BCLK, 0     ; wait for BCLK to fall\n  adv r2           ; advance by bclk_period (40 clocks)\n  out SD, sample t ; send the most significant bit of the sample\n\n  wait BCLK, 1     ; wait for BCLK to rise\n  adv r2           ; advance by bclk_period (40 clocks)\n                   ; receiver samples SD here\n\n  shr sample, sample, 1 ; shift sample to send the next bit\n  djnz bit_count, send_bit ; repeat for all 16 bits\n\n  ; toggle ws_state for next sample (0 -> 1 or 1 -> 0)\n  xor ws_state, ws_state, 1\n  jmp send_sample  ; go back to send the next sample",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 28,
+    "feedback": "On the chip, a checker reports: time limit: no activity seen\nThis was 400000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "ec2dc8b282",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin BCLK uo1\npin WS uo2\npin SD uo3\n\nreg sample r1\nreg bitcnt r2\nreg wscnt r3\nreg hostval r4\nreg bclkcnt r5\nreg temp r6\nreg flags r7\n\n; Initialize BCLK, WS, SD to idle state\nset BCLK, 0\nset WS, 0\nset SD, 0\n\n; Wait until the first host value is available\npull hostval\n\n; Main loop\nmain_loop:\n    ; Wait for BCLK to be 0\n    wait BCLK, 0\n\n    ; Check if we need to switch WS\n    li temp, 16\n    eq bitcnt, bitcnt, temp\n    bz bitcnt, switch_ws\n\n    ; Load the next bit of the sample to SD\n    shr temp, hostval, 15\n    set SD, temp t\n    and hostval, hostval, 0x7FFF\n\n    ; Increment bit counter\n    add bitcnt, bitcnt, 1\n\n    ; Advance to the next BCLK period\n    adv 40\n    jmp bclk_done\n\nswitch_ws:\n    ; Switch WS state\n    li temp, 16\n    ltu wscnt, wscnt, temp\n    bz wscnt, load_left_sample\n    ; Load right sample\n    set WS, 1 t\n    li temp, 0\n    mov wscnt, temp\n    jmp load_sample\n\nload_left_sample:\n    ; Load left sample\n    set WS, 0 t\n    li temp, 1\n    mov wscnt, temp\n\nload_sample:\n    ; Wait for the next host value\n    pull hostval\n    li temp, 0\n    mov bitcnt, temp\n\nbclk_done:\n    ; Advance to the next BCLK period\n    adv 40\n    jmp main_loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 35: 'and hostval, hostval, 0x7FFF': 0x7FFF = 32767 is outside 0..127"
+   },
+   {
+    "id": "b84fda4da2",
+    "parent": "869af637cb",
+    "round": 2,
+    "source": "lane 0\npin BCLK uo1\npin WS   uo2\npin SD   uo3\n\n; Initial setup\nli r0, 0          ; r0 will be used for BCLK toggle state (0 or 1)\nli r1, 40         ; r1 holds the BCLK period\nli r2, 16         ; r2 holds the number of bits per sample\nli r3, 0          ; r3 will be used for bit counter within a sample\nli r4, 0          ; r4 will hold the current sample\nli r5, 0          ; r5 will be used for WS state (0 for left, 1 for right)\n\n; Initialize WS to 0 (left channel)\nset WS, 0\n\n; Initialize BCLK to 0 (idle state)\nset BCLK, 0\n\n; Wait for the first sample to arrive from the host\nwait_for_sample:\n  trypull r4\n  bz r4, wait_for_sample  ; If no sample, keep waiting\n\n; First sample received, start BCLK generation and data transmission\nmain_loop:\n  ; Generate BCLK period\n  adv r1\n\n  ; Toggle BCLK\n  xor r0, r0, 1\n  set BCLK, r0, ck  ; Toggle BCLK and set clock signal\n\n  ; Check if BCLK is rising edge (r0 == 1)\n  bz r0, bclk_low\n\nbclk_rising:\n  ; Receiver samples SD on BCLK rising edge, so prepare SD here\n  ; Check if we need to change WS\n  ltu r6, r3, 1     ; r3 < 1 means we are about to start a new sample\n  bz r6, no_ws_change\n    ; Change WS to the opposite state\n    xor r5, r5, 1\n    set WS, r5\n  no_ws_change:\n\n  ; Shift the next bit of the sample into SD\n  out SD, r4 t\n\n  ; Increment bit counter\n  add r3, r3, 1\n\n  ; Check if we have finished the current sample\n  eq r6, r3, r2\n  bz r6, bclk_rising\n\n  ; Reset bit counter for the next sample\n  li r3, 0\n\n  ; Wait for the next sample from the host\n  wait_for_sample:\n    trypull r4\n    bz r4, wait_for_sample  ; If no sample, keep waiting\n\n  jmp main_loop\n\nbclk_low:\n  ; No action needed on BCLK low edge\n  jmp main_loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1767,
+    "words": 34,
+    "feedback": "On the chip, a checker reports: BCLK high for 256\nThis was 1767 clocks after the start. The host had received []."
+   },
+   {
+    "id": "92c4ee51a6",
+    "parent": "f105d5d54e",
+    "round": 2,
+    "source": "lane 0\npin BCLK uo1\npin WS uo2\npin SD uo3\n\nreg sample r1\nreg bclk_count r2\nreg ws_state r3\n\n; Initial setup\nli r2, 40        ; BCLK period is 40 clocks\nli r3, 0         ; WS starts low (left channel)\nset BCLK, 0\nset WS, 0\nset SD, 0\n\n; Wait 300 clocks for BCLK to be low initially\nadv 300\n\n; Wait for the first host value\npull sample\n\nmain_loop:\n; Generate BCLK rising edge\nadv 40\nset BCLK, 1 ck0\n\n; Change WS on the rising edge of BCLK\nbz ws_state, ws_low\nset WS, 1 t\njmp ws_done\nws_low:\nset WS, 0 t\nws_done:\nmov ws_state, ws_state xor 1\n\n; Wait for the next host value if needed\ntrypull sample\nbnz sample, have_sample\nadv r2\njmp main_loop\nhave_sample:\n\n; Shift out the sample bit by bit\nli r4, 16\nshift_loop:\nadv 40\nset BCLK, 0 ck1\nout SD, sample t\ndjnz r4, shift_loop\n\n; Prepare for the next sample\nadv 40\njmp main_loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1587,
+    "words": 31,
+    "feedback": "On the chip, a checker reports: BCLK high for 40\nThis was 1587 clocks after the start. The host had received []."
+   },
+   {
+    "id": "106104e456",
+    "parent": "f105d5d54e",
+    "round": 2,
+    "source": "lane 0\npin BCLK uo1\npin WS uo2\npin SD uo3\n\nreg sample r1\nreg bclk_count r2\nreg ws_state r3\n\n; Initial setup\nli r2, 40        ; BCLK period is 40 clocks\nli r3, 0         ; WS starts low (left channel)\nset BCLK, 0\nset WS, 0\nset SD, 0\n\n; Wait for the first host value\npull sample\n\n; Generate the first BCLK rising edge after initial setup\nadv 20\nset BCLK, 1 ck0\n\n; Main loop starts here\nmain_loop:\n; Generate BCLK falling edge\nadv 20\nset BCLK, 0 ck1\n\n; Change WS on the falling edge of BCLK\nbz ws_state, ws_low\nset WS, 1 t\njmp ws_done\nws_low:\nset WS, 0 t\nws_done:\nmov ws_state, ws_state xor 1\n\n; Wait for the next host value if needed\ntrypull sample\nbnz sample, have_sample\nadv r2\njmp main_loop\nhave_sample:\n\n; Shift out the sample bit by bit\nli r4, 16\nshift_loop:\nadv 20\nset BCLK, 1 ck0\nout SD, sample t\nadv 20\nset BCLK, 0 ck1\ndjnz r4, shift_loop\n\n; Prepare for the next sample\njmp main_loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 2887,
+    "words": 33,
+    "feedback": "On the chip, a checker reports: BCLK period 60\nThis was 2887 clocks after the start. The host had received []."
+   },
+   {
+    "id": "dc36006c4f",
+    "parent": "f105d5d54e",
+    "round": 2,
+    "source": "lane 0\npin BCLK uo1\npin WS uo2\npin SD uo3\n\nreg sample r1\nreg bclk_count r2\nreg ws_state r3\n\n; Initial setup\nli r2, 40        ; BCLK period is 40 clocks\nli r3, 0         ; WS starts low (left channel)\nset BCLK, 0\nset WS, 0\nset SD, 0\n\n; Wait for the first host value\npull sample\n\nmain_loop:\n; Generate BCLK rising edge\nadv 37\nset BCLK, 1 ck0\n\n; Change WS on the rising edge of BCLK\nbz ws_state, ws_low\nset WS, 1 t\njmp ws_done\nws_low:\nset WS, 0 t\nws_done:\nmov ws_state, ws_state xor 1\n\n; Wait for the next host value if needed\ntrypull sample\nbnz sample, have_sample\nadv r2\njmp main_loop\nhave_sample:\n\n; Shift out the sample bit by bit\nli r4, 16\nshift_loop:\nadv 37\nset BCLK, 0 ck1\nout SD, sample t\ndjnz r4, shift_loop\n\n; Prepare for the next sample\nadv 37\njmp main_loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1581,
+    "words": 30,
+    "feedback": "On the chip, a checker reports: BCLK high for 37\nThis was 1581 clocks after the start. The host had received []."
    }
   ],
   "dmx_tx": [
@@ -1361,6 +1944,78 @@
     "clocks": 5974,
     "words": 28,
     "feedback": "On the chip, a checker reports: break of 4209 clocks\nThis was 5974 clocks after the start. The host had received []."
+   },
+   {
+    "id": "4d8d716c34",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg break_time r1\nreg mark_time r2\nreg bit_time r3\nreg data r4\nreg bit_count r5\nreg host_value r6\n\n; Constants\nli r1, 6000  ; 100 microseconds for break (100 * 60)\nli r2, 720   ; 12 microseconds for mark (12 * 60)\nli r3, 240   ; 240 clocks per bit\n\n; Initial setup\nadv 300\nset TX, 1    ; Idle high\n\n; Wait for the first host value\nwait_host:\n  trypull host_value\n  bz host_value, wait_host\n\n; Send break\nbreak:\n  set TX, 0\n  adv r1\n\n; Send mark\nmark:\n  set TX, 1\n  adv r2\n\n; Send data bits\nsend_data:\n  li bit_count, 10  ; 8 data bits + 2 stop bits\n  li r4, 0          ; Initialize data register\n\nsend_bit:\n  li r6, 0          ; Clear host_value flag\n  trypull host_value\n  bz host_value, send_bit_no_host\n\n  ; Shift new data into r4\n  mov r4, host_value\n  shr r4, 8\n  or r4, host_value\n\nsend_bit_no_host:\n  ; Send start bit (0)\n  set TX, 0 t\n  adv r3\n\n  ; Send 8 data bits (LSB first)\n  li bit_count, 8\nsend_data_bit:\n  and r6, r4, 1\n  set TX, r6 t\n  shr r4, 1\n  adv r3\n  djnz bit_count, send_data_bit\n\n  ; Send 2 stop bits (1)\n  li bit_count, 2\nsend_stop_bit:\n  set TX, 1 t\n  adv r3\n  djnz bit_count, send_stop_bit\n\n  jmp send_data",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 47: 'shr r4, 8': '8' is not a register"
+   },
+   {
+    "id": "b7d4aceebd",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin TX uo1 od\n\n; Constants\nreg break_time 6000  ; 100 to 120 microseconds = 6000 to 7200 clocks\nreg mark_time 720    ; 12 to 20 microseconds = 720 to 1200 clocks\nreg bit_time 240     ; 240 clocks per bit\n\n; Registers\nreg d r1\nreg n r2\nreg wait_time r3\n\n; Initialize wait time for the first pull (more than enough)\nli wait_time, 600\n\n; Idle TX\nset TX, 1\n\n; Wait for the first host value to arrive\nwait_loop:\n  pull d\n  bz d, wait_loop\n  adv wait_time\n\n; Send break (TX 0 for 100 to 120 microseconds)\nsend_break:\n  set TX, 0\n  adv break_time\n\n; Send mark (TX 1 for 12 to 20 microseconds)\nsend_mark:\n  set TX, 1\n  adv mark_time\n\n; Send the host value and every later one as a serial frame\nsend_frame:\n  ; Start bit\n  set TX, 0 t\n  li n, 8\n\n; Send each data bit\nsend_bit:\n  out TX, d t\n  djnz n, send_bit\n\n; Stop bits\n  set TX, 1 t\n  adv bit_time\n  set TX, 1 t\n  adv bit_time\n\n; Wait for the next host value\nwait_next_value:\n  pull d\n  bz d, wait_next_value\n  adv wait_time\n\n; Loop to send the next frame\n  jmp send_frame",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 29: 'adv break_time': unknown name 'break_time'"
+   },
+   {
+    "id": "6b20529141",
+    "parent": "eb4e5c8a7c",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg d r1\nreg n r2\nreg bit r3\nreg clk_break r4\nreg clk_mark r5\nreg clk_bit r6\n\n; Constants\nli r4, 5280      ; 88us * 60 (100us - 2us for setup)\nli r5, 720       ; 12us * 60\nli r6, 240       ; 240 clocks per bit\n\n; Initial setup\nset TX, 1        ; Set TX to idle state immediately\nadv r4           ; Set deadline for the break\n\n; Wait for first host value\nwait_loop:\n  trypull d\n  bz d, wait_loop\n\n; Send break\nbreak:\n  set TX, 0 t    ; Send break exactly at the deadline\n  adv r5         ; Set deadline for the mark\n\n; Send mark\nmark:\n  set TX, 1 t    ; Send mark exactly at the deadline\n  adv r6         ; Set deadline for the start bit\n\n; Send start bit\nstart_bit:\n  set TX, 0 t    ; Send start bit exactly at the deadline\n\n; Send data bits\nsend_data:\n  li n, 8\nbit_loop:\n  out TX, d msb t ; Send data bits exactly at the deadlines\n  djnz n, bit_loop\n\n; Send stop bits\nstop_bits:\n  set TX, 1 t    ; Send first stop bit exactly at the deadline\n  adv r6         ; Set deadline for the second stop bit\n  set TX, 1 t    ; Send second stop bit exactly at the deadline\n\n; Wait for next host value\nwait_next:\n  trypull d\n  bz d, wait_next\n\n; Repeat the process\njmp send_data",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 5974,
+    "words": 24,
+    "feedback": "On the chip, a checker reports: break of 716 clocks\nThis was 5974 clocks after the start. The host had received []."
+   },
+   {
+    "id": "7679877e76",
+    "parent": "eb4e5c8a7c",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg d r1\nreg n r2\nreg bit r3\nreg clk_break r4\nreg clk_mark r5\nreg clk_bit r6\n\n; Constants\nli r4, 5280      ; 88us * 60 (100us - 2us for setup)\nli r5, 720       ; 12us * 60\nli r6, 240       ; 240 clocks per bit\n\n; Initial setup: Wait for first host value\nwait_first_value:\n  trypull d\n  bz d, wait_first_value\n\n; Send break\nbreak:\n  set TX, 0\n  adv r4\n\n; Send mark\nmark:\n  set TX, 1\n  adv r5\n\n; Send start bit\nstart_bit:\n  set TX, 0 t\n\n; Send data bits\nsend_data:\n  li n, 8\nbit_loop:\n  out TX, d msb t\n  djnz n, bit_loop\n\n; Send stop bits\nstop_bits:\n  set TX, 1 t\n  adv r6\n  set TX, 1 t\n  adv r6\n\n; Wait for next host value\nwait_next:\n  trypull d\n  bz d, wait_next\n\n; Repeat the process\njmp send_data",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 5254,
+    "words": 23,
+    "feedback": "On the chip, a checker reports: break of 3490 clocks\nThis was 5254 clocks after the start. The host had received []."
+   },
+   {
+    "id": "3cd74880ad",
+    "parent": "eb4e5c8a7c",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg d r1\nreg n r2\nreg bit r3\nreg clk_break r4\nreg clk_mark r5\nreg clk_bit r6\n\n; Constants\nli r4, 6000      ; 100us * 60 (100us break)\nli r5, 720       ; 12us * 60 (12us mark)\nli r6, 240       ; 240 clocks per bit\n\n; Initial setup\nset TX, 1\n\n; Wait for first host value\nwait_loop:\n  trypull d\n  bz d, wait_loop\n\n; Send break\nbreak:\n  set TX, 0\n  adv r4\n\n; Send mark\nmark:\n  set TX, 1\n  adv r5\n\n; Send start bit\nstart_bit:\n  set TX, 0 t\n\n; Send data bits\nsend_data:\n  li n, 8\nbit_loop:\n  out TX, d msb t\n  djnz n, bit_loop\n\n; Send stop bits\nstop_bits:\n  set TX, 1 t\n  adv r6\n  set TX, 1 t\n  adv r6\n\n; Wait for next host value\nwait_next:\n  trypull d\n  bz d, wait_next\n\n; Repeat the process\njmp send_data",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 5974,
+    "words": 24,
+    "feedback": "On the chip, a checker reports: break of 4209 clocks\nThis was 5974 clocks after the start. The host had received []."
+   },
+   {
+    "id": "a90462a13a",
+    "parent": "c9267c479b",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\nreg d r1\nreg n r2\nreg break_count r3\nreg mark_count r4\nreg bit_count r5\n\n; Initial setup\nli break_count, 6000  ; 100 microseconds (100 * 60 clocks)\nli mark_count, 720    ; 12 microseconds (12 * 60 clocks)\nli bit_count, 240     ; 240 clocks per bit\n\n; Idle TX\nset TX, 1\nadv 300  ; Ensure TX is idle for at least 300 clocks\n\n; Wait for the first host value\nwait_for_host:\n    trypull d\n    bz d, wait_for_host  ; if d is 0, host has not sent a value yet\n\n; Send break\nset TX, 0\nadv break_count\nset TX, 1\n\n; Send mark\nadv mark_count\n\n; Send the first value\nsend_value:\n    call send_frame\n\n    ; Wait for the next value from the host\n    wait_for_next_value:\n        trypull d\n        bz d, wait_for_next_value  ; if d is 0, host has not sent a value yet\n\n    ; Send the new value\n    jmp send_value\n\nsend_frame:\n    ; Start bit\n    set TX, 0 t\n    adv bit_count\n\n    ; Data bits (8 bits, least significant first)\n    li n, 8\nsend_bit:\n    out TX, d msb t  ; send the least significant bit\n    adv bit_count\n    djnz n, send_bit\n\n    ; Stop bits (2 bits, 1)\n    li n, 2\nsend_stop_bit:\n    set TX, 1 t\n    adv bit_count\n    djnz n, send_stop_bit\n\n    ret",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 6274,
+    "words": 29,
+    "feedback": "On the chip, a checker reports: break of 4510 clocks\nThis was 6274 clocks after the start. The host had received []."
    }
   ],
   "mdio_read": [
@@ -1555,6 +2210,78 @@
     "clocks": 892,
     "words": 47,
     "feedback": "On the chip, a checker reports: MDC too fast\nThis was 892 clocks after the start. The host had received []."
+   },
+   {
+    "id": "87e3f561f3",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin MDC uo1\npin MDIO uio0 od\nreg start r1\nreg op_phy_reg r2\nreg data r3\nreg cnt r4\nreg mdc_period r5\n\n  li r5, 24          ; MDC period is 24 clocks\n  adv r5             ; Wait for the MDC period to ensure stability\n\nwait_for_input:\n  trypull start\n  bz start, wait_for_input ; Wait until input is available\n\n  li r4, 32          ; Counter for 32 ones\nsend_ones:\n  set MDIO, 1        ; Drive MDIO high\n  dir MDC, 1         ; Drive MDC high\n  adv r5             ; Wait for the MDC period\n  dir MDC, 0         ; Release MDC\n  adv r5             ; Wait for the MDC period\n  djnz r4, send_ones ; Decrement counter and loop\n\n  pull op_phy_reg    ; Get opcode and PHY/register address from host\n  li r4, 14          ; Counter for 14 bits\nsend_bits:\n  andn r3, op_phy_reg, 0x8000 ; Extract the most significant bit\n  bz r3, send_zero\n  set MDIO, 1 t      ; Drive MDIO high\n  jmp next_bit\nsend_zero:\n  set MDIO, 0 t      ; Drive MDIO low\nnext_bit:\n  shr op_phy_reg, op_phy_reg, 1 ; Shift right to process next bit\n  dir MDC, 1         ; Drive MDC high\n  adv r5             ; Wait for the MDC period\n  dir MDC, 0         ; Release MDC\n  adv r5             ; Wait for the MDC period\n  djnz r4, send_bits ; Decrement counter and loop\n\n  dir MDIO, 0        ; Release MDIO\n  adv r5             ; Wait for the MDC period\n  dir MDIO, 0        ; Release MDIO\n  adv r5             ; Wait for the MDC period\n\n  li r4, 16          ; Counter for 16 bits of data\nreceive_data:\n  li r3, 0           ; Clear data register\n  dir MDC, 1         ; Drive MDC high\n  adv r5             ; Wait for the MDC period\n  in r3, MDIO msb t  ; Read MDIO into r3, most significant bit first\n  dir MDC, 0         ; Release MDC\n  adv r5             ; Wait for the MDC period\n  shl data, data, 1  ; Shift left to make space for new bit\n  or data, data, r3  ; Insert new bit into data\n  djnz r4, receive_data ; Decrement counter and loop\n\n  push data          ; Send data to host\n  halt               ; Stop the program",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 29: 'andn r3, op_phy_reg, 0x8000': andn needs registers"
+   },
+   {
+    "id": "d225494267",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin MDC uo1 od\npin MDIO uio0 od\n\n; Constants\nreg START_BITS r1\nreg OPCODE_BITS r2\nreg DELAY_60 r3\nreg DELAY_18 r4\nreg DELAY_2 r5\nreg MASK r6\nreg COUNT r7\n\n; Initial setup\nli START_BITS, 0xFFFF  ; 32 ones\nli OPCODE_BITS, 0x4000 ; Start 01, Opcode 10 (14 bits total)\nli DELAY_60, 60       ; 60 clocks for MDC period\nli DELAY_18, 18       ; 18 clocks for device response\nli DELAY_2, 120       ; 2 * 60 clocks for release period\nli MASK, 0x8000       ; Mask for MSB\nli COUNT, 46          ; Total bits to send (32 ones + 14 bits data)\n\n; Wait for host to provide the PHY and register addresses\nwait_for_host:\n  trypull r0\n  bz r0, wait_for_host\n\n; Prepare the full 14-bit command\nor r0, r0, OPCODE_BITS ; Combine with start and opcode\n\n; Main loop to send bits\nsend_bits:\n  ; Send current bit (MSB of r0)\n  out MDIO, r0 msb t\n  set MDC, 1 t\n  adv DELAY_60\n  set MDC, 0 t\n  shr r0, r0, 1\n  djnz COUNT, send_bits\n\n; Release MDIO for two MDC periods\nrelease_mdio:\n  dir MDIO, 0 t\n  set MDC, 1 t\n  adv DELAY_60\n  set MDC, 0 t\n  adv DELAY_60\n  set MDC, 1 t\n  adv DELAY_60\n  set MDC, 0 t\n\n; Read the 16-bit response\nli COUNT, 16\nli r1, 0              ; Clear r1 to store the result\n\nread_bits:\n  set MDC, 1 t\n  adv DELAY_60\n  in r2, MDIO t\n  and r2, r2, MASK    ; Extract the MSB\n  shl r1, r1, 1       ; Shift current result left\n  or r1, r1, r2       ; Add the new bit\n  set MDC, 0 t\n  djnz COUNT, read_bits\n\n; Send the result back to the host\npush r1\n\n; Idle for up to 300 clocks\nidle:\n  adv DELAY_60\n  bz r0, idle\n\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 300,
+    "words": 45,
+    "feedback": "On the chip, a checker reports: MDC must idle at 0\nThis was 300 clocks after the start. The host had received []."
+   },
+   {
+    "id": "3218d0a453",
+    "parent": "6af96bf511",
+    "round": 2,
+    "source": "lane 0\npin MDC uo1 od\npin MDIO uio0 od\nreg start r1\nreg op_phy r2\nreg reg_addr r3\nreg data r4\nreg mdc_period r5\nreg mdc_half r6\nreg bit_cnt r7\n\n; Initial setup\nli mdc_period, 24\nli mdc_half, 12\nli start, 0x4000 ; Start (01) and opcode (10) in bits 15:14\nli bit_cnt, 32\n\n; Ensure MDC is low initially and idle for 300 clocks\ndir MDC, 0\nadv 300\n\n; Wait for host value to arrive\nwait_val:\n    trypull op_phy\n    bz r0, wait_val\n    li bit_cnt, 14\n\n; Generate 32 ones\nsend_ones:\n    adv mdc_half\n    set MDC, 1\n    adv mdc_half\n    set MDC, 0\n    djnz bit_cnt, send_ones\n\n; Send start, opcode, PHY and register address\nsend_bits:\n    adv mdc_half\n    set MDC, 1\n    li r0, 1\n    lts r0, op_phy, r0\n    bz r0, send_0\nsend_1:\n    set MDIO, 1\n    jmp send_mdc_low\nsend_0:\n    dir MDIO, 0\nsend_mdc_low:\n    adv mdc_half\n    set MDC, 0\n    shr op_phy, op_phy, 1\n    djnz bit_cnt, send_bits\n\n; Release MDIO for two MDC periods\nrelease_mdio:\n    dir MDIO, 0\n    adv mdc_period\n    adv mdc_period\n\n; Read 16 bits of data\nli bit_cnt, 16\nli data, 0\nread_data:\n    adv mdc_half\n    set MDC, 1\n    adv mdc_half\n    set MDC, 0\n    inb r0\n    and r0, r0, 1\n    shl data, data, 1\n    or data, data, r0\n    djnz bit_cnt, read_data\n\n; Send data to host\npush data\n\n; Idle\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1844,
+    "words": 47,
+    "feedback": "On the chip, a checker reports: frame bits\nThis was 1844 clocks after the start. The host had received []."
+   },
+   {
+    "id": "94892e8030",
+    "parent": "6af96bf511",
+    "round": 2,
+    "source": "lane 0\npin MDC uo1 od\npin MDIO uio0 od\nreg start r1\nreg op_phy r2\nreg reg_addr r3\nreg data r4\nreg mdc_period r5\nreg mdc_half r6\nreg bit_cnt r7\n\n; Initial setup\nli mdc_period, 24\nli mdc_half, 12\nli start, 0x4000 ; Start (01) and opcode (10) in bits 15:14\nli bit_cnt, 32\n\n; Ensure MDC is low initially and idle for 300 clocks\ndir MDC, 0\nadv 300\n\n; Wait for host value to arrive\nwait_val:\n    trypull op_phy\n    bz r0, wait_val\n    li bit_cnt, 14\n\n; Generate 32 ones\nsend_ones:\n    adv mdc_half\n    set MDC, 1\n    dir MDIO, 1\n    adv mdc_half\n    set MDC, 0\n    djnz bit_cnt, send_ones\n\n; Send start, opcode, PHY and register address\nsend_bits:\n    adv mdc_half\n    set MDC, 1\n    li r0, 1\n    lts r0, op_phy, r0\n    bz r0, send_0\nsend_1:\n    set MDIO, 1\n    jmp send_mdc_low\nsend_0:\n    dir MDIO, 0\nsend_mdc_low:\n    adv mdc_half\n    set MDC, 0\n    shr op_phy, op_phy, 1\n    djnz bit_cnt, send_bits\n\n; Release MDIO for two MDC periods\nrelease_mdio:\n    dir MDIO, 0\n    adv mdc_period\n    adv mdc_period\n\n; Read 16 bits of data\nli bit_cnt, 16\nli data, 0\nread_data:\n    adv mdc_half\n    set MDC, 1\n    adv mdc_half\n    set MDC, 0\n    in data, MDIO t\n    shl data, data, 1\n    djnz bit_cnt, read_data\n\n; Send data to host\npush data\n\n; Idle\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1844,
+    "words": 46,
+    "feedback": "On the chip, a checker reports: frame bits\nThis was 1844 clocks after the start. The host had received []."
+   },
+   {
+    "id": "6036dcaef0",
+    "parent": "6af96bf511",
+    "round": 2,
+    "source": "lane 0\npin MDC uo1 od\npin MDIO uio0 od\nreg start r1\nreg op_phy r2\nreg reg_addr r3\nreg data r4\nreg mdc_period r5\nreg mdc_half r6\nreg bit_cnt r7\n\n; Initial setup\nli mdc_period, 24\nli mdc_half, 12\nli start, 0x4000 ; Start (01) and opcode (10) in bits 15:14\nli bit_cnt, 32\n\n; Ensure MDC is low initially and idle for 300 clocks\ndir MDC, 0\nadv 300\n\n; Wait for host value to arrive\nwait_val:\n    trypull op_phy\n    bz r0, wait_val\n    li bit_cnt, 14\n\n; Generate 32 ones\nsend_ones:\n    adv mdc_half\n    set MDC, 1\n    adv mdc_half\n    set MDC, 0\n    djnz bit_cnt, send_ones\n\n; Send start, opcode, PHY and register address\nsend_bits:\n    adv mdc_half\n    set MDC, 1\n    li r0, 1\n    lts r0, op_phy, r0\n    bz r0, send_0\nsend_1:\n    set MDIO, 1\n    jmp send_mdc_low\nsend_0:\n    dir MDIO, 0\nsend_mdc_low:\n    adv mdc_half\n    set MDC, 0\n    shr op_phy, op_phy, 1\n    djnz bit_cnt, send_bits\n\n; Release MDIO for two MDC periods\nrelease_mdio:\n    dir MDIO, 0\n    adv mdc_period\n    adv mdc_period\n\n; Read 16 bits of data\nli bit_cnt, 16\nli data, 0\nread_data:\n    adv mdc_half\n    set MDC, 1\n    adv mdc_half\n    set MDC, 0\n    in r0, MDIO\n    shl data, data, 1\n    or data, data, r0\n    djnz bit_cnt, read_data\n\n; Send data to host\npush data\n\n; Idle\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1844,
+    "words": 46,
+    "feedback": "On the chip, a checker reports: frame bits\nThis was 1844 clocks after the start. The host had received []."
+   },
+   {
+    "id": "a362fe964a",
+    "parent": "df09c795d2",
+    "round": 2,
+    "source": "lane 0\npin MDC uo1\npin MDIO uio0\n\nreg start r1\nreg data r2\nreg bitcount r3\nreg mdc_period r4\nreg mdc_half r5\nreg shift_reg r6\nreg received_data r7\n\nli mdc_period, 24\nli mdc_half, 12\nli start, 0x5f00  ; Start bits (01) and opcode (10) are fixed\n\n; Initialize MDC low\nset MDC, 0\n\n; Wait for host data to arrive\nwait_for_host:\n  trypull data\n  bz data, wait_for_host\n\n; Set up initial shift register with start bits and command bits\nor shift_reg, start, data\n\n; Initialize bitcount for 46 bits to send (32 ones + 14 command bits)\nli bitcount, 46\n\nsend_bits:\n  ; Wait for the next MDC period\n  adv mdc_period\n\n  ; Set MDC high\n  set MDC, 1\n\n  ; Wait for the next MDC half period to change MDIO\n  adv mdc_half\n\n  ; Shift out the next bit on MDIO, keep bit in shift_reg\n  out MDIO, shift_reg keep\n\n  ; Set MDC low\n  set MDC, 0\n\n  ; Shift the register for the next bit\n  shr shift_reg, shift_reg, 1\n\n  ; Decrement bitcount\n  djnz bitcount, send_bits\n\n; Release MDIO for two more MDC periods\nrelease_mdio:\n  ; Wait for the next MDC period\n  adv mdc_period\n\n  ; Set MDC high\n  set MDC, 1\n\n  ; Release MDIO\n  dir MDIO, 0\n\n  ; Set MDC low\n  set MDC, 0\n\n  ; Wait for the next MDC period\n  adv mdc_period\n\n  ; Set MDC high\n  set MDC, 1\n\n  ; Set MDC low\n  set MDC, 0\n\n; Initialize bitcount for 16 bits to receive\nli bitcount, 16\n\n; Clear received_data register\nli received_data, 0\n\nreceive_bits:\n  ; Wait for the next MDC period\n  adv mdc_period\n\n  ; Set MDC high\n  set MDC, 1\n\n  ; Wait for the next MDC half period to sample MDIO\n  adv mdc_half\n\n  ; Shift in the bit from MDIO\n  in received_data, MDIO\n\n  ; Set MDC low\n  set MDC, 0\n\n  ; Decrement bitcount\n  djnz bitcount, receive_bits\n\n; Send received data to the host\npush received_data\n\n; Idle MDC and MDIO\nset MDC, 0\ndir MDIO, 0\n\n; Halt\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1514,
+    "words": 39,
+    "feedback": "On the chip, a checker reports: MDIO changed at the clock edge\nThis was 1514 clocks after the start. The host had received []."
    }
   ],
   "lin_header": [
@@ -1749,6 +2476,90 @@
     "clocks": 1000000,
     "words": 71,
     "feedback": "On the chip, a checker reports: time limit: no activity seen\nThis was 1000000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "3251c410df",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg d r1\nreg n r2\nreg id r3\nreg parity r4\n\n; Set bit time to 3125 clocks\nli r5, 3125\ntick r5\n\n; Set TX to idle state (1)\nset TX, 1\n\nstart:\n; Wait for a value from the host\npull id\n; If trypull fails (host is not ready), wait for it\nbz r0, start\n\n; Calculate parity bit 6 and bit 7\n; parity bit 6 = ID0 xor ID1 xor ID2 xor ID4\nmov parity, id\nxor parity, parity, r1<<1\nxor parity, parity, r1<<2\nxor parity, parity, r1<<4\nand parity, parity, r1<<6\n\n; parity bit 7 = not (ID1 xor ID3 xor ID4 xor ID5)\nmov r6, id\nxor r6, r6, r1<<3\nxor r6, r6, r1<<4\nxor r6, r6, r1<<5\nxor r6, r6, r1<<6\nand r6, r6, r1<<7\nmov r6, r6, r6<<7\nor parity, parity, r6\n\n; Send break (13 to 16 bit times at 0)\nli n, 16\nbreak:\n    set TX, 0 t\n    djnz n, break\n\n; Send delimiter (1 to 2 bit times at 1)\nli n, 1\ndelimiter:\n    set TX, 1 t\n    djnz n, delimiter\n\n; Send first frame (start bit 0, 8 data bits least significant first and stop bit 1)\n; First frame data: 0x55\nli d, 0x55\nli n, 8\nfirst_frame:\n    out TX, d t\n    djnz n, first_frame\nset TX, 1 t\n\n; Send second frame (start bit 0, 8 data bits least significant first and stop bit 1)\n; Second frame data: identifier with calculated parity bits\nmov d, id\nor d, d, parity\nli n, 8\nsecond_frame:\n    out TX, d t\n    djnz n, second_frame\nset TX, 1 t\n\n; Return to start to wait for the next host value\njmp start",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 25: 'xor parity, parity, r1<<1': bad number 'r1<<1'"
+   },
+   {
+    "id": "a2e1f4f12b",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg bit_time r1\nreg break_count r2\nreg delimiter_count r3\nreg data_byte r4\nreg parity_bit r5\n\n  li bit_time, 3125  ; Set bit time to 3125 clocks\n  tick bit_time      ; Set the tick period to 3125 clocks\n  set TX, 1          ; Set TX to idle state (1)\n\nwait_for_host:\n  trypull data_byte  ; Try to pull a value from the host\n  bz data_byte, wait_for_host  ; If no value, wait again\n\ncalculate_parity:\n  mov parity_bit, data_byte  ; Copy data_byte to parity_bit\n  and parity_bit, parity_bit, 0x1  ; Extract ID0\n  xor parity_bit, parity_bit, data_byte, 0x2  ; XOR with ID1\n  xor parity_bit, parity_bit, data_byte, 0x4  ; XOR with ID2\n  xor parity_bit, parity_bit, data_byte, 0x10  ; XOR with ID4\n  xor parity_bit, parity_bit, data_byte, 0x20  ; XOR with ID5\n  mov parity_bit, parity_bit, parity_bit, 0x2  ; Shift to correct position (bit 6)\n  xor parity_bit, parity_bit, data_byte, 0x2  ; XOR with ID1\n  xor parity_bit, parity_bit, data_byte, 0x8  ; XOR with ID3\n  xor parity_bit, parity_bit, data_byte, 0x10  ; XOR with ID4\n  xor parity_bit, parity_bit, data_byte, 0x20  ; XOR with ID5\n  xor parity_bit, parity_bit, 0x100  ; Invert bit 7\n\nprepare_first_frame:\n  li data_byte, 0x55  ; Set data_byte to 0x55 for the first frame\n  call send_frame     ; Send the first frame\n  nop                 ; Wait for the next instruction\n\nprepare_second_frame:\n  or data_byte, data_byte, parity_bit  ; Add parity bits to data_byte\n  call send_frame     ; Send the second frame\n  nop                 ; Wait for the next instruction\n\n  jmp wait_for_host   ; Repeat the process\n\nsend_frame:\n  set TX, 0 t         ; Start bit (0)\n  li r6, 8            ; Set bit count to 8 for data bits\nsend_bits:\n  out TX, data_byte t ; Send the least significant bit\n  shr data_byte, data_byte, 1  ; Shift data_byte right\n  djnz r6, send_bits  ; Repeat for all data bits\n\nsend_stop_bit:\n  set TX, 1 t         ; Stop bit (1)\n  ret                 ; Return from subroutine\n\nsend_break:\n  li break_count, 13  ; Set break count to minimum 13\nsend_break_loop:\n  set TX, 0 t         ; Break bit (0)\n  tick bit_time       ; Wait for one bit time\n  djnz break_count, send_break_loop  ; Repeat until break count reaches zero\n  ret                 ; Return from subroutine\n\nsend_delimiter:\n  li delimiter_count, 1  ; Set delimiter count to minimum 1\nsend_delimiter_loop:\n  set TX, 1 t         ; Delimiter bit (1)\n  tick bit_time       ; Wait for one bit time\n  djnz delimiter_count, send_delimiter_loop  ; Repeat until delimiter count reaches zero\n  ret                 ; Return from subroutine",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 30: 'xor parity_bit, parity_bit, 0x100': 0x100 = 256 is outside 0..127"
+   },
+   {
+    "id": "4a8342f842",
+    "parent": "34d368e476",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg id r1\nreg n r2\nreg bit r3\nreg bit_count r4\nreg parity r5\n\nadv 300\nset TX, 1\n\nstart:\n  trypull id\n  bnz id, got_id\n  adv 600\n  jmp start\n\ngot_id:\n  li n, 13\nbreak:\n  set TX, 0 t\n  adv 3125\n  djnz n, break\n\n  li n, 1\ndelimiter:\n  set TX, 1 t\n  adv 3125\n  djnz n, delimiter\n\n  li bit, 0x55\n  li bit_count, 8\nframe1_start:\n  set TX, 0 t\n  jmp send_bits_frame1\n\nframe1:\n  li bit, 0x55\n  li bit_count, 8\n\nsend_bits_frame1:\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, frame1\n  jmp stop_bit_frame1\n\nstop_bit_frame1:\n  set TX, 1 t\n  adv 3125\n\n  li bit_count, 8\n  mov r5, id\n  and r5, r5, 0x3F\n  xor parity, r5, r5, shr\n  xor parity, parity, r5, shr, shr\n  xor parity, parity, r5, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr, shr, shr\n  and r5, r5, 0x3F\n  xor r5, r5, parity\n  mov r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  xor r5, r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  mov bit, r5\nframe2_start:\n  set TX, 0 t\n  jmp send_bits_frame2\n\nframe2:\n  li bit_count, 8\n  mov r5, id\n  and r5, r5, 0x3F\n  xor parity, r5, r5, shr\n  xor parity, parity, r5, shr, shr\n  xor parity, parity, r5, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr, shr, shr\n  and r5, r5, 0x3F\n  xor r5, r5, parity\n  mov bit, r5\n\nsend_bits_frame2:\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, frame2\n  jmp stop_bit_frame2\n\nstop_bit_frame2:\n  set TX, 1 t\n  adv 3125\n  jmp start",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 75514,
+    "words": 65,
+    "feedback": "On the chip, a checker reports: framing\nThis was 75514 clocks after the start. The host had received []."
+   },
+   {
+    "id": "8f46d24247",
+    "parent": "34d368e476",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg id r1\nreg n r2\nreg bit r3\nreg bit_count r4\nreg parity r5\n\nadv 300\nset TX, 1\n\nstart:\n  trypull id\n  bnz id, got_id\n  adv 600\n  jmp start\n\ngot_id:\n  li n, 13\nbreak:\n  set TX, 0 t\n  adv 3125\n  djnz n, break\n\n  li n, 1\ndelimiter:\n  set TX, 1 t\n  adv 3125\n  djnz n, delimiter\n\n  li bit, 0x55\n  li bit_count, 8\nframe1:\n  set TX, 0 t\n  adv 3125\n  jmp send_bit\n\nframe2:\n  mov r5, id\n  and r5, r5, 0x3F\n  xor parity, r5, r5, shr\n  xor parity, parity, r5, shr, shr\n  xor parity, parity, r5, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr, shr, shr\n  and r5, r5, 0x3F\n  xor r5, r5, parity\n  mov r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  xor r5, r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  mov bit, r5\n  li bit_count, 8\n\nsend_bit:\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, send_bit\n\n  set TX, 1 t\n  adv 3125\n  jmp frame2",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 106777,
+    "words": 42,
+    "feedback": "On the chip, a checker reports: framing\nThis was 106777 clocks after the start. The host had received []."
+   },
+   {
+    "id": "afee3d011d",
+    "parent": "34d368e476",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg id r1\nreg n r2\nreg bit r3\nreg bit_count r4\nreg parity r5\n\nadv 300\nset TX, 1\n\nstart:\n  trypull id\n  bnz id, got_id\n  adv 600\n  jmp start\n\ngot_id:\n  li n, 13\nbreak:\n  set TX, 0 t\n  adv 3125\n  djnz n, break\n\n  li n, 1\ndelimiter:\n  set TX, 1 t\n  adv 3125\n  djnz n, delimiter\n\n  li bit, 0x55\n  li bit_count, 8\nframe1:\n  set TX, 0 t\n  li n, 1\n  jmp send_bit\n\nframe2:\n  mov r5, id\n  and r5, r5, 0x3F\n  mov parity, r5\n  xor parity, parity, shr\n  xor parity, parity, shr, shr\n  xor parity, parity, shr, shr, shr\n  xor parity, parity, shr, shr, shr, shr, shr\n  xor parity, parity, shr, shr, shr, shr, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  and r5, r5, 0x3F\n  xor r5, r5, parity\n  mov bit, r5\n  li bit_count, 8\n\nsend_bit:\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, send_bit\n\n  set TX, 1 t\n  adv 3125\n  jmp frame2",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 43: 'xor parity, parity, shr': unknown name 'shr'"
+   },
+   {
+    "id": "c1b474dc8f",
+    "parent": "77b2b8b270",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg id r1\nreg n r2\nreg bit r3\nreg bit_count r4\nreg parity r5\n\nadv 300\nset TX, 1\n\nstart:\n  trypull id\n  bnz id, got_id\n  adv 600\n  jmp start\n\ngot_id:\n  li n, 13\nbreak:\n  set TX, 0 t\n  adv 3125\n  djnz n, break\n\n  li n, 1\ndelimiter:\n  set TX, 1 t\n  adv 3125\n  djnz n, delimiter\n\n  li bit, 0x55\n  li bit_count, 8\nframe1:\n  set TX, 0 t\n  adv 3125\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, frame1\n\n  set TX, 1 t\n  adv 3125\n\n  mov r5, id\n  and r5, r5, 0x3F\n  xor parity, r5, r5, shr\n  xor parity, parity, r5, shr, shr\n  xor parity, parity, r5, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr\n  xor parity, parity, r5, shr, shr, shr, shr, shr, shr, shr\n  and r5, r5, 0x3F\n  xor r5, r5, parity\n  mov r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  xor r5, r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  mov bit, r5\n  li bit_count, 8\n\nframe2:\n  set TX, 0 t\n  adv 3125\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, frame2\n\n  set TX, 1 t\n  adv 3125\n  jmp got_id",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 75514,
+    "words": 50,
+    "feedback": "On the chip, a checker reports: framing\nThis was 75514 clocks after the start. The host had received []."
+   },
+   {
+    "id": "67e78d3fe3",
+    "parent": "77b2b8b270",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\n\nreg id r1\nreg n r2\nreg bit r3\nreg bit_count r4\nreg parity r5\n\nadv 300\nset TX, 1\n\nstart:\n  trypull id\n  bnz id, got_id\n  adv 600\n  jmp start\n\ngot_id:\n  li n, 13\nbreak:\n  set TX, 0 t\n  adv 3125\n  djnz n, break\n\n  li n, 1\ndelimiter:\n  set TX, 1 t\n  adv 3125\n  djnz n, delimiter\n\n  li bit, 0x55\n  li bit_count, 8\nframe1:\n  set TX, 0 t\n  adv 3125\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, frame1\n\n  set TX, 1 t\n  adv 3125\n\n  mov r5, id\n  li parity, 0\n  xor parity, parity, r5, 1\n  xor parity, parity, r5, 2\n  xor parity, parity, r5, 4\n  xor parity, parity, r5, 16\n  xor r5, r5, parity\n  mov r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  xor r5, r5, r5, shr, shr, shr, shr, shr, shr, shr, shr\n  mov bit, r5\n  li bit_count, 8\n\nframe2:\n  set TX, 0 t\n  adv 3125\n  and r5, bit, 1\n  set TX, r5 t\n  shr bit, bit, 1\n  djnz bit_count, frame2\n\n  set TX, 1 t\n  adv 3125\n  jmp got_id",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 75514,
+    "words": 48,
+    "feedback": "On the chip, a checker reports: framing\nThis was 75514 clocks after the start. The host had received []."
    }
   ],
   "quadrature": [
@@ -1943,6 +2754,102 @@
     "clocks": 12000,
     "words": 38,
     "feedback": "On the chip, a checker reports: host received []\nThis was 12000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "17f7d7c7a6",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin A ui0\npin B ui1\n\nreg pos r1\n\n  li pos, 0\n  wait A, 0 sync\n  wait B, 0 sync\n\nstart:\n  wait A, 1 sync\n  call handle_change\n  jmp start\n\nhandle_change:\n  in r2, A\n  in r3, B\n  adv 120\n  wait A, 0 sync\n  jmp check_ab\n\ncheck_ab:\n  in r4, A\n  in r5, B\n  cmp r6, r2, r4\n  cmp r7, r3, r5\n  bz r6, same_a\n  bz r7, same_b\n  bnz r6, a_changed\n  bnz r7, b_changed\n  jmp return\n\nsame_a:\n  bnz r7, b_changed\n  jmp return\n\nsame_b:\n  bnz r6, a_changed\n  jmp return\n\na_changed:\n  bnz r3, a1b0\n  add pos, pos, 1\n  jmp send_pos\n\nb_changed:\n  bnz r2, a0b1\n  sub pos, pos, 1\n  jmp send_pos\n\na1b0:\n  sub pos, pos, 1\n  jmp send_pos\n\na0b1:\n  add pos, pos, 1\n  jmp send_pos\n\nsend_pos:\n  push pos\n  jmp return\n\nreturn:\n  ret",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 2: 'pin A ui0': ui0 belongs to the host link"
+   },
+   {
+    "id": "c9b9976773",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin A ui0\npin B ui1\nreg pos r2\n\n  li r2, 0       ; Initialize position to 0\n  li r3, 120     ; Set the minimum time between changes to 120 clocks\n  adv r3         ; Wait for the initial 120 clocks\n\nwait_for_change:\n  wait A, 1      ; Wait for A to become 1\n  jmp check_ab\n\ncheck_ab:\n  in r4, B       ; Read the state of B\n  and r5, r4, 1  ; Mask B to get its least significant bit\n  li r6, 1       ; Prepare 1 for addition\n  li r7, -1      ; Prepare -1 for subtraction\n\n  ; A=1, B=0 -> Increment\n  li r0, 0\n  eq r8, r5, r0\n  add pos, pos, r6, r8\n  jmp check_done\n\n  ; A=1, B=1 -> Decrement\n  li r0, 1\n  eq r8, r5, r0\n  add pos, pos, r7, r8\n  jmp check_done\n\nwait_for_reset:\n  wait A, 0      ; Wait for A to become 0\n  jmp check_ab2\n\ncheck_ab2:\n  in r4, B       ; Read the state of B\n  and r5, r4, 1  ; Mask B to get its least significant bit\n\n  ; A=0, B=1 -> Decrement\n  li r0, 1\n  eq r8, r5, r0\n  add pos, pos, r7, r8\n  jmp check_done\n\n  ; A=0, B=0 -> Increment\n  li r0, 0\n  eq r8, r5, r0\n  add pos, pos, r6, r8\n  jmp check_done\n\ncheck_done:\n  push pos       ; Send the new position to the host\n  adv r3         ; Wait for the next change, at least 120 clocks later\n  jmp wait_for_change",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 2: 'pin A ui0': ui0 belongs to the host link"
+   },
+   {
+    "id": "968cc1f45f",
+    "parent": "d607f302d5",
+    "round": 2,
+    "source": "lane 0\npin A ui3\npin B ui4\n\nreg pos r1\nreg lastA r2\nreg lastB r3\nreg delta r4\n\n  li pos, 0\n  li lastA, 0\n  li lastB, 0\n\nwait_loop:\n  wait A, 0\n  in r2, A t\n  jmp check_state\nwait_b:\n  wait B, 0\n  in r3, B t\n  jmp check_state\n\ncheck_state:\n  ; Calculate delta based on the sequence of A and B changes\n  ; lastA lastB -> A B -> delta\n  ; 0 0 -> 1 0 -> +1\n  ; 1 0 -> 1 1 -> +1\n  ; 1 1 -> 0 1 -> +1\n  ; 0 1 -> 0 0 -> +1\n  ; 0 0 -> 0 1 -> -1\n  ; 0 1 -> 1 1 -> -1\n  ; 1 1 -> 1 0 -> -1\n  ; 1 0 -> 0 0 -> -1\n\n  ; delta = (lastA ^ lastB) - (A ^ B)\n  xor delta, lastA, lastB\n  xor r4, r2, r3\n  sub delta, delta, r4\n\n  ; Update lastA and lastB\n  mov lastA, r2\n  mov lastB, r3\n\n  ; Add delta to pos\n  add pos, pos, delta\n  push pos\n  jmp wait_loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 12000,
+    "words": 21,
+    "feedback": "On the chip, a checker reports: host received [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nThis was 12000 clocks after the start. The host had received [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]."
+   },
+   {
+    "id": "8dbf69ef6f",
+    "parent": "d607f302d5",
+    "round": 2,
+    "source": "lane 0\npin A ui3\npin B ui4\n\nreg pos r1\nreg lastA r2\nreg lastB r3\nreg currentA r4\nreg currentB r5\nreg delta r6\n\n  li pos, 0\n  li lastA, 0\n  li lastB, 0\n\nwait_loop:\n  wait A, 0\n  in currentA, A t\n  jmp check_state\nwait_b:\n  wait B, 0\n  in currentB, B t\n  jmp check_state\n\ncheck_state:\n  mov delta, 0\n  bz lastA, check_a_low\n  bz lastB, check_ab_high\n  bnz currentA, check_ab_low\n  jmp check_ab_low_low\n\ncheck_a_low:\n  bz lastB, check_ab_low_low\n  bnz currentA, check_ab_low_high\n  jmp check_ab_low_low\n\ncheck_ab_high:\n  bnz currentA, check_ab_high_high\n  bnz currentB, check_ab_high_low\n  jmp check_ab_low_low\n\ncheck_ab_low_high:\n  bnz currentA, check_ab_high_low\n  bnz currentB, check_ab_low_low\n  jmp check_ab_low_low\n\ncheck_ab_high_high:\n  bz currentA, check_ab_high_low\n  bz currentB, check_ab_low_high\n  jmp check_ab_low_low\n\ncheck_ab_high_low:\n  bz lastA, check_a_was_low_b_was_high\n  bnz lastB, check_a_was_high_b_was_high\n  jmp check_ab_low_low\n\ncheck_a_was_low_b_was_high:\n  mov delta, 1\n  jmp update_state\n\ncheck_a_was_high_b_was_high:\n  mov delta, -1\n  jmp update_state\n\ncheck_ab_low_low:\n  bnz lastA, check_a_was_high_b_was_low\n  bz lastB, check_ab_low_low_low\n  jmp check_ab_low_low_low\n\ncheck_a_was_high_b_was_low:\n  mov delta, 1\n  jmp update_state\n\ncheck_ab_low_low_low:\n  bnz currentA, check_a_was_low_b_was_low\n  bnz currentB, check_a_was_low_b_was_low\n  jmp update_state\n\ncheck_a_was_low_b_was_low:\n  mov delta, -1\n  jmp update_state\n\nupdate_state:\n  add pos, pos, delta\n  push pos\n  mov lastA, currentA\n  mov lastB, currentB\n  jmp wait_loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 26: 'mov delta, 0': '0' is not a register"
+   },
+   {
+    "id": "5f7cdcf449",
+    "parent": "d607f302d5",
+    "round": 2,
+    "source": "lane 0\npin A ui3\npin B ui4\n\nreg pos r1\nreg lastA r2\nreg lastB r3\nreg currentA r4\nreg currentB r5\nreg delta r6\n\n  li pos, 0\n  li lastA, 0\n  li lastB, 0\n\nwait_loop:\n  wait A, 0\n  in currentA, A t\n  jmp check_state\nwait_b:\n  wait B, 0\n  in currentB, B t\n  jmp check_state\n\ncheck_state:\n  ; Calculate the delta based on the last and current states\n  ; lastA lastB -> currentA currentB\n  ; 00 -> 01 : +1\n  ; 00 -> 10 : -1\n  ; 01 -> 11 : +1\n  ; 01 -> 00 : -1\n  ; 10 -> 00 : +1\n  ; 10 -> 11 : -1\n  ; 11 -> 01 : +1\n  ; 11 -> 10 : -1\n\n  li delta, 0\n  eq r6, lastA, 0\n  ltu r6, r6, currentA\n  ltu r6, r6, lastB\n  ltu r6, r6, currentB\n  add delta, delta, r6\n\n  eq r6, lastA, 0\n  ltu r6, r6, currentA\n  lts r6, r6, lastB\n  ltu r6, r6, currentB\n  sub delta, delta, r6\n\n  eq r6, lastA, 0\n  ltu r6, r6, lastB\n  ltu r6, r6, currentB\n  ltu r6, r6, currentA\n  add delta, delta, r6\n\n  eq r6, lastA, 0\n  lts r6, r6, lastB\n  ltu r6, r6, currentA\n  lts r6, r6, currentB\n  sub delta, delta, r6\n\n  eq r6, lastA, 1\n  lts r6, r6, currentA\n  ltu r6, r6, currentB\n  lts r6, r6, lastB\n  add delta, delta, r6\n\n  eq r6, lastA, 1\n  ltu r6, r6, currentA\n  lts r6, r6, lastB\n  ltu r6, r6, currentB\n  sub delta, delta, r6\n\n  eq r6, lastA, 1\n  lts r6, r6, currentA\n  lts r6, r6, lastB\n  ltu r6, r6, currentB\n  add delta, delta, r6\n\n  eq r6, lastA, 1\n  ltu r6, r6, currentA\n  ltu r6, r6, currentB\n  lts r6, r6, lastB\n  sub delta, delta, r6\n\n  add pos, pos, delta\n  push pos\n\n  mov lastA, currentA\n  mov lastB, currentB\n\n  jmp wait_loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 12000,
+    "words": 67,
+    "feedback": "On the chip, a checker reports: host received [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nThis was 12000 clocks after the start. The host had received [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]."
+   },
+   {
+    "id": "3aa81509ff",
+    "parent": "931b9e47a1",
+    "round": 2,
+    "source": "lane 0\npin A uio3\npin B uio4\n\nreg pos r0\nreg a_last r1\nreg b_last r2\nreg a_cur r3\nreg b_cur r4\nreg change r5\n\n  li pos, 0\n  li a_last, 0\n  li b_last, 0\n\nwait_for_start:\n  pull r7          ; Wait for the start signal from the host\n  bz r7, wait_for_start\n\n  adv 600          ; Wait 600 clocks for inputs to stabilize\n\nmain_loop:\n  in a_cur, A      ; Read A\n  in b_cur, B      ; Read B\n\n  ; Detect change in A or B\n  xor r5, a_cur, a_last\n  xor r6, b_cur, b_last\n  or r5, r5, r6\n  bz r5, main_loop ; If no change, loop again\n\n  ; Store current values as last\n  mov a_last, a_cur\n  mov b_last, b_cur\n\n  ; Determine direction of rotation\n  ; A=0,B=0 -> A=1,B=0 -> A=1,B=1 -> A=0,B=1 -> A=0,B=0 is forward\n  ; A=0,B=0 -> A=0,B=1 -> A=1,B=1 -> A=1,B=0 -> A=0,B=0 is backward\n  add r5, a_last, b_last\n  add r6, a_cur, b_cur\n  xor r5, r5, r6\n  and r5, r5, a_last\n  xor r6, a_last, b_last\n  and r6, r6, a_cur\n  or r5, r5, r6\n\n  ; Adjust position\n  bz r5, backward\n  add pos, pos, 1  ; Forward\n  jmp send_position\nbackward:\n  sub pos, pos, 1  ; Backward\n\nsend_position:\n  push pos         ; Send the new position to the host\n  adv 120          ; Wait 120 clocks before next change (to ensure timing)\n  jmp main_loop    ; Repeat",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 12000,
+    "words": 32,
+    "feedback": "On the chip, a checker reports: host received []\nThis was 12000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "2ff4c44235",
+    "parent": "931b9e47a1",
+    "round": 2,
+    "source": "lane 0\npin A uio3\npin B uio4\n\nreg pos r0\nreg a_last r1\nreg b_last r2\nreg a_cur r3\nreg b_cur r4\nreg change r5\n\n  li pos, 0\n  li a_last, 0\n  li b_last, 0\n\nwait_for_start:\n  pull r7          ; Wait for the start signal from the host\n  bz r7, wait_for_start\n\n  adv 600          ; Wait 600 clocks for inputs to stabilize\n\nmain_loop:\n  in a_cur, A      ; Read A\n  in b_cur, B      ; Read B\n\n  ; Detect change in A or B\n  xor r5, a_cur, a_last\n  xor r6, b_cur, b_last\n  or r5, r5, r6\n  bz r5, main_loop ; If no change, loop again\n\n  ; Store current values as last\n  mov a_last, a_cur\n  mov b_last, b_cur\n\n  ; Determine direction of rotation\n  ; A=0,B=0 -> A=1,B=0 -> A=1,B=1 -> A=0,B=1 -> A=0,B=0 is forward\n  ; A=0,B=0 -> A=0,B=1 -> A=1,B=1 -> A=1,B=0 -> A=0,B=0 is backward\n  and r5, a_last, b_cur  ; Check for A=1,B=1\n  and r6, a_cur, b_last  ; Check for A=1,B=1\n  or r5, r5, r6\n  xor r6, a_last, b_last ; Check for A=0,B=1 or A=1,B=0\n  and r6, r6, a_cur\n  or r5, r5, r6\n\n  ; Adjust position\n  bz r5, backward\n  add pos, pos, 1  ; Forward\n  jmp send_position\nbackward:\n  sub pos, pos, 1  ; Backward\n\nsend_position:\n  push pos         ; Send the new position to the host\n  adv 300          ; Wait 300 clocks before next change\n  jmp main_loop    ; Repeat",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 12000,
+    "words": 31,
+    "feedback": "On the chip, a checker reports: host received []\nThis was 12000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "d5198eb2a0",
+    "parent": "931b9e47a1",
+    "round": 2,
+    "source": "lane 0\npin A uio3\npin B uio4\n\nreg pos r0\nreg a_last r1\nreg b_last r2\nreg a_cur r3\nreg b_cur r4\nreg change r5\n\n  li pos, 0\n  li a_last, 0\n  li b_last, 0\n\n  ; Wait for the start signal from the host\n  wait_for_start:\n    pull r7          ; Wait for the start signal from the host\n    bz r7, wait_for_start\n\n  ; Send initial position to the host\n  push pos\n  adv 600          ; Wait 600 clocks for inputs to stabilize\n\nmain_loop:\n  in a_cur, A      ; Read A\n  in b_cur, B      ; Read B\n\n  ; Detect change in A or B\n  xor r5, a_cur, a_last\n  xor r6, b_cur, b_last\n  or r5, r5, r6\n  bz r5, main_loop ; If no change, loop again\n\n  ; Store current values as last\n  mov a_last, a_cur\n  mov b_last, b_cur\n\n  ; Determine direction of rotation\n  ; A=0,B=0 -> A=1,B=0 -> A=1,B=1 -> A=0,B=1 -> A=0,B=0 is forward\n  ; A=0,B=0 -> A=0,B=1 -> A=1,B=1 -> A=1,B=0 -> A=0,B=0 is backward\n  add r5, a_last, b_last\n  add r6, a_cur, b_cur\n  xor r5, r5, r6\n  and r5, r5, a_last\n  xor r6, a_last, b_last\n  and r6, r6, a_cur\n  or r5, r5, r6\n\n  ; Adjust position\n  bz r5, backward\n  add pos, pos, 1  ; Forward\n  jmp send_position\nbackward:\n  sub pos, pos, 1  ; Backward\n\nsend_position:\n  push pos         ; Send the new position to the host\n  adv 300          ; Wait 300 clocks before next change\n  jmp main_loop    ; Repeat",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 12000,
+    "words": 33,
+    "feedback": "On the chip, a checker reports: host received []\nThis was 12000 clocks after the start. The host had received []."
    }
   ],
   "dht_read": [
@@ -2125,6 +3032,102 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 51: 'mul r6, r7': unknown instruction 'mul'"
+   },
+   {
+    "id": "4e101618ce",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin DATA uio3 od\nreg init_delay r1\nreg bit_delay r2\nreg byte_count r3\nreg bit_count r4\nreg data_reg r5\nreg temp r6\n\n  li init_delay, 60000\n  li bit_delay, 50\n  li byte_count, 5\n  li bit_count, 40\n\nwait_for_host:\n  trypull r7\n  bz r7, wait_for_host\n\nstart_sequence:\n  set DATA, 0\n  adv init_delay\n  dir DATA, 1\n\nsensor_response_check:\n  wait DATA, 0\n  adv 20\n  wait DATA, 1\n  adv 80\n  wait DATA, 0\n  adv 80\n\nread_bits:\n  li bit_count, 40\n  li r5, 0\n  li byte_count, 5\n\nread_next_bit:\n  wait DATA, 0\n  adv 50\n  wait DATA, 1\n  in r6, DATA msb t\n  shr r5, r5, 1\n  or r5, r5, r6\n  djnz bit_count, read_next_bit\n\nsend_byte:\n  outb r5\n  trypush r5\n  bz r5, send_byte\n  shr r5, r5, 8\n  djnz byte_count, send_byte\n\nidle:\n  adv 300\n  jmp idle",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 35,
+    "feedback": "On the chip, a checker reports: time limit: no activity seen\nThis was 400000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "7d9282c889",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin DATA uio3 od\n\nhost in 0\n\n; Wait for a host signal\nwait_for_host:\n  trypull r0\n  bz r0, wait_for_host\n\n; Initialize the protocol\ninit_protocol:\n  li r1, 60000    ; Set to 60000 for 1ms to 65000 for 2ms\n  adv r1\n  set DATA, 0     ; Hold DATA low\n  adv 600         ; Wait for 600 clocks\n  set DATA, 1     ; Release DATA\n  adv 20          ; Wait for 20 to 40 microseconds\n\n; Wait for the sensor to pull DATA low\nwait_for_sensor_response:\n  wait DATA, 0\n  adv 80          ; Wait for 80 microseconds\n\n; Read 40 bits from the sensor\nread_bits:\n  li r2, 40       ; 40 bits to read\n  li r3, 0        ; Clear the byte accumulator\n  li r4, 0        ; Bit position counter\nread_loop:\n  wait DATA, 0    ; Wait for the start of the bit\n  adv 50          ; Wait for 50 microseconds\n  in r5, DATA     ; Read the bit\n  adv 20          ; Wait for the bit to stabilize\n  shl r3, r3, 1   ; Shift the accumulator left\n  or r3, r3, r5   ; Add the new bit to the accumulator\n  add r4, r4, 1   ; Increment the bit position counter\n  bz r4, 8, next_byte ; If we have 8 bits, store them\n  jmp read_loop\n\nnext_byte:\n  li r4, 0        ; Reset bit position counter\n  push r3         ; Store the byte in the FIFO\n  bz r2, 8, read_bits ; If we have 8 bytes, finish\n  jmp read_bits\n\n; Finish the protocol\nfinish_protocol:\n  adv 50          ; Wait for the last 50 microseconds\n  set DATA, 1     ; Release DATA\n  adv 300         ; Wait for 300 clocks to ensure idle level\n  jmp init_protocol ; Wait for the next host signal",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: unknown label '8'"
+   },
+   {
+    "id": "b7dcf40aa2",
+    "parent": "e582a1931f",
+    "round": 2,
+    "source": null,
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "The answer had no code block."
+   },
+   {
+    "id": "ba33e7a9de",
+    "parent": "e582a1931f",
+    "round": 2,
+    "source": "lane 0\npin DATA uio3 od\n\n; Wait for a host request\nwait_request:\n  trypull r0\n  bz r0, wait_request\n\n; Hold DATA low for 1 to 2 ms (60000 to 65000 clocks)\nhold_low:\n  set DATA, 0\n  adv 4095\n  add r1, r1, 1\n  cmp r1, r1, 15  ; 15 * 4095 = 61425, which is more than 60000\n  bnz r1, hold_low\n  set DATA, 1\n\n; Wait for the sensor to pull DATA low (20 to 40 microseconds)\nwait_start:\n  in r1, DATA inv\n  bz r1, wait_start\n\n; Confirm the start pulse (80 microseconds low)\n  adv 50\n  in r1, DATA inv\n  bnz r1, wait_start\n\n; Confirm the start pulse release (80 microseconds high)\n  adv 50\n  in r1, DATA inv\n  bz r1, wait_start\n\n; Read 40 bits (5 bytes)\n  li r2, 5\n  li r3, 8\n  li r4, 0\n  li r5, 0\n\nread_byte:\n  li r6, 8\n\nread_bit:\n  ; Wait for the low pulse (50 microseconds)\n  adv 50\n\n  ; Read the high pulse duration (26 or 70 microseconds)\n  in r1, DATA inv\n  bnz r1, read_high_pulse\n\n  ; Low pulse means 0\n  shl r4, r4\n  jmp read_next_bit\n\nread_high_pulse:\n  ; High pulse means 1\n  shl r4, r4\n  or r4, r4, 1\n\nread_next_bit:\n  ; Wait for the high pulse to end\n  adv 50\n\n  ; Next bit\n  djnz r6, read_bit\n\n  ; Store the byte in FIFO\n  mov r5, r4\n  push r5\n\n  ; Next byte\n  djnz r2, read_byte\n\n; Wait for the next request\n  jmp wait_request",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 14: 'cmp r1, r1, 15': unknown instruction 'cmp'"
+   },
+   {
+    "id": "daaf3cfb7b",
+    "parent": "e582a1931f",
+    "round": 2,
+    "source": "lane 0\npin DATA uio3 od\n\n; Wait for a host request\nwait_request:\n  trypull r0\n  bz r0, wait_request\n\n; Hold DATA low for 1 to 2 ms (60000 to 65000 clocks)\nhold_data_low:\n  set DATA, 0\n  li r1, 12\n  hold_loop:\n    adv 4095\n    djnz r1, hold_loop\n  set DATA, 1\n\n; Wait for the sensor to pull DATA low (20 to 40 microseconds)\nwait_start:\n  in r1, DATA inv\n  bz r1, wait_start\n\n; Confirm the start pulse (80 microseconds low)\n  adv 50\n  in r1, DATA inv\n  bnz r1, wait_start\n\n; Confirm the start pulse release (80 microseconds high)\n  adv 50\n  in r1, DATA inv\n  bz r1, wait_start\n\n; Read 40 bits (5 bytes)\n  li r2, 5\n  li r3, 8\n  li r4, 0\n  li r5, 0\n\nread_byte:\n  li r6, 8\n\nread_bit:\n  ; Wait for the low pulse (50 microseconds)\n  adv 50\n\n  ; Read the high pulse duration (26 or 70 microseconds)\n  in r1, DATA inv\n  bnz r1, read_high_pulse\n\n  ; Low pulse means 0\n  shl r4, r4\n  jmp read_next_bit\n\nread_high_pulse:\n  ; High pulse means 1\n  shl r4, r4\n  or r4, r4, 1\n\nread_next_bit:\n  ; Wait for the high pulse to end\n  adv 50\n\n  ; Next bit\n  djnz r6, read_bit\n\n  ; Store the byte in FIFO\n  mov r5, r4\n  push r5\n\n  ; Next byte\n  djnz r2, read_byte\n\n; Wait for the next request\n  jmp wait_request",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 51: 'shl r4, r4': list index out of range"
+   },
+   {
+    "id": "37b74f13cd",
+    "parent": "643f86cf62",
+    "round": 2,
+    "source": "lane 0\npin DATA uio3 od\nhost in 0\n\nreg start_delay r1\nreg bit_delay r2\nreg byte_count r3\nreg bit_count r4\nreg data_reg r5\nreg host_data r6\nreg shift_amount r7\n\n  li start_delay, 63000  ; 1 to 2 ms, approximately\n  li bit_delay, 40       ; 20 to 40 microseconds, approximately\n  li byte_count, 5\n  li bit_count, 40\n  li data_reg, 0\n  li host_data, 0\n  li shift_amount, 8     ; Load the shift amount into a register\n\nmain:\n  trypull host_data      ; Check for host input\n  bz host_data, main     ; Wait until we get a value from the host\n\n  par 0                  ; Clear parity flag\n  set DATA, 0            ; Drive DATA low\n  adv start_delay        ; Hold low for 1 to 2 ms\n  dir DATA, 1            ; Release DATA\n  wait DATA, 0 sync      ; Wait for DATA to go low (sensor response)\n  adv bit_delay          ; Wait for 20 to 40 microseconds\n\nread_bits:\n  li bit_count, 40       ; Reset bit count for each byte\n  li data_reg, 0         ; Clear data register for each byte\n\nread_byte:\n  wait DATA, 0           ; Wait for start of bit (low)\n  adv 30                 ; Wait for 50 microseconds, then check the next state\n  in data_reg, DATA msb  ; Read the next bit\n  adv 20                 ; Wait for rest of the bit duration\n  djnz bit_count, read_byte\n\n  shl host_data, shift_amount ; Shift host data left by 8 bits to make space for new byte\n  or host_data, data_reg ; Add new byte to host data\n  djnz byte_count, read_bits\n\n  push host_data         ; Send data to host\n  jmp main               ; Wait for next request",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 43: 'shl host_data, shift_amount': list index out of range"
+   },
+   {
+    "id": "e15be04f81",
+    "parent": "643f86cf62",
+    "round": 2,
+    "source": "lane 0\npin DATA uio3 od\nhost in 0\n\nreg start_delay r1\nreg bit_delay r2\nreg byte_count r3\nreg bit_count r4\nreg data_reg r5\nreg host_data r6\nreg temp r7\n\n  li start_delay, 63000  ; 1 to 2 ms, approximately\n  li bit_delay, 40       ; 20 to 40 microseconds, approximately\n  li byte_count, 5\n  li bit_count, 40\n  li data_reg, 0\n  li host_data, 0\n\nmain:\n  trypull host_data      ; Check for host input\n  bz host_data, main     ; Wait until we get a value from the host\n\n  par 0                  ; Clear parity flag\n  set DATA, 0            ; Drive DATA low\n  adv start_delay        ; Hold low for 1 to 2 ms\n  dir DATA, 1            ; Release DATA\n  wait DATA, 0 sync      ; Wait for DATA to go low (sensor response)\n  adv bit_delay          ; Wait for 20 to 40 microseconds\n\nread_bits:\n  li bit_count, 40       ; Reset bit count for each byte\n  li data_reg, 0         ; Clear data register for each byte\n\nread_byte:\n  wait DATA, 0           ; Wait for start of bit (low)\n  adv 30                 ; Wait for 50 microseconds, then check the next state\n  in data_reg, DATA msb  ; Read the next bit\n  adv 20                 ; Wait for rest of the bit duration\n  djnz bit_count, read_byte\n\n  mov temp, host_data    ; Move host_data to temp register\n  shl temp, 8            ; Shift temp left by 8 bits to make space for new byte\n  or host_data, data_reg ; Add new byte to host data\n  mov host_data, temp    ; Move result back to host_data\n  djnz byte_count, read_bits\n\n  push host_data         ; Send data to host\n  jmp main               ; Wait for next request",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 43: 'shl temp, 8': '8' is not a register"
+   },
+   {
+    "id": "84a933de2f",
+    "parent": "643f86cf62",
+    "round": 2,
+    "source": "lane 0\npin DATA uio3 od\nhost in 0\n\nreg start_delay r1\nreg bit_delay r2\nreg byte_count r3\nreg bit_count r4\nreg data_reg r5\nreg host_data r6\nreg shift_count r7\n\n  li start_delay, 63000  ; 1 to 2 ms, approximately\n  li bit_delay, 40       ; 20 to 40 microseconds, approximately\n  li byte_count, 5\n  li bit_count, 40\n  li data_reg, 0\n  li host_data, 0\n  li shift_count, 8      ; Load 8 into shift_count for left shift\n\nmain:\n  trypull host_data      ; Check for host input\n  bz host_data, main     ; Wait until we get a value from the host\n\n  par 0                  ; Clear parity flag\n  set DATA, 0            ; Drive DATA low\n  adv start_delay        ; Hold low for 1 to 2 ms\n  dir DATA, 1            ; Release DATA\n  wait DATA, 0 sync      ; Wait for DATA to go low (sensor response)\n  adv bit_delay          ; Wait for 20 to 40 microseconds\n\nread_bits:\n  li bit_count, 40       ; Reset bit count for each byte\n  li data_reg, 0         ; Clear data register for each byte\n\nread_byte:\n  wait DATA, 0           ; Wait for start of bit (low)\n  adv 30                 ; Wait for 50 microseconds, then check the next state\n  in data_reg, DATA msb  ; Read the next bit\n  adv 20                 ; Wait for rest of the bit duration\n  djnz bit_count, read_byte\n\n  shl host_data, shift_count ; Shift host data left by 8 bits using shift_count\n  or host_data, data_reg     ; Add new byte to host data\n  djnz byte_count, read_bits\n\n  push host_data         ; Send data to host\n  jmp main               ; Wait for next request",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 43: 'shl host_data, shift_count': list index out of range"
    }
   ],
   "qspi_read": [
@@ -2319,6 +3322,102 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 24: 'flags fifo_flags': 'r8' is not a register"
+   },
+   {
+    "id": "ce32acb0f3",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin CS uo0\npin SCK uo1\npin IO0 uio0\npin IO1 ui0\npin IO2 ui1\npin IO3 ui2\n\nreg data0 r1\nreg data1 r2\nreg send r3\nreg receive r4\nreg bitcount r5\nreg bytecount r6\nreg sck_toggle r7\n\nstart:\n  wait uo0, 1 sync  ; Wait for host to send data\n  pull data0        ; Get first 16 bits from host\n  wait uo0, 1 sync  ; Wait for host to send data again\n  pull data1        ; Get second 16 bits from host\n  li sck_toggle, 0  ; Initialize SCK toggle counter\n  li bitcount, 0    ; Initialize bit counter\n  li bytecount, 0   ; Initialize byte counter\n  li send, 0        ; Initialize send register\n  li receive, 0     ; Initialize receive register\n\n  set CS, 0         ; Lower CS to start communication\n  set SCK, 0        ; Ensure SCK is low initially\n\nsend_bits:\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure SCK is stable\n  mov send, data0   ; Load first 16 bits to send\n  mov parity, send  ; Set parity flag based on send register\n  shr send, send, 8 ; Shift send register to get first byte\n  mov send, send    ; Move the shifted byte to send register\n\nsend_byte:\n  mov parity, send  ; Set parity flag based on send register\n  shr send, send, 1 ; Shift send register to get next bit\n  out IO0, send t   ; Output bit to IO0\n  mov send, send    ; Keep send register updated\n\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure bit is stable\n  set SCK, 1 t      ; Toggle SCK high\n  add sck_toggle, sck_toggle, 1 ; Increment SCK toggle counter\n\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure SCK is stable\n  set SCK, 0 t      ; Toggle SCK low\n\n  add bitcount, bitcount, 1 ; Increment bit counter\n  bz bitcount, 8, send_byte ; Repeat for 8 bits\n\n  bz bytecount, 2, send_next_byte ; Repeat for 2 bytes\n\n  mov send, data1   ; Load second 16 bits to send\n  mov parity, send  ; Set parity flag based on send register\n  shr send, send, 8 ; Shift send register to get first byte\n  mov send, send    ; Move the shifted byte to send register\n  li bitcount, 0    ; Reset bit counter\n  add bytecount, bytecount, 1 ; Increment byte counter\n  jmp send_byte     ; Repeat for next byte\n\nsend_next_byte:\n  li bitcount, 0    ; Reset bit counter\n  add bytecount, bytecount, 1 ; Increment byte counter\n  jmp send_byte     ; Repeat for next byte\n\nsend_pulses:\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure SCK is stable\n  set SCK, 1 t      ; Toggle SCK high\n  add sck_toggle, sck_toggle, 1 ; Increment SCK toggle counter\n\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure SCK is stable\n  set SCK, 0 t      ; Toggle SCK low\n\n  bz sck_toggle, 16, send_pulses ; Repeat for 8 pulses\n\nreceive_bytes:\n  li bytecount, 0   ; Reset byte counter\n  li bitcount, 0    ; Reset bit counter\n  li receive, 0     ; Reset receive register\n\nreceive_byte:\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure SCK is stable\n  set SCK, 1 t      ; Toggle SCK high\n\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure data is stable\n  in receive, IO0   ; Read bit from IO0\n  add bitcount, bitcount, 1 ; Increment bit counter\n  bz bitcount, 8, receive_next_bit ; Repeat for 8 bits\n\n  add bytecount, bytecount, 1 ; Increment byte counter\n  bz bytecount, 4, receive_next_byte ; Repeat for 4 bytes\n\n  push receive      ; Push received byte to host\n  li receive, 0     ; Reset receive register\n  li bitcount, 0    ; Reset bit counter\n  jmp receive_next_bit ; Repeat for next bit\n\nreceive_next_bit:\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure SCK is stable\n  set SCK, 0 t      ; Toggle SCK low\n  jmp receive_byte  ; Repeat for next bit\n\nreceive_next_byte:\n  push receive      ; Push received byte to host\n  li receive, 0     ; Reset receive register\n  li bitcount, 0    ; Reset bit counter\n  jmp receive_byte  ; Repeat for next byte\n\nend:\n  adv 16            ; Wait 16 clocks (1 microsecond) to ensure SCK is stable\n  set CS, 1         ; Raise CS to end communication\n  halt              ; Stop the lane",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 2: 'pin CS uo0': uo0 belongs to the host link"
+   },
+   {
+    "id": "aba69e2293",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin CS uo0\npin SCK uo1\npin IO0 uio2\npin IO1 ui3\npin IO2 ui4\npin IO3 ui5\n\nreg data1 r1\nreg data2 r2\nreg shift r3\nreg byte r4\nreg bit r5\nreg io_data r6\n\nstart:\n  wait uo0, 0 sync  ; Wait for both host values to be available\n  pull data1\n  pull data2\n  li r3, 32         ; Initialize shift to 32 for 32 bits\n  li r5, 1          ; Initialize bit to 1 for MSB first\n  li r6, 0          ; Initialize io_data to 0\n\n  set CS, 0         ; Lower CS to start communication\n  set SCK, 0        ; Ensure SCK is low initially\n\nsend_data:\n  li shift, 32      ; Reset shift for sending 32 bits\n  li r4, 0          ; Clear byte register\nsend_bit:\n  bz shift, send_done ; If shift is 0, done sending data\n  and r6, data1, r5 ; Extract bit from data1\n  shr data1, 1\n  bz r6, send_low\n  set IO0, 1 t      ; Send high bit\n  jmp send_shift\nsend_low:\n  set IO0, 0 t      ; Send low bit\nsend_shift:\n  add shift, -1\n  shr r5, 1         ; Shift bit to get next bit position\n  bz r5, load_next_byte ; If r5 is 0, load next byte\n  adv 8             ; Wait 8 clocks for SCK to stay high/low\n  set SCK, 1 t      ; Set SCK high\n  adv 8             ; Wait 8 clocks for SCK to stay high/low\n  set SCK, 0 t      ; Set SCK low\n  jmp send_bit\n\nload_next_byte:\n  mov r5, 128       ; Reset r5 to 128 for MSB first\n  mov r4, data2     ; Move to data2\n  jmp send_bit\n\nsend_done:\n  li shift, 8       ; Send 8 more SCK pulses\nsend_sck:\n  bz shift, receive_data ; If shift is 0, done sending SCK pulses\n  adv 8             ; Wait 8 clocks for SCK to stay high/low\n  set SCK, 1 t      ; Set SCK high\n  adv 8             ; Wait 8 clocks for SCK to stay high/low\n  set SCK, 0 t      ; Set SCK low\n  add shift, -1\n  jmp send_sck\n\nreceive_data:\n  li shift, 32      ; Reset shift for receiving 32 bits\n  li r4, 0          ; Clear byte register\nreceive_bit:\n  bz shift, process_data ; If shift is 0, done receiving data\n  adv 8             ; Wait 8 clocks for SCK to stay high/low\n  set SCK, 1 t      ; Set SCK high\n  in r6, IO3 t      ; Read IO3\n  shl r4, 1\n  or r4, r6         ; Store high half bit\n  in r6, IO2 t      ; Read IO2\n  shl r4, 1\n  or r4, r6         ; Store high half bit\n  in r6, IO1 t      ; Read IO1\n  shl r4, 1\n  or r4, r6         ; Store high half bit\n  in r6, IO0 t      ; Read IO0\n  shl r4, 1\n  or r4, r6         ; Store low half bit\n  adv 8             ; Wait 8 clocks for SCK to stay high/low\n  set SCK, 0 t      ; Set SCK low\n  add shift, -1\n  jmp receive_bit\n\nprocess_data:\n  li r3, 4          ; Process 4 bytes\n  li r5, 24         ; Start with the most significant byte\nprocess_byte:\n  bz r3, done       ; If r3 is 0, done processing bytes\n  shr r4, r5        ; Shift to get the current byte\n  and r4, 255       ; Mask to get only the byte\n  push r4           ; Send the byte to the host\n  add r5, -8        ; Move to the next byte\n  add r3, -1\n  jmp process_byte\n\ndone:\n  set IO0, 1        ; Release IO0\n  set CS, 1         ; Raise CS to end communication\n  halt              ; Stop the program",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 2: 'pin CS uo0': uo0 belongs to the host link"
+   },
+   {
+    "id": "a140edd3b1",
+    "parent": "11e06a552b",
+    "round": 2,
+    "source": "lane 0\npin CS uo1\npin SCK uo2\npin IO0 uio3 od\npin IO1 ui4\npin IO2 ui5\npin IO3 ui6\nreg data r1\nreg bit_counter r2\nreg byte_counter r3\nreg temp r4\nreg cs_hold r5\nreg sck_hold r6\nreg host_data1 r7\nreg host_data2 r8\n\n  li cs_hold, 60\n  li sck_hold, 60\n  set CS, 1\n  set SCK, 0\n\nwait_for_data1:\n  trypull host_data1\n  bz host_data1, wait_for_data1\n\nwait_for_data2:\n  trypull host_data2\n  bz host_data2, wait_for_data2\n\n  mov r1, host_data1\n  mov r4, host_data2\n  li byte_counter, 4\n  li bit_counter, 16\n\nstart_transfer:\n  set CS, 0 t\n\nsend_bits:\n  li temp, 15\n  and r5, r1, temp\n  shr r1, r1, 1\n  shl r5, r5, 7\n  set IO0, r5 inv t\n  set SCK, 1 t\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz bit_counter, send_bits\n\n  li bit_counter, 16\n  mov r1, r4\n\nsend_bits_2:\n  li temp, 15\n  and r5, r1, temp\n  shr r1, r1, 1\n  shl r5, r5, 7\n  set IO0, r5 inv t\n  set SCK, 1 t\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz bit_counter, send_bits_2\n\n  set IO0, 1 t\n  li byte_counter, 4\n  li bit_counter, 8\n\nreceive_bits:\n  set SCK, 1 t\n  inb r5\n  shr r5, r5, 8\n  li temp, 1\n  and r6, r5, temp\n  shl r6, r6, 14\n  li temp, 2\n  and r7, r5, temp\n  shl r7, r7, 13\n  or r6, r6, r7\n  li temp, 4\n  and r5, r5, temp\n  shl r5, r5, 12\n  or r6, r6, r5\n  li temp, 8\n  and r5, r5, temp\n  shl r5, r5, 11\n  or r6, r6, r5\n  li temp, 16\n  and r5, r5, temp\n  shl r5, r5, 10\n  or r6, r6, r5\n  li temp, 32\n  and r5, r5, temp\n  shl r5, r5, 9\n  or r6, r6, r5\n  li temp, 64\n  and r5, r5, temp\n  shl r5, r5, 8\n  or r6, r6, r5\n  li temp, 128\n  and r5, r5, temp\n  shl r5, r5, 7\n  or r6, r6, r5\n  push r6\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz byte_counter, receive_bits\n\n  set CS, 1 t\n  halt\n  nop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 27: 'trypull host_data2': 'r8' is not a register"
+   },
+   {
+    "id": "2b6c799239",
+    "parent": "11e06a552b",
+    "round": 2,
+    "source": "lane 0\npin CS uo1\npin SCK uo2\npin IO0 uio3 od\npin IO1 ui4\npin IO2 ui5\npin IO3 ui6\nreg data r1\nreg bit_counter r2\nreg byte_counter r3\nreg temp r4\nreg cs_hold r5\nreg sck_hold r6\n\n  li cs_hold, 60\n  li sck_hold, 60\n  set CS, 1\n  set SCK, 0\n\nwait_for_data:\n  trypull data\n  bz data, wait_for_data\n  trypull temp\n  bz temp, wait_for_data\n  jmp start_transfer\n\nstart_transfer:\n  set CS, 0 t\n  li byte_counter, 4\n  mov r1, data\n  mov r4, temp\n  li bit_counter, 16\n\nsend_bits:\n  li temp, 15\n  and r5, r1, temp\n  shr r1, r1, 1\n  shl r5, r5, 7\n  set IO0, r5 inv t\n  set SCK, 1 t\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz bit_counter, send_bits\n\n  li bit_counter, 16\n  mov r1, r4\n\nsend_bits_2:\n  li temp, 15\n  and r5, r1, temp\n  shr r1, r1, 1\n  shl r5, r5, 7\n  set IO0, r5 inv t\n  set SCK, 1 t\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz bit_counter, send_bits_2\n\n  set IO0, 1 t\n  li byte_counter, 4\n  li bit_counter, 8\n\nreceive_bits:\n  set SCK, 1 t\n  inb r5\n  shr r5, r5, 8\n  li temp, 1\n  and r6, r5, temp\n  shl r6, r6, 14\n  li temp, 2\n  and r7, r5, temp\n  shl r7, r7, 13\n  or r6, r6, r7\n  li temp, 4\n  and r5, r5, temp\n  shl r5, r5, 12\n  or r6, r6, r5\n  li temp, 8\n  and r5, r5, temp\n  shl r5, r5, 11\n  or r6, r6, r5\n  li temp, 16\n  and r5, r5, temp\n  shl r5, r5, 10\n  or r6, r6, r5\n  li temp, 32\n  and r5, r5, temp\n  shl r5, r5, 9\n  or r6, r6, r5\n  li temp, 64\n  and r5, r5, temp\n  shl r5, r5, 8\n  or r6, r6, r5\n  li temp, 128\n  and r5, r5, temp\n  shl r5, r5, 7\n  or r6, r6, r5\n  push r6\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz byte_counter, receive_bits\n\n  set CS, 1 t\n  halt\n  nop",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 93,
+    "feedback": "On the chip, a checker reports: time limit: no activity seen\nThis was 400000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "501c6a9a87",
+    "parent": "11e06a552b",
+    "round": 2,
+    "source": "lane 0\npin CS uo1\npin SCK uo2\npin IO0 uio3 od\npin IO1 ui4\npin IO2 ui5\npin IO3 ui6\nreg data r1\nreg bit_counter r2\nreg byte_counter r3\nreg temp r4\nreg cs_hold r5\nreg sck_hold r6\n\n  li cs_hold, 60\n  li sck_hold, 60\n  set CS, 1\n  set SCK, 0\n\nwait_for_first_byte:\n  trypull data\n  bz data, wait_for_first_byte\n\nwait_for_second_byte:\n  trypull temp\n  bz temp, wait_for_second_byte\n\nstart_transfer:\n  set CS, 0 t\n  li byte_counter, 4\n  mov r1, data\n  mov r4, temp\n  li bit_counter, 16\n\nsend_bits:\n  li temp, 15\n  and r5, r1, temp\n  shr r1, r1, 1\n  shl r5, r5, 7\n  set IO0, r5 inv t\n  set SCK, 1 t\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz bit_counter, send_bits\n\n  li bit_counter, 16\n  mov r1, r4\n\nsend_bits_2:\n  li temp, 15\n  and r5, r1, temp\n  shr r1, r1, 1\n  shl r5, r5, 7\n  set IO0, r5 inv t\n  set SCK, 1 t\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz bit_counter, send_bits_2\n\n  set IO0, 1 t\n  li byte_counter, 4\n  li bit_counter, 8\n\nreceive_bits:\n  set SCK, 1 t\n  inb r5\n  shr r5, r5, 8\n  li temp, 1\n  and r6, r5, temp\n  shl r6, r6, 14\n  li temp, 2\n  and r7, r5, temp\n  shl r7, r7, 13\n  or r6, r6, r7\n  li temp, 4\n  and r5, r5, temp\n  shl r5, r5, 12\n  or r6, r6, r5\n  li temp, 8\n  and r5, r5, temp\n  shl r5, r5, 11\n  or r6, r6, r5\n  li temp, 16\n  and r5, r5, temp\n  shl r5, r5, 10\n  or r6, r6, r5\n  li temp, 32\n  and r5, r5, temp\n  shl r5, r5, 9\n  or r6, r6, r5\n  li temp, 64\n  and r5, r5, temp\n  shl r5, r5, 8\n  or r6, r6, r5\n  li temp, 128\n  and r5, r5, temp\n  shl r5, r5, 7\n  or r6, r6, r5\n  push r6\n  adv sck_hold\n  set SCK, 0 t\n  adv sck_hold\n  djnz byte_counter, receive_bits\n\n  set CS, 1 t\n  halt\n  nop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1776,
+    "words": 92,
+    "feedback": "On the chip, a checker reports: SCK high too short\nThis was 1776 clocks after the start. The host had received []."
+   },
+   {
+    "id": "89c0858da1",
+    "parent": "f9ec180755",
+    "round": 2,
+    "source": "lane 0\npin CS uo1 od\npin SCK uo2 od       ; Changed SCK to uo2 since uo0 belongs to the host\npin IO0 uio0 od\npin IO1 ui0\npin IO2 ui1\npin IO3 ui2\n\nreg data r1\nreg temp r2\nreg bit_counter r3\nreg byte_counter r4\n\nstart:\n    wait CS, 1\n    wait SCK, 1\n    wait IO1, 1\n    wait IO2, 1\n    wait IO3, 1\n\n    pull data          ; Wait for the first 16 bits from the host\n    trypull temp       ; Try to pull the second 16 bits, flag if it worked\n    bz temp, start     ; If not ready, loop\n\n    li bit_counter, 32 ; Set up for 32 bits (4 bytes * 8 bits)\n    li byte_counter, 8 ; Set up for 8 SCK pulses after sending data\n\n    set CS, 0          ; Lower CS to start communication\n\nsend_data:\n    li temp, 1         ; Prepare to shift out data bit\n    shl temp, bit_counter\n    and temp, data\n    shr temp, 15\n    set IO0, temp t    ; Set IO0 with the current bit on rising SCK\n\n    djnz bit_counter, send_data ; Decrement bit counter and loop if not done\n\n    li bit_counter, 8  ; Reset bit counter for 8 more SCK pulses\n\nrelease_io0:\n    dir IO0, 0 t       ; Release IO0 after sending data\n    djnz bit_counter, release_io0 ; Decrement bit counter and loop if not done\n\n    li byte_counter, 4 ; Set up for receiving 4 bytes\n\nreceive_data:\n    li bit_counter, 8  ; Set up for 8 bits per byte\n\nreceive_bits:\n    wait SCK, 0        ; Wait for SCK to fall\n    in temp, IO3 t     ; Sample IO3 on falling SCK\n    shl temp, 8        ; Shift the bit to its place in the byte\n    in temp, IO2 t     ; Sample IO2 on falling SCK\n    shl temp, 4        ; Shift the bit to its place in the byte\n    in temp, IO1 t     ; Sample IO1 on falling SCK\n    shl temp, 2        ; Shift the bit to its place in the byte\n    in temp, IO0 t     ; Sample IO0 on falling SCK\n    shr temp, 4        ; Align the byte to the lower bits\n    push temp          ; Send the byte to the host\n\n    djnz bit_counter, receive_bits ; Decrement bit counter and loop if not done\n\n    djnz byte_counter, receive_data ; Decrement byte counter and loop if not done\n\n    set CS, 1          ; Raise CS to end communication\n    halt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 5: 'pin IO1 ui0': ui0 belongs to the host link"
+   },
+   {
+    "id": "cdf377212d",
+    "parent": "f9ec180755",
+    "round": 2,
+    "source": "lane 0\npin CS uo1 od\npin SCK uo2 od       ; Changed to uo2 since uo0 belongs to the host link\npin IO0 uio0 od\npin IO1 ui0\npin IO2 ui1\npin IO3 ui2\n\nreg data r1\nreg temp r2\nreg bit_counter r3\nreg byte_counter r4\n\nstart:\n    wait CS, 1\n    wait SCK, 1\n    wait IO1, 1\n    wait IO2, 1\n    wait IO3, 1\n\n    pull data          ; Wait for the first 16 bits from the host\n    trypull temp       ; Try to pull the second 16 bits, flag if it worked\n    bz temp, start     ; If not ready, loop\n\n    li bit_counter, 32 ; Set up for 32 bits (4 bytes * 8 bits)\n    li byte_counter, 8 ; Set up for 8 SCK pulses after sending data\n\n    set CS, 0          ; Lower CS to start communication\n\nsend_data:\n    li temp, 1         ; Prepare to shift out data bit\n    shl temp, bit_counter\n    and temp, data\n    shr temp, 15\n    set IO0, temp t    ; Set IO0 with the current bit on rising SCK\n\n    djnz bit_counter, send_data ; Decrement bit counter and loop if not done\n\n    li bit_counter, 8  ; Reset bit counter for 8 more SCK pulses\n\nrelease_io0:\n    dir IO0, 0 t       ; Release IO0 after sending data\n    djnz bit_counter, release_io0 ; Decrement bit counter and loop if not done\n\n    li byte_counter, 4 ; Set up for receiving 4 bytes\n\nreceive_data:\n    li bit_counter, 8  ; Set up for 8 bits per byte\n\nreceive_bits:\n    wait SCK, 0        ; Wait for SCK to fall\n    in temp, IO3 t     ; Sample IO3 on falling SCK\n    shl temp, 8        ; Shift the bit to its place in the byte\n    in temp, IO2 t     ; Sample IO2 on falling SCK\n    shl temp, 4        ; Shift the bit to its place in the byte\n    in temp, IO1 t     ; Sample IO1 on falling SCK\n    shl temp, 2        ; Shift the bit to its place in the byte\n    in temp, IO0 t     ; Sample IO0 on falling SCK\n    shr temp, 4        ; Align the byte to the lower bits\n    push temp          ; Send the byte to the host\n\n    djnz bit_counter, receive_bits ; Decrement bit counter and loop if not done\n\n    djnz byte_counter, receive_data ; Decrement byte counter and loop if not done\n\n    set CS, 1          ; Raise CS to end communication\n    halt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 5: 'pin IO1 ui0': ui0 belongs to the host link"
+   },
+   {
+    "id": "e5085d761a",
+    "parent": "f9ec180755",
+    "round": 2,
+    "source": "lane 0\npin CS uo1 od\npin SCK uo2 od       ; Changed from uo0 to uo2 to avoid host conflict\npin IO0 uio0 od\npin IO1 ui0\npin IO2 ui1\npin IO3 ui2\n\nreg data r1\nreg temp r2\nreg bit_counter r3\nreg byte_counter r4\n\nstart:\n    wait CS, 1\n    wait SCK, 1\n    wait IO1, 1\n    wait IO2, 1\n    wait IO3, 1\n\n    pull data          ; Wait for the first 16 bits from the host\n    trypull temp       ; Try to pull the second 16 bits, flag if it worked\n    bz temp, start     ; If not ready, loop\n\n    li bit_counter, 32 ; Set up for 32 bits (4 bytes * 8 bits)\n    li byte_counter, 8 ; Set up for 8 SCK pulses after sending data\n\n    set CS, 0          ; Lower CS to start communication\n\nsend_data:\n    li temp, 1         ; Prepare to shift out data bit\n    shl temp, bit_counter\n    and temp, data\n    shr temp, 15\n    set IO0, temp t    ; Set IO0 with the current bit on rising SCK\n\n    djnz bit_counter, send_data ; Decrement bit counter and loop if not done\n\n    li bit_counter, 8  ; Reset bit counter for 8 more SCK pulses\n\nrelease_io0:\n    dir IO0, 0 t       ; Release IO0 after sending data\n    djnz bit_counter, release_io0 ; Decrement bit counter and loop if not done\n\n    li byte_counter, 4 ; Set up for receiving 4 bytes\n\nreceive_data:\n    li bit_counter, 8  ; Set up for 8 bits per byte\n\nreceive_bits:\n    wait SCK, 0        ; Wait for SCK to fall\n    in temp, IO3 t     ; Sample IO3 on falling SCK\n    shl temp, 8        ; Shift the bit to its place in the byte\n    in temp, IO2 t     ; Sample IO2 on falling SCK\n    shl temp, 4        ; Shift the bit to its place in the byte\n    in temp, IO1 t     ; Sample IO1 on falling SCK\n    shl temp, 2        ; Shift the bit to its place in the byte\n    in temp, IO0 t     ; Sample IO0 on falling SCK\n    shr temp, 4        ; Align the byte to the lower bits\n    push temp          ; Send the byte to the host\n\n    djnz bit_counter, receive_bits ; Decrement bit counter and loop if not done\n\n    djnz byte_counter, receive_data ; Decrement byte counter and loop if not done\n\n    set CS, 1          ; Raise CS to end communication\n    halt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 5: 'pin IO1 ui0': ui0 belongs to the host link"
    }
   ],
   "lcd8080": [
@@ -2513,6 +3612,102 @@
     "clocks": 2142,
     "words": 38,
     "feedback": "On the chip, a checker reports: wrote ['0xff', '0x1ff', '0xff', '0x1ff', '0xff']\nThis was 2142 clocks after the start. The host had received []."
+   },
+   {
+    "id": "95e1772732",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\npin D4 uo7\npin D5 ui0\npin D6 ui1\npin D7 ui2\n\nreg d r1\nreg dc_bit r2\nreg wr_pulse_duration r3\nreg wr_pulse_count r4\n\n  li wr_pulse_duration, 50  ; Set WR pulse duration to 50 clocks (between 4 and 60 clocks)\n  li wr_pulse_count, wr_pulse_duration\n  set WR, 1               ; WR idles high\n  set DC, 0               ; DC idles low\n\nloop:\n  trypull d               ; Try to pull a value from the host\n  bz d, loop              ; If no value, loop again\n\n  mov dc_bit, d           ; Move the value to dc_bit\n  shr dc_bit, 8           ; Shift right by 8 to get the DC bit\n  and dc_bit, 1           ; Mask to get only the least significant bit\n\n  and d, 255              ; Mask to get only the lower 8 bits for D0-D7\n\n  set DC, dc_bit          ; Set DC pin\n  outb d                  ; Output the lower 8 bits to D0-D7\n\n  set WR, 0               ; Pulse WR low\n  li wr_pulse_count, wr_pulse_duration\n  wr_pulse_loop:\n    djnz wr_pulse_count, wr_pulse_loop ; Wait for the pulse duration\n  set WR, 1               ; Pulse WR high\n\n  adv 60                  ; Wait for 60 clocks before next operation\n  jmp loop                ; Repeat the loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 9: 'pin D5 ui0': ui0 belongs to the host link"
+   },
+   {
+    "id": "0c9060b6e6",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\nbus D uio0 out\n\nreg data r1\nreg dc r2\nreg wr_delay r3\n\ninit:\n    set WR, 1       ; WR idles high\n    set DC, 0       ; DC idles low\n    mov r1, 0\n    mov r2, 0\n    li wr_delay, 4  ; Minimum WR pulse width\n\nwait_for_data:\n    pull data       ; Wait for data from host\n    mov dc, data\n    shr dc, 8       ; Extract bit 8 for DC\n    and data, 0xFF  ; Extract bits 7-0 for D0-D7\n    outb data       ; Output data to bus\n\n    set DC, r2 t    ; Set DC exactly 1 clock after pulling data\n    set WR, 0 t     ; Start WR pulse exactly 2 clocks after setting DC\n\n    adv wr_delay    ; Wait for WR pulse duration\n    set WR, 1 t     ; End WR pulse\n\n    jmp wait_for_data",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 13: 'mov r1, 0': '0' is not a register"
+   },
+   {
+    "id": "922a8b9e36",
+    "parent": "4bcde556a1",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\nbus D uio0 out\nreg d r1\nreg dc r2\n\nstart:\n  ; Ensure all outputs are in idle state\n  set WR, 1\n  set DC, 0\n  outb r0, 0\n\n  ; Wait for data from the host\nwait_for_data:\n  trypull d\n  bz d, wait_for_data  ; branch if no data was pulled\n\n  ; Set DC to bit 8 of d\n  shr dc, d, 8\n  and dc, dc, 1\n  set DC, dc t\n\n  ; Set D0 to D7 to bits 0 to 7 of d\n  outb d t\n\n  ; Ensure data is stable for at least 2 clocks before WR rising edge\n  li r3, 2\n  adv r3\n\n  ; Set WR low\n  set WR, 0 t\n\n  ; Wait for 4 to 60 clocks (minimum 4, maximum 60)\n  li r3, 60\n  adv r3\n\n  ; Set WR high\n  set WR, 1 t\n\n  ; Ensure outputs are stable for at least 2 clocks after WR rises\n  li r3, 2\n  adv r3\n\n  ; Back to waiting for new data\n  jmp start",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1519,
+    "words": 25,
+    "feedback": "On the chip, a checker reports: WR low too short\nThis was 1519 clocks after the start. The host had received []."
+   },
+   {
+    "id": "d09ea52055",
+    "parent": "4bcde556a1",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\nbus D uio0 out\nreg d r1\nreg dc r2\n\nstart:\n  ; Initialize WR to high (idle state)\n  set WR, 1 t\n\nidle_wait:\n  ; Wait for data from the host\n  pull d\n\n  ; Set DC to bit 8 of d\n  shr dc, d, 8\n  and dc, dc, 1\n  set DC, dc t\n\n  ; Set D0 to D7 to bits 0 to 7 of d\n  outb d t\n\n  ; Set WR low\n  set WR, 0 t\n\n  ; Wait for 4 to 60 clocks (minimum 4, maximum 60)\n  li r3, 60\n  adv r3\n\n  ; Set WR high\n  set WR, 1 t\n\n  ; Ensure outputs are stable for at least 2 clocks after WR rises\n  li r3, 2\n  adv r3\n\n  ; Back to waiting for new data\n  jmp idle_wait",
+    "ran": true,
+    "stuck": false,
+    "passed": true,
+    "clocks": 9584,
+    "words": 20,
+    "feedback": ""
+   },
+   {
+    "id": "db2e7dba40",
+    "parent": "4bcde556a1",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\nbus D uio0 out\nreg d r1\nreg dc r2\n\nstart:\n  li r3, 300\nidle_wait:\n  adv r3\n  trypull d\n  bz d, idle_wait  ; branch if no data was pulled\n\n  ; Set DC to bit 8 of d\n  shr dc, d, 8\n  and dc, dc, 1\n  set DC, dc t\n\n  ; Set D0 to D7 to bits 0 to 7 of d\n  outb d t\n\n  ; Ensure outputs are stable for at least 2 clocks before WR falls\n  li r3, 2\n  adv r3\n\n  ; Set WR low\n  set WR, 0 t\n\n  ; Wait for exactly 5 clocks (to be within the 4 to 60 clocks range)\n  li r3, 5\n  adv r3\n\n  ; Set WR high\n  set WR, 1 t\n\n  ; Ensure outputs are stable for at least 2 clocks after WR rises\n  li r3, 2\n  adv r3\n\n  ; Back to waiting for new data\n  jmp start",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1786,
+    "words": 24,
+    "feedback": "On the chip, a checker reports: WR low too short\nThis was 1786 clocks after the start. The host had received []."
+   },
+   {
+    "id": "49f52ea755",
+    "parent": "7b7d216927",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\nbus D uio0 out\nreg d r1\nreg dc r2\n\nstart:\n  ; Initialize WR to high (idle state)\n  set WR, 1\n\n  ; Wait for data from the host\nwait_for_data:\n  trypull d\n  bz d, wait_for_data  ; branch if no data was pulled\n\n  ; Set DC to bit 8 of d\n  shr dc, d, 8\n  and dc, dc, 1\n  set DC, dc t\n\n  ; Set D0 to D7 to bits 0 to 7 of d\n  outb d t\n\n  ; Ensure outputs are stable for at least 2 clocks before WR falls\n  li r3, 2\n  adv r3\n\n  ; Set WR low\n  set WR, 0 t\n\n  ; Wait for 4 to 60 clocks (using 60 as the maximum duration)\n  li r3, 60\n  adv r3\n\n  ; Set WR high\n  set WR, 1 t\n\n  ; Ensure outputs are stable for at least 2 clocks after WR rises\n  li r3, 2\n  adv r3\n\n  ; Back to waiting for new data\n  jmp wait_for_data",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1519,
+    "words": 23,
+    "feedback": "On the chip, a checker reports: WR low too short\nThis was 1519 clocks after the start. The host had received []."
+   },
+   {
+    "id": "f06d1cf99a",
+    "parent": "7b7d216927",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\nbus D uio0 out\nreg d r1\nreg dc r2\n\nstart:\n  li r3, 300\nidle_wait:\n  adv r3\n  trypull d\n  bz d, idle_wait  ; branch if no data was pulled\n\n  ; Ensure the data is stable after the trypull\n  li r3, 3\n  adv r3\n\n  ; Set DC to bit 8 of d\n  shr dc, d, 8\n  and dc, dc, 1\n  set DC, dc t\n\n  ; Set D0 to D7 to bits 0 to 7 of d\n  outb d t\n\n  ; Set WR low\n  set WR, 0 t\n\n  ; Wait for 4 to 60 clocks\n  li r3, 60        ; Set to 60 for the maximum duration of the WR pulse\n  adv r3\n\n  ; Set WR high\n  set WR, 1 t\n\n  ; Ensure outputs are stable for at least 2 clocks after WR rises\n  li r3, 2\n  adv r3\n\n  ; Back to waiting for new data\n  jmp start",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 3298,
+    "words": 24,
+    "feedback": "On the chip, a checker reports: wrote ['0x2a', '0x100', '0x1ff', '0x155', '0x155']\nThis was 3298 clocks after the start. The host had received []."
+   },
+   {
+    "id": "2f3dfdfef8",
+    "parent": "7b7d216927",
+    "round": 2,
+    "source": "lane 0\npin WR uo1\npin DC uo2\nbus D uio0 out\nreg d r1\nreg dc r2\n\nstart:\n  ; Wait for host data to arrive\n  pull d\n\n  ; Set DC to bit 8 of d\n  shr dc, d, 8\n  and dc, dc, 1\n  set DC, dc t\n\n  ; Set D0 to D7 to bits 0 to 7 of d\n  outb d t\n\n  ; Set WR low\n  set WR, 0 t\n\n  ; Wait for 4 to 60 clocks\n  li r3, 60        ; Set to 60 for the maximum duration of the WR pulse\n  adv r3\n\n  ; Set WR high\n  set WR, 1 t\n\n  ; Ensure outputs are stable for at least 2 clocks after WR rises\n  li r3, 2\n  adv r3\n\n  ; Back to waiting for new data\n  jmp start",
+    "ran": true,
+    "stuck": false,
+    "passed": true,
+    "clocks": 9584,
+    "words": 19,
+    "feedback": ""
    }
   ],
   "wiegand_tx": [
@@ -2707,6 +3902,102 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 31: 'add parity, parity, 0x00FF': 0x00FF = 255 is outside -64..63"
+   },
+   {
+    "id": "d5d86ac414",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo1\n\nreg d r1          ; register to hold the data bits\nreg parity r2     ; register to hold the parity bits\nreg bit_count r3  ; register to count bits\nreg pulse_width r4; register to hold pulse width (40 to 60 us)\nreg gap_width r5  ; register to hold gap width (400 to 600 us)\n\n; Initialize pulse and gap widths\nli pulse_width, 2400  ; 40 us (40 * 60 clocks)\nli gap_width, 24000   ; 400 us (400 * 60 clocks)\n\n; Set D0 and D1 to idle state (high)\nset D0, 1\nset D1, 1\nadv 1800          ; Wait 300 us for idle state (300 * 60 clocks)\n\n; Wait for the first value from the host\npull d\nbz d, wait_for_data ; If FIFO is empty, wait for data\n\n; Calculate parity for the first 13 bits\nmov parity, d\nli bit_count, 13\ncall calculate_parity\n\n; Send the parity bit for the first 13 bits\ncall send_bit\n\n; Send the first 8 bits of the first value\nli bit_count, 8\ncall send_bits\n\n; Wait for the second value from the host\npull d\nbz d, wait_for_data ; If FIFO is empty, wait for data\n\n; Send the 16 bits of the second value\nli bit_count, 16\ncall send_bits\n\n; Calculate parity for the last 13 bits\nmov parity, d\nli bit_count, 13\ncall calculate_parity\n\n; Send the parity bit for the last 13 bits (must be odd)\ncall send_bit_odd\n\n; Loop back to wait for new data\njmp loop\n\nwait_for_data:\nadv 1000          ; Wait for up to 1000 clocks for data\npull d            ; Try to pull data\nbz d, wait_for_data ; If FIFO is empty, wait for data\njmp loop          ; Continue once data is received\n\n; Subroutine to calculate parity (even for first 13 bits, odd for last 13 bits)\ncalculate_parity:\nmov parity, d     ; Move data to parity register\nli r4, 0          ; Clear r4 for counting ones\ncalculate_parity_loop:\nbz bit_count, calculate_parity_done\nshr parity, parity, 1 ; Shift right to get the least significant bit\nbz parity, calculate_parity_zero ; If bit is 0, skip increment\nadd r4, r4, 1     ; Increment count of ones\ncalculate_parity_zero:\nsub bit_count, bit_count, 1\njmp calculate_parity_loop\ncalculate_parity_done:\nret\n\n; Subroutine to send bits in d, count in bit_count\nsend_bits:\nbz bit_count, send_bits_done ; If no bits left, done\nshr d, d, 1       ; Shift right to get the least significant bit\nbz d, send_zero   ; If bit is 0, send zero\ncall send_one     ; Otherwise, send one\njmp send_bits_next\nsend_zero:\ncall send_zero\nsend_bits_next:\nsub bit_count, bit_count, 1\njmp send_bits\nsend_bits_done:\nret\n\n; Subroutine to send a single bit (0 or 1) with pulse and gap\nsend_bit:\nbz parity, send_zero ; If parity is 0, send zero\ncall send_one        ; Otherwise, send one\nret\n\n; Subroutine to send a single zero bit (pulse on D0)\nsend_zero:\nset D0, 0         ; Start pulse on D0\nadv pulse_width   ; Wait for pulse width\nset D0, 1         ; End pulse on D0\nadv gap_width     ; Wait for gap width\nret\n\n; Subroutine to send a single one bit (pulse on D1)\nsend_one:\nset D1, 0         ; Start pulse on D1\nadv pulse_width   ; Wait for pulse width\nset D1, 1         ; End pulse on D1\nadv gap_width     ; Wait for gap width\nret\n\n; Subroutine to send a single bit (0 or 1) with pulse and gap, ensuring odd parity\nsend_bit_odd:\nbz parity, send_one ; If parity is 0, send one\ncall send_zero    ; Otherwise, send zero\nret\n\nloop:\njmp wait_for_data ; Wait for new data from the host",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "pins overlap or use the host link"
+   },
+   {
+    "id": "58f18c37cc",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo1\n\nreg d r1\nreg parity r2\nreg bitcount r3\nreg mask r4\nreg temp r5\n\n; Initialize D0 and D1 to 1 (idle state)\nset D0, 1\nset D1, 1\n\n; Wait for the first host value\npull d\nbz d, wait_for_second_value\n\n; Calculate the parity for the first 8 bits\nli mask, 0x80\nli bitcount, 0\ncalc_parity_1:\n  and temp, d, mask\n  bnz temp, increment_parity_1\nincrement_parity_1:\n  add parity, parity, 1\nshl mask, mask, 1\ndjnz bitcount, calc_parity_1\n\n; Adjust parity to be even\nand parity, parity, 1\nbz parity, send_first_parity_bit\nli parity, 1\nset D0, 0 t\nadv 3600 ; 400 to 600 microseconds\nset D0, 1 t\nadv 3600\njmp send_first_data_bits\n\nsend_first_parity_bit:\nset D1, 0 t\nadv 3600 ; 400 to 600 microseconds\nset D1, 1 t\nadv 3600\n\nsend_first_data_bits:\nli mask, 0x80\nli bitcount, 8\nsend_bits_1:\n  and temp, d, mask\n  bnz temp, send_one_bit_1\nsend_zero_bit_1:\n  set D0, 0 t\n  adv 600 ; 40 to 60 microseconds\n  set D0, 1 t\n  adv 3000 ; 400 to 600 microseconds\n  jmp next_bit_1\nsend_one_bit_1:\n  set D1, 0 t\n  adv 600 ; 40 to 60 microseconds\n  set D1, 1 t\n  adv 3000 ; 400 to 600 microseconds\nnext_bit_1:\n  shr d, d, 1\n  djnz bitcount, send_bits_1\n\nwait_for_second_value:\npull d\nbz d, wait_for_second_value\n\n; Calculate the parity for the second 16 bits\nli mask, 0x8000\nli bitcount, 16\ncalc_parity_2:\n  and temp, d, mask\n  bnz temp, increment_parity_2\nincrement_parity_2:\n  add parity, parity, 1\nshr mask, mask, 1\ndjnz bitcount, calc_parity_2\n\n; Adjust parity to be odd\nand parity, parity, 1\nbnz parity, send_second_parity_bit\nli parity, 1\nset D1, 0 t\nadv 3600 ; 400 to 600 microseconds\nset D1, 1 t\nadv 3600\njmp send_second_data_bits\n\nsend_second_parity_bit:\nset D0, 0 t\nadv 600 ; 40 to 60 microseconds\nset D0, 1 t\nadv 3000 ; 400 to 600 microseconds\n\nsend_second_data_bits:\nli mask, 0x8000\nli bitcount, 16\nsend_bits_2:\n  and temp, d, mask\n  bnz temp, send_one_bit_2\nsend_zero_bit_2:\n  set D0, 0 t\n  adv 600 ; 40 to 60 microseconds\n  set D0, 1 t\n  adv 3000 ; 400 to 600 microseconds\n  jmp next_bit_2\nsend_one_bit_2:\n  set D1, 0 t\n  adv 600 ; 40 to 60 microseconds\n  set D1, 1 t\n  adv 3000 ; 400 to 600 microseconds\nnext_bit_2:\n  shr d, d, 1\n  djnz bitcount, send_bits_2\n\nhalt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "pins overlap or use the host link"
+   },
+   {
+    "id": "ee019167ff",
+    "parent": "2fd2152268",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo7\n\nreg data r1\nreg parity r2\nreg bitcount r3\nreg mask r4\nreg temp r5\n\n; Idle state: D0 and D1 high\nset D0, 1\nset D1, 1\nadv 1800  ; 300 us for idle state\n\n; Wait for data from host\nwaitloop:\n  trypull data\n  bz data, waitloop\n\n; Calculate parity for the first 13 bits\nli mask, 0x8000\nli parity, 0\nli bitcount, 13\ncalc_parity:\n  and temp, data, mask\n  ltu temp, temp, 1\n  add parity, parity, temp\n  shr mask, mask, 1\n  djnz bitcount, calc_parity\nand parity, parity, 1\nxor parity, parity, 1  ; Invert to make it even\n\n; Send first parity bit\nsend_parity:\n  mov temp, parity\n  bz temp, send_zero\n  jmp send_one\n\nsend_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  adv 2400  ; 400 us\n  jmp send_data\n\nsend_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  adv 2400  ; 400 us\n  jmp send_data\n\nsend_data:\n  li mask, 0x8000\n  li bitcount, 24\nsend_bit:\n  and temp, data, mask\n  ltu temp, temp, 1\n  bz temp, send_data_zero\n  jmp send_data_one\n\nsend_data_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  shr mask, mask, 1\n  djnz bitcount, send_bit\n  jmp send_last_parity\n\nsend_data_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  shr mask, mask, 1\n  djnz bitcount, send_bit\n  jmp send_last_parity\n\n; Calculate parity for the last 13 bits\nli mask, 0x8000\nli parity, 0\nli bitcount, 13\ncalc_last_parity:\n  and temp, data, mask\n  ltu temp, temp, 1\n  add parity, parity, temp\n  shr mask, mask, 1\n  djnz bitcount, calc_last_parity\n\n; Send last parity bit (odd parity)\nsend_last_parity:\n  mov temp, parity\n  bz temp, send_last_zero\n  jmp send_last_one\n\nsend_last_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  jmp end\n\nsend_last_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  jmp end\n\nend:\n  set D0, 1\n  set D1, 1\n  halt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 4174,
+    "words": 75,
+    "feedback": "On the chip, a checker reports: pulse of 2324 clocks\nThis was 4174 clocks after the start. The host had received []."
+   },
+   {
+    "id": "a6c0b71f79",
+    "parent": "2fd2152268",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo2\n\nreg data r1\nreg parity r2\nreg bitcount r3\nreg mask r4\nreg temp r5\n\n; Idle state: D0 and D1 high\nset D0, 1\nset D1, 1\nadv 1800  ; 300 us for idle state\n\n; Wait for data from host\nwaitloop:\n  trypull data\n  bz data, waitloop\n\n; Calculate parity for the first 13 bits\nli mask, 0x8000\nli parity, 0\nli bitcount, 13\ncalc_parity:\n  and temp, data, mask\n  ltu temp, temp, 1\n  add parity, parity, temp\n  shr mask, mask, 1\n  djnz bitcount, calc_parity\nand parity, parity, 1\nxor parity, parity, 1  ; Invert to make it even\n\n; Send first parity bit\nsend_parity:\n  mov temp, parity\n  bz temp, send_zero\n  jmp send_one\n\nsend_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  adv 2400  ; 400 us\n  jmp send_data\n\nsend_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  adv 2400  ; 400 us\n  jmp send_data\n\nsend_data:\n  li mask, 0x8000\n  li bitcount, 24\nsend_bit:\n  and temp, data, mask\n  ltu temp, temp, 1\n  bz temp, send_data_zero\n  jmp send_data_one\n\nsend_data_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  adv 2400  ; 400 us\n  shr mask, mask, 1\n  djnz bitcount, send_bit\n  jmp send_last_parity\n\nsend_data_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  adv 2400  ; 400 us\n  shr mask, mask, 1\n  djnz bitcount, send_bit\n  jmp send_last_parity\n\n; Calculate parity for the last 13 bits\nli mask, 0x8000\nli parity, 0\nli bitcount, 13\ncalc_last_parity:\n  and temp, data, mask\n  ltu temp, temp, 1\n  add parity, parity, temp\n  shr mask, mask, 1\n  djnz bitcount, calc_last_parity\n\n; Send last parity bit (odd parity)\nsend_last_parity:\n  mov temp, parity\n  bz temp, send_last_zero\n  jmp send_last_one\n\nsend_last_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  jmp end\n\nsend_last_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  jmp end\n\nend:\n  set D0, 1\n  set D1, 1\n  halt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 4174,
+    "words": 77,
+    "feedback": "On the chip, a checker reports: pulse of 2324 clocks\nThis was 4174 clocks after the start. The host had received []."
+   },
+   {
+    "id": "5c12133ad9",
+    "parent": "2fd2152268",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo2\n\nreg data r1\nreg parity r2\nreg bitcount r3\nreg mask r4\nreg temp r5\n\n; Idle state: D0 and D1 high\nset D0, 1\nset D1, 1\nadv 1800  ; 300 us for idle state\n\n; Wait for data from host\nwaitloop:\n  trypull data\n  bz data, waitloop\n\n; Calculate parity for the first 13 bits\nli mask, 0x8000\nli parity, 0\nli bitcount, 13\ncalc_parity:\n  and temp, data, mask\n  ltu temp, temp, 1\n  add parity, parity, temp\n  shr mask, mask, 1\n  djnz bitcount, calc_parity\nand parity, parity, 1\nxor parity, parity, 1  ; Invert to make it even\n\n; Send first parity bit\nsend_parity:\n  mov temp, parity\n  bz temp, send_zero\n  jmp send_one\n\nsend_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  adv 2400  ; 400 us\n  jmp send_data\n\nsend_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  adv 2400  ; 400 us\n  jmp send_data\n\nsend_data:\n  li mask, 0x8000\n  li bitcount, 24\nsend_bit:\n  and temp, data, mask\n  ltu temp, temp, 1\n  bz temp, send_data_zero\n  jmp send_data_one\n\nsend_data_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  adv 2400  ; 400 us\n  shr mask, mask, 1\n  djnz bitcount, send_bit\n  jmp send_last_parity\n\nsend_data_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  adv 2400  ; 400 us\n  shr mask, mask, 1\n  djnz bitcount, send_bit\n  jmp send_last_parity\n\n; Calculate parity for the last 13 bits\nli mask, 0x8000\nli parity, 0\nli bitcount, 13\ncalc_last_parity:\n  and temp, data, mask\n  ltu temp, temp, 1\n  add parity, parity, temp\n  shr mask, mask, 1\n  djnz bitcount, calc_last_parity\n\n; Send last parity bit (odd parity)\nsend_last_parity:\n  mov temp, parity\n  bnz temp, send_last_zero\n  jmp send_last_one\n\nsend_last_zero:\n  set D0, 0 t\n  adv 2400  ; 400 us\n  set D0, 1\n  jmp end\n\nsend_last_one:\n  set D1, 0 t\n  adv 2400  ; 400 us\n  set D1, 1\n  jmp end\n\nend:\n  set D0, 1\n  set D1, 1\n  halt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 4174,
+    "words": 77,
+    "feedback": "On the chip, a checker reports: pulse of 2324 clocks\nThis was 4174 clocks after the start. The host had received []."
+   },
+   {
+    "id": "373437360c",
+    "parent": "f842a040c5",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo1\n\nreg d r1\nreg n r2\nreg parity r3\nreg data r4\nreg bit r5\nreg temp r6\n\n; Initial setup: idle state for D0 and D1\nset D0, 1\nset D1, 1\nadv 300\n\n; Wait for the first value from the host\npull data\nbz data, wait_data\n\n; Calculate parity for the first 13 bits\nmov parity, data\nli r5, 13\nparity_loop:\n    li temp, 15\n    lts r6, data, temp\n    andn r6, r6, r6\n    xor parity, parity, r6\n    shr data, data, 1\n    djnz r5, parity_loop\n\n; Send the parity bit (0 for even parity)\nbz parity, send_parity_0\nset D1, 0 t\nadv 60\njmp send_bit_done\nsend_parity_0:\nset D0, 0 t\nadv 60\n\nsend_bit_done:\n; Send the 24 data bits\nmov r4, data\nli n, 24\nsend_data_bits:\n    li temp, 15\n    lts bit, r4, temp\n    bz bit, send_0\n    set D1, 0 t\n    adv 60\n    jmp send_0_done\nsend_0:\n    set D0, 0 t\n    adv 60\nsend_0_done:\n    shr r4, r4, 1\n    adv 400\n    djnz n, send_data_bits\n\n; Calculate parity for the last 13 bits\nmov parity, r4\nli r5, 13\nparity_loop2:\n    li temp, 15\n    lts r6, r4, temp\n    andn r6, r6, r6\n    xor parity, parity, r6\n    shr r4, r4, 1\n    djnz r5, parity_loop2\n\n; Send the parity bit (1 for odd parity)\nbz parity, send_parity_1\nset D1, 0 t\nadv 60\njmp send_parity_done\nsend_parity_1:\nset D0, 0 t\nadv 60\n\nsend_parity_done:\n; Wait for the second value from the host\nwait_data:\npull data\nbz data, wait_data\n\n; Send the 16 data bits\nmov r4, data\nli n, 16\nsend_data_bits2:\n    li temp, 15\n    lts bit, r4, temp\n    bz bit, send_0_2\n    set D1, 0 t\n    adv 60\n    jmp send_0_done_2\nsend_0_2:\n    set D0, 0 t\n    adv 60\nsend_0_done_2:\n    shr r4, r4, 1\n    adv 400\n    djnz n, send_data_bits2\n\n; End of transmission, go back to idle state\nset D0, 1\nset D1, 1\nadv 300\njmp wait_data",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "pins overlap or use the host link"
+   },
+   {
+    "id": "ab5776d07e",
+    "parent": "f842a040c5",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo1\n\nreg d r1\nreg n r2\nreg parity r3\nreg data r4\nreg bit r5\nreg temp r6\n\n; Initial setup: idle state for D0 and D1\nset D0, 1\nset D1, 1\nadv 300\n\n; Wait for the first value from the host\npull data\nbz data, wait_data\n\n; Calculate parity for the first 13 bits\nmov parity, data\nli r5, 13\nparity_loop:\n    mov r6, data\n    and r6, r6, 1\n    xor parity, parity, r6\n    shr data, data, 1\n    djnz r5, parity_loop\n\n; Send the parity bit (0 for even parity)\nbz parity, send_parity_0\nset D1, 0 t\nadv 60\njmp send_bit_done\nsend_parity_0:\nset D0, 0 t\nadv 60\n\nsend_bit_done:\n; Send the 24 data bits\nmov r4, data\nli n, 24\nsend_data_bits:\n    mov r6, r4\n    and r6, r6, 1\n    bz r6, send_0\n    set D1, 0 t\n    adv 60\n    jmp send_0_done\nsend_0:\n    set D0, 0 t\n    adv 60\nsend_0_done:\n    shr r4, r4, 1\n    adv 400\n    djnz n, send_data_bits\n\n; Calculate parity for the last 13 bits\nmov parity, r4\nli r5, 13\nparity_loop2:\n    mov r6, r4\n    and r6, r6, 1\n    xor parity, parity, r6\n    shr r4, r4, 1\n    djnz r5, parity_loop2\n\n; Send the parity bit (1 for odd parity)\nbz parity, send_parity_1\nset D1, 0 t\nadv 60\njmp send_parity_done\nsend_parity_1:\nset D0, 0 t\nadv 60\n\nsend_parity_done:\n; Wait for the second value from the host\nwait_data:\npull data\nbz data, wait_data\n\n; Send the 16 data bits\nmov r4, data\nli n, 16\nsend_data_bits2:\n    mov r6, r4\n    and r6, r6, 1\n    bz r6, send_0_2\n    set D1, 0 t\n    adv 60\n    jmp send_0_done_2\nsend_0_2:\n    set D0, 0 t\n    adv 60\nsend_0_done_2:\n    shr r4, r4, 1\n    adv 400\n    djnz n, send_data_bits2\n\n; End of transmission, go back to idle state\nset D0, 1\nset D1, 1\nadv 300\njmp wait_data",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "pins overlap or use the host link"
+   },
+   {
+    "id": "a54deb38f3",
+    "parent": "f842a040c5",
+    "round": 2,
+    "source": "lane 0\npin D0 uo1\npin D1 uo1\n\nreg d r1\nreg n r2\nreg parity r3\nreg data r4\nreg bit r5\nreg temp r6\n\n; Initial setup: idle state for D0 and D1\nset D0, 1\nset D1, 1\nadv 300\n\n; Wait for the first value from the host\npull data\nbz data, wait_data\n\n; Calculate parity for the first 13 bits\nmov parity, data\nli r5, 13\nparity_loop:\n    mov temp, data\n    andn temp, temp, 1\n    xor parity, parity, temp\n    shr data, data, 1\n    djnz r5, parity_loop\n\n; Send the parity bit (0 for even parity)\nbz parity, send_parity_0\nset D1, 0 t\nadv 60\njmp send_bit_done\nsend_parity_0:\nset D0, 0 t\nadv 60\n\nsend_bit_done:\n; Send the 24 data bits\nmov r4, data\nli n, 24\nsend_data_bits:\n    mov temp, r4\n    andn temp, temp, 1\n    bz temp, send_0\n    set D1, 0 t\n    adv 60\n    jmp send_0_done\nsend_0:\n    set D0, 0 t\n    adv 60\nsend_0_done:\n    shr r4, r4, 1\n    adv 400\n    djnz n, send_data_bits\n\n; Calculate parity for the last 13 bits\nmov parity, r4\nli r5, 13\nparity_loop2:\n    mov temp, r4\n    andn temp, temp, 1\n    xor parity, parity, temp\n    shr r4, r4, 1\n    djnz r5, parity_loop2\n\n; Send the parity bit (1 for odd parity)\nbz parity, send_parity_1\nset D1, 0 t\nadv 60\njmp send_parity_done\nsend_parity_1:\nset D0, 0 t\nadv 60\n\nsend_parity_done:\n; Wait for the second value from the host\nwait_data:\npull data\nbz data, wait_data\n\n; Send the 16 data bits\nmov r4, data\nli n, 16\nsend_data_bits2:\n    mov temp, r4\n    andn temp, temp, 1\n    bz temp, send_0_2\n    set D1, 0 t\n    adv 60\n    jmp send_0_done_2\nsend_0_2:\n    set D0, 0 t\n    adv 60\nsend_0_done_2:\n    shr r4, r4, 1\n    adv 400\n    djnz n, send_data_bits2\n\n; End of transmission, go back to idle state\nset D0, 1\nset D1, 1\nadv 300\njmp wait_data",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 26: 'andn temp, temp, 1': andn needs registers"
    }
   ],
   "uart_duplex": [
@@ -2865,6 +4156,66 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 3: 'pin RX ui2': ui2 belongs to the host link"
+   },
+   {
+    "id": "1115fe58f0",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\npin RX ui0\n\nreg bit_count r1\nreg parity r2\nreg byte r3\nreg rx_byte r4\nreg rx_parity r5\nreg host_value r6\n\n; Initialize TX to idle state\nset TX, 1\n\n; Loop to handle both TX and RX continuously\nmain_loop:\n  ; Check if there's a value from the host to send\n  trypull host_value\n  bz host_value, no_host_value\n\n  ; Send the host value\n  mov byte, host_value\n  li bit_count, 10  ; 1 start bit + 8 data bits + 1 parity bit + 1 stop bit\n\n  ; Send start bit (0)\n  set TX, 0\n  adv 60\n\nsend_bits:\n  ; Send the current least significant bit of byte\n  out TX, byte t\n\n  ; Calculate even parity\n  par 0\n  out TX, byte keep\n  par 0\n\n  ; Shift byte right for next bit\n  shr byte, byte, 1\n\n  ; Decrement bit count and loop if not done\n  djnz bit_count, send_bits\n\n  ; Send stop bit (1)\n  set TX, 1\n  adv 60\n\nno_host_value:\n  ; Receive a byte on RX\n  li bit_count, 9  ; 8 data bits + 1 parity bit\n  li rx_byte, 0\n  li rx_parity, 0\n\n  ; Wait for start bit (0) on RX\n  wait RX, 0 sync\n  adv 30  ; Adjust for the 3-clock delay in inputs\n\n  ; Receive 8 data bits\nreceive_bits:\n  in rx_byte, RX t\n  par 0\n  shr rx_byte, rx_byte, 1\n  djnz bit_count, receive_bits\n\n  ; Receive parity bit\n  in rx_parity, RX t\n  par 0\n\n  ; Wait for stop bit (1) on RX\n  wait RX, 1 sync\n  adv 30  ; Adjust for the 3-clock delay in inputs\n\n  ; Check parity and adjust rx_byte if incorrect\n  xor rx_parity, rx_parity, 1\n  bne rx_parity, 0, parity_correct\n  add rx_byte, rx_byte, 256  ; Add 256 if parity is incorrect\n\nparity_correct:\n  ; Send received byte to the host\n  push rx_byte\n\n  ; Jump back to main loop\n  jmp main_loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 3: 'pin RX ui0': ui0 belongs to the host link"
+   },
+   {
+    "id": "d1cbea3b8f",
+    "parent": "new",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\npin RX ui3\n\n; Constants\nreg BIT_TIME 60\nreg PARITY_ERROR 256\n\n; Registers\nreg send_data r1\nreg send_bit_count r2\nreg receive_data r3\nreg receive_bit_count r4\nreg parity r5\nreg receive_parity r6\nreg received_byte r7\n\n; Initial setup\n  li r2, 9          ; 8 data bits + 1 stop bit\n  li r4, 0          ; Start with 0 bits received\n  li r5, 0          ; Initial parity is 0\n  li r6, 0          ; Received parity is 0\n  set TX, 1         ; TX idles at 1\n  tick BIT_TIME\n\n; Main loop\nmain:\n  ; Check for data to send\n  trypull send_data\n  bz send_data, main  ; If no data, continue\n  li send_bit_count, 9  ; 8 data bits + 1 stop bit\n  li r5, 0          ; Reset parity\n  mov parity, send_data ; Calculate parity of send_data\n  jmp send_start\n\n; Sending a bit\nsend:\n  li r0, 1          ; Shift right by 1\n  shr send_data, send_data, r0\n  li r0, 1          ; Decrement bit count\n  sub send_bit_count, send_bit_count, r0\n  bz send_bit_count, send_stop  ; If bit count is 0, stop sending\n  jmp send_start\n\n; Start sending a bit\nsend_start:\n  li r0, 1          ; Get least significant bit\n  and r0, send_data, r0\n  set TX, r0 t      ; Send bit on TX\n  adv BIT_TIME      ; Wait for next bit time\n  jmp send\n\n; Send stop bit and idle\nsend_stop:\n  set TX, 1 t       ; Send stop bit\n  adv BIT_TIME      ; Wait for stop bit to finish\n  jmp main          ; Go back to main loop\n\n; Receiving a bit\nreceive:\n  in receive_data, RX t ; Read bit from RX\n  li r0, 1          ; Shift left by 1\n  shl receive_data, receive_data, r0\n  li r0, 1          ; Decrement bit count\n  sub receive_bit_count, receive_bit_count, r0\n  bz receive_bit_count, receive_done ; If bit count is 0, done receiving\n  jmp receive_start\n\n; Start receiving a bit\nreceive_start:\n  adv BIT_TIME      ; Wait for next bit time\n  jmp receive\n\n; Done receiving\nreceive_done:\n  mov received_byte, receive_data ; Store received byte\n  li r0, 1          ; Calculate parity of received byte\n  mov receive_parity, received_byte\n  li r0, 1          ; Compare calculated parity with received parity\n  eq r0, r0, r6\n  bz r0, parity_correct ; If parity is correct, no error\n  add received_byte, received_byte, PARITY_ERROR ; Add 256 if parity is wrong\nparity_correct:\n  push received_byte  ; Send received byte to host\n  jmp main          ; Go back to main loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 24: 'tick BIT_TIME': unknown name 'BIT_TIME'"
+   },
+   {
+    "id": "31573df8ab",
+    "parent": "e2b537869e",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\npin RX ui3\n\n; Constants\nreg BIT_CLK 60\nreg START_BIT 0\nreg STOP_BIT 1\nreg DATA_BITS 8\nreg PARITY_BIT 0\n\n; Registers\nreg tx_data r1\nreg tx_bit_count r2\nreg rx_data r3\nreg rx_bit_count r4\nreg rx_parity r5\nreg host_tx_temp r6\nreg host_rx_temp r7\n\n; Initialize\n  li tx_bit_count, DATA_BITS\n  li rx_bit_count, DATA_BITS\n  li rx_parity, 0\n  set TX, 1\n  tick BIT_CLK\n\n; Main loop\nmain_loop:\n  jmp tx_check\n\n; Transmitting logic\ntx_check:\n  trypull host_tx_temp\n  bz host_tx_temp, tx_wait_host\n  mov tx_data, host_tx_temp\n  li tx_bit_count, DATA_BITS\n  par 0\n  jmp tx_start_bit\n\ntx_wait_host:\n  jmp rx_check\n\ntx_start_bit:\n  set TX, START_BIT t\n  jmp tx_data_bits\n\ntx_data_bits:\n  out TX, tx_data t\n  djnz tx_bit_count, tx_data_bits\n  mov parity, tx_data\n  jmp tx_parity_bit\n\ntx_parity_bit:\n  set TX, parity t\n  jmp tx_stop_bit\n\ntx_stop_bit:\n  set TX, STOP_BIT t\n  jmp main_loop\n\n; Receiving logic\nrx_check:\n  in rx_data, RX msb t\n  bz rx_data, rx_start_bit\n  jmp main_loop\n\nrx_start_bit:\n  li rx_bit_count, DATA_BITS\n  li rx_parity, 0\n  jmp rx_data_bits\n\nrx_data_bits:\n  in rx_data, RX msb t\n  andn rx_parity, rx_parity, rx_data\n  mov parity, rx_parity\n  djnz rx_bit_count, rx_data_bits\n  jmp rx_parity_bit\n\nrx_parity_bit:\n  in rx_data, RX msb t\n  ltu rx_parity, rx_parity, rx_data\n  jmp rx_stop_bit\n\nrx_stop_bit:\n  in rx_data, RX msb t\n  bz rx_data, rx_error\n  jmp rx_send_host\n\nrx_error:\n  add rx_data, rx_data, 256\n\nrx_send_host:\n  mov host_rx_temp, rx_data\n  trypush host_rx_temp\n  bz host_rx_temp, rx_wait_host\n  jmp main_loop\n\nrx_wait_host:\n  jmp main_loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 22: 'li tx_bit_count, DATA_BITS': unknown name 'DATA_BITS'"
+   },
+   {
+    "id": "4bc8816fc4",
+    "parent": "e2b537869e",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\npin RX ui1\n\n; Constants\nreg BIT_CLK 60\nreg START_BIT 0\nreg STOP_BIT 1\nreg DATA_BITS 8\nreg PARITY_BIT 0\n\n; Registers\nreg tx_data r1\nreg tx_bit_count r2\nreg rx_data r3\nreg rx_bit_count r4\nreg rx_parity r5\nreg host_tx_temp r6\nreg host_rx_temp r7\n\n; Initialize\n  li tx_bit_count, DATA_BITS\n  li rx_bit_count, DATA_BITS\n  li rx_parity, 0\n  set TX, 1\n  tick BIT_CLK\n\n; Main loop\nmain_loop:\n  jmp tx_check\n\n; Transmitting logic\ntx_check:\n  trypull host_tx_temp\n  bz host_tx_temp, tx_wait_host\n  mov tx_data, host_tx_temp\n  li tx_bit_count, DATA_BITS\n  par 0\n  jmp tx_start_bit\n\ntx_wait_host:\n  jmp rx_check\n\ntx_start_bit:\n  set TX, START_BIT t\n  jmp tx_data_bits\n\ntx_data_bits:\n  out TX, tx_data t\n  djnz tx_bit_count, tx_data_bits\n  mov parity, tx_data\n  jmp tx_parity_bit\n\ntx_parity_bit:\n  set TX, parity t\n  jmp tx_stop_bit\n\ntx_stop_bit:\n  set TX, STOP_BIT t\n  jmp main_loop\n\n; Receiving logic\nrx_check:\n  in rx_data, RX msb t\n  bz rx_data, rx_start_bit\n  jmp main_loop\n\nrx_start_bit:\n  li rx_bit_count, DATA_BITS\n  li rx_parity, 0\n  jmp rx_data_bits\n\nrx_data_bits:\n  in rx_data, RX msb t\n  andn rx_parity, rx_parity, rx_data\n  mov parity, rx_parity\n  djnz rx_bit_count, rx_data_bits\n  jmp rx_parity_bit\n\nrx_parity_bit:\n  in rx_data, RX msb t\n  ltu rx_parity, rx_parity, rx_data\n  jmp rx_stop_bit\n\nrx_stop_bit:\n  in rx_data, RX msb t\n  bz rx_data, rx_error\n  jmp rx_send_host\n\nrx_error:\n  add rx_data, rx_data, 256\n\nrx_send_host:\n  mov host_rx_temp, rx_data\n  trypush host_rx_temp\n  bz host_rx_temp, rx_wait_host\n  jmp main_loop\n\nrx_wait_host:\n  jmp main_loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 3: 'pin RX ui1': ui1 belongs to the host link"
+   },
+   {
+    "id": "fb8a3ede72",
+    "parent": "102b6f31c7",
+    "round": 2,
+    "source": "lane 0\npin TX uo1\npin RX ui3\n\nreg d r1\nreg n r2\nreg parity r3\nreg temp r4\nreg rx_data r5\nreg rx_parity r6\nreg rx_bit_count r7\n\n; Initial setup\nstart:\n    set TX, 1          ; TX idles at 1\n    pull d             ; Wait for data from host\n    jmp send\n\nsend_start_bit:\n    set TX, 0 t        ; Start bit (0)\n    li n, 7            ; Load bit counter for 8 data bits\n\nsend_bits:\n    out TX, d t        ; Send each bit (8 bits in total)\n    djnz n, send_bits\n\nsend_parity:\n    mov parity, d      ; Calculate parity\n    li n, 7\ncalc_parity:\n    andn temp, parity, r1\n    xor parity, temp\n    shr parity, parity, 1\n    djnz n, calc_parity\n    set TX, parity t   ; Send even parity bit\n\nsend_stop_bit:\n    set TX, 1 t        ; Stop bit (1)\n    adv 54             ; Wait for 54 clocks before checking host\n    trypull d          ; Try to pull data from host\n    bz d, send_stop_bit ; If no data, wait again\n    jmp send_start_bit ; Send next byte\n\nreceive_loop:\n    wait RX, 0         ; Wait for start bit (0)\n    li n, 8            ; Load bit counter for 8 data bits\n    li rx_data, 0\n    li rx_parity, 0\n    li rx_bit_count, 0\n\nreceive_bits:\n    wait RX, 1 sync    ; Wait for next bit (sync to ensure timing)\n    in rx_data, RX t msb ; Read bit into rx_data\n    add rx_parity, rx_parity, rx_data ; Calculate parity\n    djnz n, receive_bits\n\nreceive_parity:\n    wait RX, 1 sync    ; Wait for parity bit\n    in temp, RX t msb  ; Read parity bit\n    xor parity, rx_parity, temp ; Check parity\n\nreceive_stop_bit:\n    wait RX, 1 sync    ; Wait for stop bit (1)\n    bz parity, receive_correct ; If parity is correct\n    add rx_data, rx_data, 256  ; Add 256 if parity is wrong\nreceive_correct:\n    push rx_data       ; Send received data to host\n    jmp receive_loop   ; Receive next byte",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 32: 'xor parity, temp': list index out of range"
    }
   ]
  }
