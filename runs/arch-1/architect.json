@@ -9,7 +9,14 @@
   "id": "arch-1-isa-r0",
   "ref": "asicgen-architect"
  },
- "jobs": [],
+ "jobs": [
+  {
+   "id": "arch-1-isa-r0",
+   "log": {
+    "error": "out of KV cache memory at context 16384"
+   }
+  }
+ ],
  "pool": {
   "ISA": [],
   "BLOCKS": []

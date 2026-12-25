@@ -2,6 +2,7 @@
 
 Checkers see the same interface as in the timed-I/O simulator, with time in clocks.
 """
+import importlib
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,6 @@ from cocotb.triggers import First, Timer, ValueChange
 
 from .. import hostlink as hl
 from ..tio.sim import ProtocolError
-from .hidden import TASKS
 
 NS = 16
 FRAME_GAP = 16
@@ -118,7 +118,7 @@ class Host:
 
 
 async def attempt(dut, job, result):
-    t = TASKS[job["task"]]
+    t = importlib.import_module(f"asicgen.bench.{job['set']}").TASKS[job["task"]]
     pins = Pins(dut, {p: (k, i) for p, (k, i) in job["pins"].items()})
     host, got = Host(dut), result["host"]
     await Timer(20 * NS, "ns")

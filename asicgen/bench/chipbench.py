@@ -6,6 +6,7 @@ DESIGN_DIR holds *.sv or *.v files with the top tt_um_protocol_emulator, and pro
 {task: {"pins": {name: "uo1"}, "image": [16-bit words], "lanes": [{"channel": 0, "entry": 0}],
 "in": channel of the host's values, "out": channel of the answers}}.
 """
+import importlib
 import json
 import os
 import re
@@ -16,7 +17,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .. import harness
-from .hidden import TASKS
 
 HERE = Path(__file__).parent
 RESERVED = {("ui", 0), ("ui", 1), ("ui", 2), ("uo", 0)}
@@ -24,9 +24,13 @@ ALLOWED = {"out": {"uo", "uio"}, "in": {"ui", "uio"}, "od": {"uio"}}
 SRAM = HERE / "sram.v"
 
 
-def check_program(task, p):
+def tasks_of(which):
+    return importlib.import_module(f"asicgen.bench.{which}").TASKS
+
+
+def check_program(task, p, which="hidden"):
     """Return the job, or raise ValueError with a message for the programmer."""
-    t, pins = TASKS[task], {}
+    t, pins = tasks_of(which)[task], {}
     if set(p.get("pins", {})) != set(t["pins"]):
         raise ValueError(f"pins must name exactly {', '.join(t['pins'])}")
     for name, chip in p["pins"].items():
@@ -41,7 +45,7 @@ def check_program(task, p):
         raise ValueError("image must be a list of 16-bit words")
     if not isinstance(lanes, list) or not lanes:
         raise ValueError("no lanes started")
-    return dict(task=task, pins=pins, image=image, lanes=lanes, **{"in": p.get("in", 0), "out": p.get("out", 0)})
+    return dict(set=which, task=task, pins=pins, image=image, lanes=lanes, **{"in": p.get("in", 0), "out": p.get("out", 0)})
 
 
 def build(rtl, out):
@@ -78,24 +82,23 @@ def simulate(vvp, job, timeout=900):
         return json.loads(rf.read_text())
 
 
-def run(design, tasks=None, jobs=4):
+def run(design, tasks=None, jobs=4, which="hidden", programs=None):
     """{task: result} for the design's programs. A task without a program fails."""
-    design = Path(design)
-    programs = json.loads((design / "programs.json").read_text())
+    design, names = Path(design), list(tasks or tasks_of(which))
+    programs = programs or json.loads((design / "programs.json").read_text())
     with tempfile.TemporaryDirectory() as td:
         vvp = Path(td, "chip.vvp")
         error = build(sorted([*design.glob("*.sv"), *design.glob("*.v")]), vvp)
         if error:
-            return {t: dict(passed=False, reason=error, host=[]) for t in tasks or TASKS}
+            return {t: dict(passed=False, reason=error, host=[]) for t in names}
 
         def one(t):
             try:
-                return simulate(vvp, check_program(t, programs[t]))
+                return simulate(vvp, check_program(t, programs[t], which))
             except KeyError:
                 return dict(passed=False, reason="no program", host=[])
             except ValueError as e:
                 return dict(passed=False, reason=str(e), host=[])
-        names = list(tasks or TASKS)
         with ThreadPoolExecutor(jobs) as ex:
             return dict(zip(names, ex.map(one, names)))
 

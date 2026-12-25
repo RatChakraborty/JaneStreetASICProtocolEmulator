@@ -1,0 +1,51 @@
+"""The four-lane design: RTL against its Python model, and its programs against the visible protocols."""
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from asicgen.bench import chipbench, visible
+
+HERE = Path(__file__).resolve().parent.parent / "designs" / "four_lane"
+sys.path.insert(0, str(HERE))
+import asm  # noqa: E402
+import lockstep  # noqa: E402
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_rtl_matches_model(seed):
+    error, kinds = lockstep.main(100, seed)
+    assert error is None and kinds == 128
+
+
+BUGS = [("spare[16] | &spare[15:0] ? 16'hffff : ", ""), ("el <= 16'd4", "el <= 16'd3"), ("if (spare[16:0] != 0) late <= 1;", ""),
+        ("spare[15:0] + {15'b0, timed}", "spare[15:0]"), ("a != 16'd1", "a != 16'd0"), ("a[15] != y[15] ? a[15]", "a[15] != y[15] ? y[15]"),
+        ("val[7] <= side_bit", "val[7] <= ~side_bit"), ("~(timeout & ~level_ok)", "1"),
+        ("ins[10] & el >= a", "ins[10] & el > a"), ("par ^ (ins[12] ? ibit : obit)", "par ^ obit"),
+        ("if (el != 16'hffff) el", "el"), ("{ins[5:0], a[9:0]}", "{ins[5:0], 10'b0}"),
+        ("flag <= fout_ok", "flag <= fin_ok"), ("drv[ins[2:0]] <= 0;", "")]
+
+
+@pytest.mark.parametrize("old,new", BUGS)
+def test_lockstep_catches(old, new, tmp_path):
+    rtl = (HERE / "lane.sv").read_text()
+    assert old in rtl
+    (tmp_path / "lane.sv").write_text(rtl.replace(old, new, 1))
+    assert lockstep.main(400, 0, tmp_path / "lane.sv")[0]
+
+
+def test_programs():
+    names = list(visible.TASKS)
+    progs = {n: asm.assemble((HERE / "programs" / f"{n}.s").read_text()) for n in names}
+    res = chipbench.run(HERE, names, which="visible", programs=progs)
+    assert {n: r["reason"] for n, r in res.items() if not r["passed"]} == {}
+
+
+@pytest.mark.parametrize("line,error", [
+    ("pin X uo0", "belongs to the host"), ("add r1, r1, 64", "outside"), ("jmp nowhere", "unknown label"),
+    ("reg t r3", "is a flag"), ("set NOPE, 1", "not a mapped pin"), ("tick 600", "outside"),
+    ("li r1, 2**99999999", "bad number")])
+def test_assembler_errors(line, error):
+    with pytest.raises(asm.AsmError, match=error):
+        asm.assemble(f"lane 0\n{line}\n")
