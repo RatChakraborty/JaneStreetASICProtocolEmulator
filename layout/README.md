@@ -41,5 +41,5 @@ the circuit.
 | 15.1 ns | as 16.6 ns | -1.2 ns |
 
 The optimizer stops when its own estimate meets the clock, so a slower clock alone did not help. With these settings the RTL reaches its limit
-between 16 and 16.6 ns, so 66 MHz in the worst case needs a shorter path after the memory read. `gates.yaml` runs the
-design's programs on the netlist of a finished build.
+between 16 and 16.6 ns, so 66 MHz in the worst case needs a shorter path after the memory read. The `gates`
+job of `layout.yaml` runs the design's 26 programs on the routed netlist. All pass on the 16.6 ns build.

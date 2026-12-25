@@ -21,7 +21,7 @@ GOOD_CHIP = {
             "en": "1'b1", "we": "ena", "addr": "mid", "wdata": "16'd0", "rdata": "word"}},
         {"name": "b", "module": "stage", "connect": {"d": "word[7:0]", "q": "uo_out"}},
         {"name": "c", "module": "stage", "connect": {"d": "word[15:8]", "q": "uio_out"}},
-        {"name": "e", "module": "stage", "connect": {"d": "8'hff", "q": "uio_oe"}}]}
+        {"name": "e", "module": "stage", "connect": {"d": "uio_in", "q": "uio_oe"}}]}
 GOOD_ISA = {"fast_loops": True, "instructions": [
     {"name": "eth_byte", "semantics": "(pull R0) (repeat 8 (set P0 (xor (and R0 1) 1)) (adv K0) (set P0 (and R0 1)) "
                                       "(let R0 (shr R0 1)) (adv K0))"}]}
@@ -84,7 +84,7 @@ def test_wiring_by_name_needs_no_nets_or_instances():
     mod = lambda name, *ports: {"name": name, "area_budget_um2": 2000, "behavior": BEHAVIOR, "ports": clk + [
         {"name": n, "dir": d, "width": w} for n, d, w in ports]}
     d = {"modules": [mod("a", ("ui_in", "input", 8), ("addr", "output", 8)),
-                     mod("b", ("rdata", "input", 16), ("uo_out", "output", 8), ("uio_out", "output", 8),
+                     mod("b", ("rdata", "input", 16), ("uio_in", "input", 8), ("uo_out", "output", 8), ("uio_out", "output", 8),
                          ("uio_oe", "output", 8))],
          "instances": [{"name": "m", "module": "sram_256x16", "connect": {
              "en": "1'b1", "we": "1'b0", "wdata": "16'd0"}}]}
@@ -167,3 +167,14 @@ def test_a_plan_with_the_wrong_structure_ranks_last(tmp_path):
     poor["instances"] = poor["instances"][:1]
     assert a.grade_blocks({"plan": GOOD_CHIP})["cost"] > a.grade_blocks({**GOOD_CHIP, "instances": {}})["cost"] - 1
     assert a.grade_blocks({**GOOD_CHIP, "instances": {}})["cost"] > a.grade_blocks(poor)["cost"]
+
+
+def test_a_value_that_nothing_reads_is_reported():
+    d = json.loads(json.dumps(GOOD_CHIP))
+    d["modules"][0]["ports"].append({"name": "sum", "dir": "output", "width": 8})
+    for i, x in enumerate(d["instances"]):
+        if x["module"] == "stage":
+            x["connect"]["sum"] = f"sum{i}"
+    d["instances"][-1]["connect"]["d"] = "sum0"
+    bad = chip.check(d)[1]
+    assert [b.split(":")[0] for b in bad] == ["net sum2", "net sum3", "net sum4", "chip pin uio_in"], bad

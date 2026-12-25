@@ -1,8 +1,8 @@
 """Chip specification: blocks, wiring and the limits every design must meet.
 
 The checker works on data and generates the top level itself, so no model writes the
-pin interface. A spec that passes has consistent widths, exactly one driver per bit and
-an area plan that fits the tiles.
+pin interface. A spec that passes has consistent widths, exactly one driver per bit, a
+reader for every output and an area plan that fits the tiles.
 """
 import re
 from dataclasses import dataclass
@@ -150,6 +150,15 @@ def check(d, min_behavior=80):
             bad.append(f"net {n}: bits {none} are used but nothing drives them")
         if many:
             bad.append(f"net {n}: bits {many} have more than one driver: {', '.join(sorted(who[n]))}")
+    if not broken:                         # a rejected module may be the missing reader
+        for n in nets:
+            if n not in readers and who[n]:
+                bad.append(f"net {n}: {', '.join(sorted(who[n]))} drives it but no module reads it. Give the module that "
+                           "needs this value an input with this name, or remove the output")
+        for n in ("ui_in", "uio_in"):
+            if n not in readers:
+                bad.append(f"chip pin {n}: no module reads it, so programs cannot see these pins. Give the module that "
+                           f"samples pins an 8-bit input named {n}")
     area = sum(contracts[m].area_budget_um2 for _, m, _ in insts)
     if area > FILL * TILE_UM2:
         bad.append(f"planned area {area:.0f} um^2 exceeds the {FILL * TILE_UM2:.0f} um^2 allowed")

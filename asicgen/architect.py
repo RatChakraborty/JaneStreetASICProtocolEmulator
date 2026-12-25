@@ -85,7 +85,8 @@ Format, as one ```json block:
 - Wiring is by port name. An output named count drives the net count, and every input named count reads it, so
   use the same name and width on both sides, and never give two modules an output of the same name. A module
   used several times needs connect with a different net for each output of each copy.
-- Every input must be the output of another module or a pin of the chip.
+- Every input must be the output of another module or a pin of the chip, and every output must be an input of
+  another module or a pin of the chip. Follow each value from where it is computed to where it is used.
 - The chip's pins are the nets ui_in[8], uio_in[8] and ena (inputs) and uo_out[8], uio_out[8] and uio_oe[8]
   (outputs). One module should drive all three, with 8-bit outputs of these names, and get the values for
   single pins, such as the host link's MISO, from the others. A module that reads single input pins has the full 8-bit

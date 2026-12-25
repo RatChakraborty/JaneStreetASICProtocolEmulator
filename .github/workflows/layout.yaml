@@ -28,3 +28,29 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
+
+  gates:                                  # the design's programs on the netlist that was placed and routed
+    needs: gds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      PDK: e73adb4045731ddec21634146d536380057f6a26
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          path: build
+      - name: Install the simulator and the cell models
+        run: |
+          # The cell models need the delayed signals of $setuphold, which the packaged Icarus 12 does not drive.
+          wget -q https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -qq && sudo apt-get install -qqy ./iverilog_13.0-1_amd64.deb
+          pip install -q "ciel>=3.3,<4" "cocotb==2.1.0"
+          ciel enable --pdk-family ihp-sg13 $PDK
+      - run: |
+          python -m layout.gates designs/four_lane build/tt_submission/tt_um_protocol_emulator.v \
+            $(find -L ~/.ciel/ciel/ihp-sg13/versions/$PDK/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog -name "*.v")
