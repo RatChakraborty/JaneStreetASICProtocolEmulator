@@ -15,11 +15,17 @@ jobs:
       - name: Assemble the project in the repository root, where the flow expects it
         run: python3 -m layout.assemble designs/four_lane .
       - uses: TinyTapeout/tt-gds-action@ttihp27a
+        timeout-minutes: 150              # leaves time to report which step was slow
         with:
           pdk: ihp-sg13cmos5l
       - name: Report
         if: always()
         run: python3 -m layout.report runs/wokwi
+      - name: Steps and the end of the last logs
+        if: always()
+        run: |
+          for d in $(ls -d runs/wokwi/*/ | sort -V); do echo "STEP $d $(cat $d/runtime.txt 2>/dev/null || echo unfinished)"; done
+          d=$(ls -d runs/wokwi/*/ | sort -V | tail -1); tail -n 60 $d*.log
 
   precheck:
     needs: gds

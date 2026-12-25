@@ -1,0 +1,21 @@
+{
+ "model": "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1",
+ "samples": 16,
+ "rounds": 3,
+ "parents": 4,
+ "round": 0,
+ "job": null,
+ "suites": null,
+ "adapter": null,
+ "jobs": [],
+ "modules": {
+  "sync_fifo": {
+   "state": "GENERATE",
+   "pool": []
+  },
+  "uart_tx": {
+   "state": "GENERATE",
+   "pool": []
+  }
+ }
+}

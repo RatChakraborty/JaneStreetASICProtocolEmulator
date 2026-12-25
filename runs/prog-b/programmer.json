@@ -6,7 +6,10 @@
  "rounds": 3,
  "parents": 2,
  "round": 0,
- "job": null,
+ "job": {
+  "id": "prog-b-r0",
+  "ref": "asicgen-programmer"
+ },
  "jobs": [],
  "tasks": {
   "ps2_rx": [],
