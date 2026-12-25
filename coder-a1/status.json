@@ -1,20 +1,27 @@
 {
  "run": "coder-a1",
- "stage": "setup",
+ "stage": "data",
  "started": "2026-12-25T07:47:37Z",
  "stages": [
   {
    "name": "setup",
    "seconds": 70,
    "ok": true
+  },
+  {
+   "name": "data",
+   "seconds": 99,
+   "ok": true
   }
  ],
  "losses": [],
  "log": [
   "2026-12-25T07:47:38Z Using NVIDIA A100-SXM4-40GB with 40 GB (5.4 units/hour), full precision base model.",
-  "2026-12-25T07:49:04Z setup finished in 70 s"
+  "2026-12-25T07:49:04Z setup finished in 70 s",
+  "2026-12-25T07:50:45Z 7334 training examples, 40 held-out problems, dropped {\"not verified\": 10104, \"not exactly one module\": 1534, \"breaks our RTL rules\": 110, \"duplicate\": 130, \"evaluation module\": 1, \"name used in held-out set\": 900}",
+  "2026-12-25T07:50:45Z data finished in 99 s"
  ],
  "gpu": "A100",
  "units_budget": 20,
- "updated": "2026-12-25T07:49:04Z"
+ "updated": "2026-12-25T07:50:45Z"
 }
