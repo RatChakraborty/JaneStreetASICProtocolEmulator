@@ -303,6 +303,16 @@ programs for generated chips.
 Inserted bugs are more regular than a model's own mistakes, so a gain on this test does not prove a gain on real failures.
 The UART from `e1-32b` is a separate check: after five rounds with the plain 32B model it still passes 11 of 13 tests.
 
+**Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
+models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
+both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They
+think before they answer and the older model does not, so this compares models as they are meant to be used, not at equal
+cost. Tracks A0 and A1 keep their models.
+
+**Track D, distillation.** A stronger teacher answers design tasks, tools keep only the answers that pass, and the smaller model
+trains on those. A teacher has to build the UART and the FIFO itself first. The better of the two new models is the first
+candidate. The evaluation's modules and the hidden protocols stay out of the training tasks.
+
 ## 8. Build order
 
 1. Evaluator and submission format
