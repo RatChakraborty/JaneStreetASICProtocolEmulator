@@ -33,10 +33,15 @@ def score(rtl, contract, model_cls, scenarios):
         return Score(False, False, 0.0, 0.0, 0.0, 0.0, sim.log)
     syn = synth.synthesize(rtl, contract.name, contract.clock_ns)
     p = sim.pass_fraction
-    notes = [f"{s.name}: cycle {s.cycle}, {s.signal or 'simulation'} expected {s.expected} got {s.actual}"
-             for s in sim.scenarios if not s.passed]
+    failed = sorted((s for s in sim.scenarios if not s.passed), key=lambda s: s.cycle)
+    notes = [f"{len(failed)} of {len(sim.scenarios)} test scenarios fail."] if failed else []
+    notes += [f"{s.name}: cycle {s.cycle}, {s.signal or 'simulation'} expected {s.expected} got {s.actual}"
+              for s in failed[:6]]
+    if failed and failed[0].trace:
+        notes.append(f"Cycles before the first failure in {failed[0].name}:\n{failed[0].trace}")
     if not syn.ok:
-        notes.append("synthesis failed: " + syn.log[-1500:])
+        errors = [x for x in syn.log.splitlines() if "ERROR" in x or "Warning" in x]
+        notes.append("synthesis failed: " + ("\n".join(errors[-6:]) or syn.log)[-1500:])
     return Score(True, syn.ok, p, syn.area_um2, syn.delay_ps,
                  reward(True, syn.ok, p, syn.area_um2, contract.area_budget_um2), "\n".join(notes))
 

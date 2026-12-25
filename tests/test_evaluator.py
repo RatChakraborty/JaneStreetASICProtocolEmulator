@@ -61,3 +61,27 @@ def test_suspect_scenarios_and_front():
 def test_pure_wiring_has_zero_area():
     r = synth.synthesize("module m(input a, output q); assign q = a; endmodule", "m")
     assert r.ok and r.area_um2 == 0
+
+
+def test_feedback_shows_the_cycle_that_causes_a_failure():
+    """The bug the untuned coder made first: a push with a pop miscounts."""
+    c, model, sc = contract.load("sync_fifo")
+    rtl = """module sync_fifo (input logic clk, input logic rst_n, input logic push, input logic [7:0] wdata,
+      input logic pop, output logic [7:0] rdata, output logic full, output logic empty);
+      logic [2:0] wp, rp; logic [7:0] mem [0:7]; logic [3:0] n;
+      assign empty = n == 0; assign full = n == 8; assign rdata = mem[rp];
+      always_ff @(posedge clk) if (!rst_n) begin wp <= 0; rp <= 0; n <= 0; end else begin
+        if (push && !full) begin mem[wp] <= wdata; wp <= wp + 1; n <= n + 1; end
+        if (pop && !empty) begin rp <= rp + 1; n <= n - 1; end end
+    endmodule"""
+    s = score.score(rtl, c, model, sc)
+    last = [x for x in s.feedback.splitlines() if x.startswith("cycle")][-1]
+    assert 0 < s.correctness < 1 and "push=1" in last and "pop=1" in last and "expected" in last, s.feedback
+
+
+def test_synthesis_feedback_is_the_error_and_not_the_log():
+    c, model, sc = contract.load("uart_tx")
+    rtl = c.header() + "\n  always_comb begin if (start) tx = data[0]; busy = 0; end\nendmodule"
+    s = score.score(rtl.replace("output wire", "output logic"), c, model, sc)
+    line = s.feedback.split("synthesis failed: ")[1]
+    assert "atch" in line and "Executing" not in line, s.feedback

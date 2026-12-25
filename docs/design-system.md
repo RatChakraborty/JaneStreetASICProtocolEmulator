@@ -7,7 +7,7 @@ Status: in progress. See the README for setup.
 | Module evaluator (simulation, synthesis, test validation, scoring) | Working |
 | Timed-I/O language and 15 training programs in 12 families | Working |
 | ISA mining (section 1) | Working, with the limits noted there |
-| Kaggle worker, coder agent and controller | Written, first live run in progress |
+| Kaggle worker, coder agent and controller | Written, live run at repair round 1 |
 | Chip-level evaluator and hidden protocols | Not started |
 | Architect agent | Written, first live run in progress |
 | Verifier agent, coder training, layout, Track B | Not started |
@@ -99,6 +99,10 @@ The architect works in two stages, and tools check each one:
 
 The score to beat on the visible programs is 51,629 um^2 (mined instructions), against
 119,866 um^2 for base instructions alone.
+
+First live coder round (untuned Qwen2.5-Coder-7B, 16 samples per module): 28 of 32 compile,
+21 synthesize and none is correct. The best FIFO passes 8 of 11 scenarios and the best UART
+1 of 13. Later rounds measure how much tool feedback repairs.
 
 Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
 `ESCALATE` to a larger coder and then to the architect.

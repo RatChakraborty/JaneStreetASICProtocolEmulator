@@ -26,6 +26,7 @@ class ScenarioResult:
     signal: str = ""
     expected: str = ""
     actual: str = ""
+    trace: str = ""  # the cycles leading up to the failure
 
 
 @dataclass
@@ -100,6 +101,25 @@ def expected(contract, model_cls, vectors):
     return rows
 
 
+def _trace(contract, vectors, want, rows, cyc, before=5):
+    """Inputs of each cycle with the outputs right after its rising edge."""
+    def fields(row):
+        pos, out = 0, {}
+        for p in contract.outputs:
+            out[p.name] = row[pos:pos + p.width]
+            pos += p.width
+        return out
+    lines = []
+    for c in range(max(0, cyc - before), cyc + 1):
+        ins = " ".join(f"{p.name}={vectors[c][p.name]:0{p.width}b}" for p in contract.inputs)
+        got = fields(rows[2 * c + 1]) if 2 * c + 1 < len(rows) else {}
+        outs = " ".join(f"{n}={v}" + ("" if (e := want[2 * c + 1][n]) is None or
+                                      format(e, f"0{len(v)}b") == v else f"(expected {e:0{len(v)}b})")
+                        for n, v in got.items())
+        lines.append(f"cycle {c}: {ins} | after edge: {outs}")
+    return "\n".join(lines)
+
+
 def _run_one(contract, vvp, work, idx, name, vectors, model_cls, timeout):
     vec = work / f"v{idx}.txt"
     vec.write_text("\n".join(
@@ -110,7 +130,8 @@ def _run_one(contract, vvp, work, idx, name, vectors, model_cls, timeout):
     except subprocess.TimeoutExpired:
         return ScenarioResult(name, False, 0, "", "", "simulation timeout")
     rows = re.findall(r"^R([01xzXZ]+)$", out, re.M)
-    for k, want in enumerate(expected(contract, model_cls, vectors)):
+    wants = expected(contract, model_cls, vectors)
+    for k, want in enumerate(wants):
         cyc = k // 2
         if k >= len(rows):
             return ScenarioResult(name, False, cyc, "", "", "simulation ended early")
@@ -122,7 +143,8 @@ def _run_one(contract, vvp, work, idx, name, vectors, model_cls, timeout):
                 continue
             exp = format(want[p.name], f"0{p.width}b")
             if got != exp:
-                return ScenarioResult(name, False, cyc, p.name, exp, got)
+                return ScenarioResult(name, False, cyc, p.name, exp, got,
+                                      _trace(contract, vectors, wants, rows, cyc))
     return ScenarioResult(name, True)
 
 
