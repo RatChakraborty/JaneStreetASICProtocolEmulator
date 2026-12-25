@@ -5,13 +5,19 @@
   "datasheet": "datasheet.md",
   "tiles": "8x4",
   "clock_hz": 60000000,
-  "clock_ns": 16.6,
-  "density": 42,
+  "clock_ns": 14.5,
+  "density": 45,
   "config": {
-    "SYNTH_STRATEGY": "DELAY 1",
-    "RUN_POST_GRT_DESIGN_REPAIR": true, "RUN_POST_GRT_RESIZER_TIMING": true,
-    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.5, "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.8,
-    "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2, "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15
+    "SYNTH_STRATEGY": "DELAY 4",
+    "RUN_POST_GRT_DESIGN_REPAIR": true,
+    "RUN_POST_GRT_RESIZER_TIMING": true,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+    "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2,
+    "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15,
+    "PL_TIMING_DRIVEN": true,
+    "DESIGN_REPAIR_MAX_SLEW_PCT": 43,
+    "DESIGN_REPAIR_MAX_CAP_PCT": 43
   },
   "memories": {
     "mem0.ram": [3.36, 3.78],

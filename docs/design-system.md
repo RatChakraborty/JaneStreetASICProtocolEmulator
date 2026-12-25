@@ -17,7 +17,7 @@ Status: in progress. See the README for setup.
 | Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist, now as part of every layout run (`layout/gates.py`) |
 | Processor generator (Track C) | Working (`asicgen/gen`). A table with only the base instructions runs 14 of 15 training protocols |
 | Repair adapter (Track C) | 3,064 examples and a held-out set of 60 built (`runs/repair-1`). The plain 32B model already repairs 72% of the held-out bugs, so harder examples are needed before training |
-| Layout optimizer | Written (`asicgen/optimizer.py`), first run `opt-1` on the four-lane design in progress |
+| Layout optimizer | Written (`asicgen/optimizer.py`). In 24 layouts, `opt-1` brought the four-lane design from 16.28 ns to 13.43 ns with no rule violations |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
