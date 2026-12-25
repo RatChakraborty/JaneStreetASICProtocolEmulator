@@ -35,12 +35,16 @@ def owner():
     raise RuntimeError("set KAGGLE_OWNER")
 
 
+def _full(ref):
+    return ref if "/" in ref else f"{owner()}/{ref}"
+
+
 def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400):
     """Start a job. Kaggle stops it after limit_s, which bounds the GPU hours used."""
     job = json.dumps(dict(id=job_id, model=model, requests=requests, context=context, seed=seed))
     if "'''" in job:
         raise ValueError("prompt contains a triple quote")
-    ref = f"{owner()}/{KERNEL}"
+    ref = _full(KERNEL)
     with tempfile.TemporaryDirectory() as td:
         Path(td, "main.py").write_text(WORKER.read_text().replace("__JOB__", job))
         Path(td, "kernel-metadata.json").write_text(json.dumps(dict(
@@ -50,17 +54,17 @@ def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400):
         out = _cli("kernels", "push", "-p", td, "-t", str(limit_s), "--accelerator", "NvidiaTeslaT4")
     if "error" in out.lower():
         raise RuntimeError(out)
-    return ref
+    return KERNEL  # without the account name, since run state is committed
 
 
 def status(ref):
-    return _cli("kernels", "status", ref).strip()
+    return _cli("kernels", "status", _full(ref)).strip()
 
 
 def fetch(ref, job_id):
     """Replies of a finished job. Fails if the kernel's output belongs to another job."""
     with tempfile.TemporaryDirectory() as td:
-        _cli("kernels", "output", ref, "-p", td, timeout=600)
+        _cli("kernels", "output", _full(ref), "-p", td, timeout=600)
         path = Path(td, "replies.json")
         if not path.exists():
             logs = "".join(p.read_text(errors="replace")[-3000:] for p in Path(td).glob("*.log"))
