@@ -17,6 +17,11 @@
    "name": "baseline test",
    "seconds": 69,
    "ok": true
+  },
+  {
+   "name": "training",
+   "seconds": 1704,
+   "ok": true
   }
  ],
  "losses": [
@@ -56,11 +61,12 @@
   "2026-12-25T08:02:07Z data finished in 100 s",
   "2026-12-25T08:03:17Z baseline test finished in 69 s",
   "2026-12-25T08:04:04Z 6164 of 7334 examples fit in 4096 tokens",
-  "2026-12-25T08:04:05Z continuing from checkpoint-350, 1 sequences per pass"
+  "2026-12-25T08:04:05Z continuing from checkpoint-350, 1 sequences per pass",
+  "2026-12-25T08:31:42Z training finished in 1704 s"
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T08:31:41Z",
+ "updated": "2026-12-25T08:31:42Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
