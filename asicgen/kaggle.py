@@ -91,7 +91,7 @@ def status(ref):
 def fetch(ref, job_id):
     """Replies of a finished job. Fails if the kernel's output belongs to another job."""
     with tempfile.TemporaryDirectory() as td:
-        for nap in (30, 60, 120, 240, 0):
+        for nap in (300, 900, 0):         # quick retries only extend the limit
             try:
                 _cli("kernels", "output", _full(ref), "-p", td, timeout=600)
                 break
