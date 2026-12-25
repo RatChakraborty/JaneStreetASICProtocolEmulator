@@ -112,3 +112,16 @@ def test_events_and_shared_pin():
     p = asm.assemble(EVENTS)
     r = chipbench.run(HERE, ["uart_tx"], which="visible", programs={"uart_tx": p})["uart_tx"]
     assert r["passed"], r["reason"]
+
+
+def test_timing_in_the_manual():
+    """The checker's clock is half a clock before the chip's, so it sees each delay rounded up."""
+    head = "lane 0\npin X ui3\npin Y uo1\nset Y, 1\ntick 100\nl: wait X, 0\n"
+    tail = "\nadv 300\nset Y, 1\nwait X, 1\njmp l\n"
+    listen = "lane 0\npin X ui3\ntick 100\nwait X, 0\nli r1, 0\n{}\nand r1, r1, 1\npush r1\nadv 500\nhalt\n"
+    progs = {"latency5": head + "set Y, 0" + tail, "latency101": head + "adv 100\nset Y, 0" + tail,
+             "sample97": listen.format("adv 100\nin r1, X msb")}
+    same = dict(progs, latency101=head + "set Y, 0 t" + tail, sample97=listen.format("in r1, X msb t"))
+    for ps in (progs, same):
+        res = chipbench.run(HERE, list(ps), which="timing", programs={n: asm.assemble(t) for n, t in ps.items()})
+        assert {n: r["reason"] for n, r in res.items() if not r["passed"]} == {}

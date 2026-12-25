@@ -12,12 +12,12 @@ the `tick` value and then act on that very clock, in one instruction.
 
 - A new deadline is also set when a lane starts, when `wait` sees an edge it had to wait for, and when `pull`,
   `push` or `await` had to wait. A `wait` whose level is already present does not change the deadline, unless `sync` is given.
-- After `wait`, the reference is the clock in which the edge reached the chip pin, so `adv 100` and then `set` changes a pin
-  exactly 100 clocks after that edge.
+- After `wait`, the deadline is the clock that first saw the edge on the chip pin. `adv 100` and then `set` changes a pin exactly 100
+  clocks after that clock, which is 100 to 101 clocks after the edge itself.
 - If a deadline has already passed, the instruction runs at once, the lane sets its `late` flag, and the next deadline still counts
   from the planned time. Branches take one clock whether taken or not.
-- An input is read 3 clocks behind the outputs: an `in` that runs k clocks after a deadline sees the pin as it was k - 3 clocks after
-  that deadline. Between a `wait` edge and the earliest possible pin change there are 5 clocks.
+- Inputs are seen 3 clocks late. Where a `set` would change a pin at clock T, an `in` reads the pin as it was at clock T - 3.
+  The earliest answer to an edge, `wait` and then `set`, changes a pin 4 clocks after the clock that saw the edge.
 
 ## Instructions
 
