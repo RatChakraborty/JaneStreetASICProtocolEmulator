@@ -3,9 +3,9 @@
  "samples": 16,
  "rounds": 3,
  "parents": 4,
- "round": 1,
+ "round": 2,
  "job": {
-  "id": "e0-32b-r1",
+  "id": "e0-32b-r2",
   "ref": "asicgen-worker"
  },
  "suites": null,
@@ -150,6 +150,90 @@
       [
        "stop",
        628
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "e0-32b-r1",
+   "log": {
+    "engine": "vllm",
+    "seconds": {
+     "installed": 255,
+     "done": 1948
+    },
+    "finish": {
+     "uart_tx/d91f455b1c": [
+      [
+       "stop",
+       791
+      ],
+      [
+       "stop",
+       774
+      ],
+      [
+       "stop",
+       810
+      ],
+      [
+       "stop",
+       781
+      ]
+     ],
+     "uart_tx/2d2ee2fe0b": [
+      [
+       "stop",
+       641
+      ],
+      [
+       "stop",
+       792
+      ],
+      [
+       "stop",
+       675
+      ],
+      [
+       "stop",
+       619
+      ]
+     ],
+     "uart_tx/d2087bb924": [
+      [
+       "stop",
+       927
+      ],
+      [
+       "stop",
+       961
+      ],
+      [
+       "stop",
+       958
+      ],
+      [
+       "stop",
+       809
+      ]
+     ],
+     "uart_tx/4fc6e55b45": [
+      [
+       "stop",
+       557
+      ],
+      [
+       "stop",
+       523
+      ],
+      [
+       "stop",
+       690
+      ],
+      [
+       "stop",
+       686
       ]
      ]
     }
@@ -590,6 +674,162 @@
      "delay_ps": 847.37,
      "reward": 0.23846153846153847,
      "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 0 got 1\nbyte_ff_div3: cycle 2, tx expected 0 got 1\nbyte_a5_div3: cycle 2, tx expected 0 got 1\nbyte_01_div0: cycle 2, tx expected 0 got 1\nbyte_80_div1: cycle 2, tx expected 0 got 1\nbyte_5a_div15: cycle 2, tx expected 0 got 1\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=1(expected 0) busy=0(expected 1)"
+    },
+    {
+     "id": "57ed0f2f37",
+     "parent": "d91f455b1c",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    // State definitions\n    localparam IDLE = 2'b00;\n    localparam START_BIT = 2'b01;\n    localparam DATA_BITS = 2'b10;\n    localparam STOP_BIT = 2'b11;\n\n    // Internal registers\n    logic [1:0] state;\n    logic [2:0] bit_counter;\n    logic [7:0] bit_reg;\n    logic [7:0] divisor_reg;\n    logic [7:0] bit_divisor;\n    logic tx_reg;\n    logic busy_reg;\n\n    // Sequential logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_counter <= 3'b0;\n            bit_reg <= 8'b0;\n            divisor_reg <= 8'b0;\n            bit_divisor <= 8'b0;\n            tx_reg <= 1'b1;\n            busy_reg <= 1'b0;\n        end else begin\n            case (state)\n                IDLE: begin\n                    if (start && !busy_reg) begin\n                        state <= START_BIT;\n                        bit_counter <= 3'b0;\n                        bit_reg <= data;\n                        divisor_reg <= divisor;\n                        bit_divisor <= divisor;\n                        tx_reg <= 1'b0; // Start bit\n                        busy_reg <= 1'b1;\n                    end else begin\n                        tx_reg <= 1'b1;\n                        busy_reg <= 1'b0;\n                    end\n                end\n                START_BIT: begin\n                    if (bit_divisor == 8'b0) begin\n                        state <= DATA_BITS;\n                        bit_counter <= 3'b0;\n                        bit_divisor <= divisor_reg;\n                        tx_reg <= bit_reg[0]; // Transition to first data bit\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                DATA_BITS: begin\n                    if (bit_divisor == 8'b0) begin\n                        bit_divisor <= divisor_reg;\n                        if (bit_counter < 3'b111) begin\n                            bit_counter <= bit_counter + 1'b1;\n                            tx_reg <= bit_reg[0];\n                            bit_reg <= {bit_reg[6:0], 1'b0};\n                        end else begin\n                            state <= STOP_BIT;\n                            tx_reg <= 1'b1; // Stop bit\n                        end\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                STOP_BIT: begin\n                    if (bit_divisor == 8'b0) begin\n                        state <= IDLE;\n                        busy_reg <= 1'b0;\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                default: begin\n                    state <= IDLE;\n                end\n            endcase\n        end\n    end\n\n    // Continuous assignments\n    assign tx = tx_reg;\n    assign busy = busy_reg;\n\nendmodule",
+     "lint": true,
+     "synth": true,
+     "correctness": 0.15384615384615385,
+     "area_um2": 2284.1406,
+     "delay_ps": 1745.07,
+     "reward": 0.27692307692307694,
+     "feedback": "11 of 13 test scenarios fail.\nbyte_01_div0: cycle 4, tx expected 0 got 1\nbyte_a5_div3: cycle 10, tx expected 0 got 1\nstart_held: cycle 10, tx expected 1 got 0\nrandom: cycle 11, tx expected 1 got 0\nbyte_ff_div3: cycle 14, tx expected 1 got 0\nstart_while_busy: cycle 14, tx expected 1 got 0\nCycles before the first failure in byte_01_div0:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000001 divisor=00000000 | after edge: tx=0 busy=1\ncycle 3: rst_n=1 start=0 data=00000000 divisor=00000000 | after edge: tx=1 busy=1\ncycle 4: rst_n=1 start=0 data=00000000 divisor=00000000 | after edge: tx=1(expected 0) busy=1"
+    },
+    {
+     "id": "d2df3e1e70",
+     "parent": "d91f455b1c",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    // State definitions\n    localparam IDLE = 2'b00;\n    localparam START_BIT = 2'b01;\n    localparam DATA_BITS = 2'b10;\n    localparam STOP_BIT = 2'b11;\n\n    // Internal registers\n    logic [1:0] state;\n    logic [2:0] bit_counter;\n    logic [7:0] bit_reg;\n    logic [7:0] divisor_reg;\n    logic [7:0] bit_divisor;\n    logic tx_reg;\n    logic busy_reg;\n\n    // Sequential logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_counter <= 3'b0;\n            bit_reg <= 8'b0;\n            divisor_reg <= 8'b0;\n            bit_divisor <= 8'b0;\n            tx_reg <= 1'b1;\n            busy_reg <= 1'b0;\n        end else begin\n            case (state)\n                IDLE: begin\n                    if (start && !busy_reg) begin\n                        state <= START_BIT;\n                        bit_counter <= 3'b0;\n                        bit_reg <= data;\n                        divisor_reg <= divisor;\n                        bit_divisor <= (divisor == 8'b0) ? 8'b1 : divisor;\n                        tx_reg <= 1'b0; // Start bit\n                        busy_reg <= 1'b1;\n                    end else begin\n                        tx_reg <= 1'b1;\n                        busy_reg <= 1'b0;\n                    end\n                end\n                START_BIT: begin\n                    if (bit_divisor == 8'b0) begin\n                        state <= DATA_BITS;\n                        bit_counter <= 3'b0;\n                        bit_divisor <= (divisor_reg == 8'b0) ? 8'b1 : divisor_reg;\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                DATA_BITS: begin\n                    if (bit_divisor == 8'b0) begin\n                        bit_divisor <= (divisor_reg == 8'b0) ? 8'b1 : divisor_reg;\n                        if (bit_counter < 3'b111) begin\n                            bit_counter <= bit_counter + 1'b1;\n                            tx_reg <= bit_reg[0];\n                            bit_reg <= {bit_reg[6:0], 1'b0};\n                        end else begin\n                            state <= STOP_BIT;\n                            tx_reg <= 1'b1; // Stop bit\n                        end\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                STOP_BIT: begin\n                    if (bit_divisor == 8'b0) begin\n                        state <= IDLE;\n                        busy_reg <= 1'b0;\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                default: begin\n                    state <= IDLE;\n                end\n            endcase\n        end\n    end\n\n    // Continuous assignments\n    assign tx = tx_reg;\n    assign busy = busy_reg;\n\nendmodule",
+     "lint": true,
+     "synth": true,
+     "correctness": 0.15384615384615385,
+     "area_um2": 2374.7094,
+     "delay_ps": 1645.53,
+     "reward": 0.27692307692307694,
+     "feedback": "11 of 13 test scenarios fail.\nbyte_01_div0: cycle 3, tx expected 1 got 0\nbyte_ff_div3: cycle 6, tx expected 1 got 0\nbyte_a5_div3: cycle 6, tx expected 1 got 0\ndata_changes_while_busy: cycle 6, tx expected 1 got 0\nstart_while_busy: cycle 6, tx expected 1 got 0\nstart_held: cycle 10, tx expected 1 got 0\nCycles before the first failure in byte_01_div0:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000001 divisor=00000000 | after edge: tx=0 busy=1\ncycle 3: rst_n=1 start=0 data=00000000 divisor=00000000 | after edge: tx=0(expected 1) busy=1"
+    },
+    {
+     "id": "697a6a50ea",
+     "parent": "d91f455b1c",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    // State definitions\n    localparam IDLE = 2'b00;\n    localparam START_BIT = 2'b01;\n    localparam DATA_BITS = 2'b10;\n    localparam STOP_BIT = 2'b11;\n\n    // Internal registers\n    logic [1:0] state;\n    logic [2:0] bit_counter;\n    logic [7:0] bit_reg;\n    logic [7:0] divisor_reg;\n    logic [7:0] bit_divisor;\n    logic tx_reg;\n    logic busy_reg;\n\n    // Sequential logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_counter <= 3'b0;\n            bit_reg <= 8'b0;\n            divisor_reg <= 8'b0;\n            bit_divisor <= 8'b0;\n            tx_reg <= 1'b1;\n            busy_reg <= 1'b0;\n        end else begin\n            case (state)\n                IDLE: begin\n                    if (start && !busy_reg) begin\n                        state <= START_BIT;\n                        bit_counter <= 3'b0;\n                        bit_reg <= data;\n                        divisor_reg <= divisor;\n                        bit_divisor <= divisor;\n                        tx_reg <= 1'b0; // Start bit\n                        busy_reg <= 1'b1;\n                    end else begin\n                        tx_reg <= 1'b1;\n                        busy_reg <= 1'b0;\n                    end\n                end\n                START_BIT: begin\n                    if (bit_divisor == 8'b0) begin\n                        state <= DATA_BITS;\n                        bit_counter <= 3'b0;\n                        bit_divisor <= divisor_reg;\n                        tx_reg <= 1'b1; // Ensure tx goes to 1 after start bit\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                DATA_BITS: begin\n                    if (bit_divisor == 8'b0) begin\n                        bit_divisor <= divisor_reg;\n                        if (bit_counter < 3'b111) begin\n                            bit_counter <= bit_counter + 1'b1;\n                            tx_reg <= bit_reg[0];\n                            bit_reg <= {bit_reg[6:0], 1'b0};\n                        end else begin\n                            state <= STOP_BIT;\n                            tx_reg <= 1'b1; // Stop bit\n                        end\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                STOP_BIT: begin\n                    if (bit_divisor == 8'b0) begin\n                        state <= IDLE;\n                        busy_reg <= 1'b0;\n                    end else begin\n                        bit_divisor <= bit_divisor - 1'b1;\n                    end\n                end\n                default: begin\n                    state <= IDLE;\n                end\n            endcase\n        end\n    end\n\n    // Continuous assignments\n    assign tx = tx_reg;\n    assign busy = busy_reg;\n\nendmodule",
+     "lint": true,
+     "synth": true,
+     "correctness": 0.07692307692307693,
+     "area_um2": 2336.8338,
+     "delay_ps": 1435.27,
+     "reward": 0.23846153846153847,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_01_div0: cycle 4, tx expected 0 got 1\nbyte_80_div1: cycle 4, tx expected 0 got 1\nrandom: cycle 5, tx expected 0 got 1\nbyte_00_div3: cycle 6, tx expected 0 got 1\nstart_held: cycle 6, tx expected 0 got 1\nreset_mid_byte: cycle 6, tx expected 0 got 1\nCycles before the first failure in byte_01_div0:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000001 divisor=00000000 | after edge: tx=0 busy=1\ncycle 3: rst_n=1 start=0 data=00000000 divisor=00000000 | after edge: tx=1 busy=1\ncycle 4: rst_n=1 start=0 data=00000000 divisor=00000000 | after edge: tx=1(expected 0) busy=1"
+    },
+    {
+     "id": "ffb7bc61c8",
+     "parent": "2d2ee2fe0b",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    localparam IDLE = 2'b00;\n    localparam START_BIT = 2'b01;\n    localparam DATA_BITS = 2'b10;\n    localparam STOP_BIT = 2'b11;\n\n    logic [1:0] state, next_state;\n    logic [2:0] bit_count;\n    logic [7:0] bit_period;\n    logic [7:0] bit_period_cnt;\n    logic [7:0] shift_reg;\n\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_count <= 3'b000;\n            bit_period <= 8'b0;\n            bit_period_cnt <= 8'b0;\n            shift_reg <= 8'b0;\n            tx <= 1'b1;\n            busy <= 1'b0;\n        end else begin\n            state <= next_state;\n            bit_count <= next_state == DATA_BITS ? bit_count + 1 : bit_count;\n            bit_period <= next_state == IDLE ? divisor : bit_period;\n            bit_period_cnt <= bit_period_cnt == bit_period ? 8'b0 : bit_period_cnt + 1;\n            shift_reg <= next_state == START_BIT ? data : (next_state == DATA_BITS && bit_period_cnt == bit_period) ? {shift_reg[6:0], 1'b0} : shift_reg;\n            tx <= (state == START_BIT && bit_period_cnt == bit_period) ? 1'b0 :\n                  (state == DATA_BITS && bit_period_cnt == bit_period) ? shift_reg[0] :\n                  (state == STOP_BIT && bit_period_cnt == bit_period) ? 1'b1 : tx;\n            busy <= state != IDLE;\n        end\n    end\n\n    always_comb begin\n        next_state = state;\n        case (state)\n            IDLE: if (start) begin\n                next_state = START_BIT;\n                tx = 1'b0;\n                busy = 1'b1;\n            end\n            START_BIT: if (bit_period_cnt == bit_period) next_state = DATA_BITS;\n            DATA_BITS: if (bit_count == 3'b111 && bit_period_cnt == bit_period) next_state = STOP_BIT;\n            STOP_BIT: if (bit_period_cnt == bit_period) next_state = IDLE;\n            default: next_state = IDLE;\n        endcase\n    end\n\nendmodule",
+     "lint": true,
+     "synth": false,
+     "correctness": 0.07692307692307693,
+     "area_um2": 0.0,
+     "delay_ps": 0.0,
+     "reward": 0.1,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 1 got 0\nbyte_ff_div3: cycle 2, tx expected 1 got 0\nbyte_a5_div3: cycle 2, tx expected 1 got 0\nbyte_01_div0: cycle 2, tx expected 1 got 0\nbyte_80_div1: cycle 2, tx expected 1 got 0\nbyte_5a_div15: cycle 2, tx expected 1 got 0\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=0 busy=0(expected 1)\nsynthesis failed: ERROR: Latch inferred for signal `\\uart_tx.\\tx' from always_comb process `\\uart_tx.$dut.sv:44$proc$32'."
+    },
+    {
+     "id": "e76b22582f",
+     "parent": "2d2ee2fe0b",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    localparam IDLE = 2'b00;\n    localparam START_BIT = 2'b01;\n    localparam DATA_BITS = 2'b10;\n    localparam STOP_BIT = 2'b11;\n\n    logic [1:0] state, next_state;\n    logic [2:0] bit_count;\n    logic [7:0] bit_period;\n    logic [7:0] bit_period_cnt;\n    logic [7:0] shift_reg;\n\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_count <= 3'b000;\n            bit_period <= 8'b0;\n            bit_period_cnt <= 8'b0;\n            shift_reg <= 8'b0;\n            tx <= 1'b1;\n            busy <= 1'b0;\n        end else begin\n            state <= next_state;\n            bit_count <= next_state == DATA_BITS ? bit_count + 1 : bit_count;\n            bit_period <= next_state == IDLE ? divisor : bit_period;\n            bit_period_cnt <= bit_period_cnt == bit_period ? 8'b0 : bit_period_cnt + 1;\n            shift_reg <= next_state == START_BIT ? data : (next_state == DATA_BITS && bit_period_cnt == bit_period) ? {shift_reg[6:0], 1'b0} : shift_reg;\n            tx <= (state == START_BIT && bit_period_cnt == bit_period) ? 1'b0 :\n                  (state == DATA_BITS && bit_period_cnt == bit_period) ? shift_reg[0] :\n                  (state == STOP_BIT && bit_period_cnt == bit_period) ? 1'b1 : tx;\n            busy <= state != IDLE;\n        end\n    end\n\n    always_comb begin\n        next_state = state;\n        case (state)\n            IDLE: if (start) next_state = START_BIT;\n            START_BIT: if (bit_period_cnt == bit_period) next_state = DATA_BITS;\n            DATA_BITS: if (bit_count == 3'b111 && bit_period_cnt == bit_period) next_state = STOP_BIT;\n            STOP_BIT: if (bit_period_cnt == bit_period) next_state = IDLE;\n            default: next_state = IDLE;\n        endcase\n    end\n\n    // Corrected the immediate setting of tx and busy when start is detected\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            tx <= 1'b1;\n            busy <= 1'b0;\n        end else if (state == IDLE && start) begin\n            tx <= 1'b0;\n            busy <= 1'b1;\n        end else begin\n            tx <= (state == START_BIT && bit_period_cnt == bit_period) ? 1'b0 :\n                  (state == DATA_BITS && bit_period_cnt == bit_period) ? shift_reg[0] :\n                  (state == STOP_BIT && bit_period_cnt == bit_period) ? 1'b1 : tx;\n            busy <= state != IDLE;\n        end\n    end\n\nendmodule",
+     "lint": true,
+     "synth": false,
+     "correctness": 0.07692307692307693,
+     "area_um2": 0.0,
+     "delay_ps": 0.0,
+     "reward": 0.1,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_01_div0: cycle 3, tx expected 1 got 0\nrandom: cycle 3, tx expected 0 got 1\nbyte_ff_div3: cycle 6, tx expected 1 got 0\nbyte_a5_div3: cycle 6, tx expected 1 got 0\ndata_changes_while_busy: cycle 6, tx expected 1 got 0\nstart_while_busy: cycle 6, tx expected 1 got 0\nCycles before the first failure in byte_01_div0:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000001 divisor=00000000 | after edge: tx=0 busy=1\ncycle 3: rst_n=1 start=0 data=00000000 divisor=00000000 | after edge: tx=0(expected 1) busy=1\nsynthesis failed: Warning: multiple conflicting drivers for uart_tx.\\tx:\nWarning: multiple conflicting drivers for uart_tx.\\busy:\nERROR: Found 2 problems in 'check -assert'."
+    },
+    {
+     "id": "41b2634e3b",
+     "parent": "2d2ee2fe0b",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    localparam IDLE = 2'b00;\n    localparam START_BIT = 2'b01;\n    localparam DATA_BITS = 2'b10;\n    localparam STOP_BIT = 2'b11;\n\n    logic [1:0] state, next_state;\n    logic [2:0] bit_count;\n    logic [7:0] bit_period;\n    logic [7:0] bit_period_cnt;\n    logic [7:0] shift_reg;\n\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_count <= 3'b000;\n            bit_period <= 8'b0;\n            bit_period_cnt <= 8'b0;\n            shift_reg <= 8'b0;\n            tx <= 1'b1;\n            busy <= 1'b0;\n        end else begin\n            state <= next_state;\n            bit_count <= next_state == DATA_BITS ? bit_count + 1 : bit_count;\n            bit_period <= next_state == IDLE ? divisor : bit_period;\n            bit_period_cnt <= bit_period_cnt == bit_period ? 8'b0 : bit_period_cnt + 1;\n            shift_reg <= next_state == START_BIT ? data : (next_state == DATA_BITS && bit_period_cnt == bit_period) ? {shift_reg[6:0], 1'b0} : shift_reg;\n            tx <= (state == START_BIT && bit_period_cnt == bit_period) ? 1'b0 :\n                  (state == DATA_BITS && bit_period_cnt == bit_period) ? shift_reg[0] :\n                  (state == STOP_BIT && bit_period_cnt == bit_period) ? 1'b1 : tx;\n            busy <= next_state != IDLE;\n        end\n    end\n\n    always_comb begin\n        next_state = state;\n        case (state)\n            IDLE: if (start) next_state = START_BIT;\n            START_BIT: if (bit_period_cnt == bit_period) next_state = DATA_BITS;\n            DATA_BITS: if (bit_count == 3'b111 && bit_period_cnt == bit_period) next_state = STOP_BIT;\n            STOP_BIT: if (bit_period_cnt == bit_period) next_state = IDLE;\n            default: next_state = IDLE;\n        endcase\n    end\n\nendmodule",
+     "lint": true,
+     "synth": true,
+     "correctness": 0.07692307692307693,
+     "area_um2": 2053.8252,
+     "delay_ps": 1230.37,
+     "reward": 0.23846153846153847,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 0 got 1\nbyte_ff_div3: cycle 2, tx expected 0 got 1\nbyte_a5_div3: cycle 2, tx expected 0 got 1\nbyte_01_div0: cycle 2, tx expected 0 got 1\nbyte_80_div1: cycle 2, tx expected 0 got 1\nbyte_5a_div15: cycle 2, tx expected 0 got 1\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=1(expected 0) busy=1"
+    },
+    {
+     "id": "033a118e1d",
+     "parent": "d2087bb924",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    // Internal registers\n    logic [2:0] bit_cnt; // Counts from 0 to 9 (start bit + 8 data bits + stop bit)\n    logic [7:0] data_reg; // Register to hold the data to be transmitted\n    logic [7:0] divisor_reg; // Register to hold the divisor value\n    logic [7:0] bit_cnt_div; // Counter to handle the bit duration\n    logic start_reg; // Register to capture the start signal\n\n    // State machine states\n    typedef enum logic [1:0] {\n        IDLE,\n        TRANSMITTING,\n        DONE\n    } state_t;\n\n    state_t state, next_state;\n\n    // State machine logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n        end else begin\n            state <= next_state;\n        end\n    end\n\n    // Next state logic\n    always_comb begin\n        next_state = state;\n        case (state)\n            IDLE: begin\n                if (start && !busy) begin\n                    next_state = TRANSMITTING;\n                end\n            end\n            TRANSMITTING: begin\n                if (bit_cnt == 9) begin\n                    next_state = DONE;\n                end\n            end\n            DONE: begin\n                next_state = IDLE;\n            end\n        endcase\n    end\n\n    // Output logic\n    always_comb begin\n        tx = 1'b1;\n        busy = 1'b0;\n        case (state)\n            IDLE: begin\n                // busy remains 0 in IDLE state\n            end\n            TRANSMITTING: begin\n                busy = 1'b1;\n                if (bit_cnt_div == divisor_reg) begin\n                    if (bit_cnt == 0) begin\n                        tx = 1'b0; // Start bit\n                    end else if (bit_cnt <= 8) begin\n                        tx = data_reg[bit_cnt - 1]; // Data bits\n                    end else begin\n                        tx = 1'b1; // Stop bit\n                    end\n                end\n            end\n            DONE: begin\n                // busy remains 0 in DONE state\n            end\n        endcase\n    end\n\n    // Bit counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt <= 3'b000;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt <= 3'b000;\n        end else if (state == TRANSMITTING && bit_cnt_div == divisor_reg) begin\n            bit_cnt <= bit_cnt + 1;\n        end\n    end\n\n    // Bit duration counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == TRANSMITTING) begin\n            if (bit_cnt_div == divisor_reg) begin\n                bit_cnt_div <= 8'b0;\n            end else begin\n                bit_cnt_div <= bit_cnt_div + 1;\n            end\n        end\n    end\n\n    // Data and divisor register logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            data_reg <= 8'b0;\n            divisor_reg <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            data_reg <= data;\n            divisor_reg <= divisor;\n        end\n    end\n\nendmodule",
+     "lint": true,
+     "synth": true,
+     "correctness": 0.07692307692307693,
+     "area_um2": 2414.9664,
+     "delay_ps": 922.39,
+     "reward": 0.23846153846153847,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 0 got 1\nbyte_ff_div3: cycle 2, tx expected 0 got 1\nbyte_a5_div3: cycle 2, tx expected 0 got 1\nbyte_80_div1: cycle 2, tx expected 0 got 1\nbyte_5a_div15: cycle 2, tx expected 0 got 1\nbyte_33_div200: cycle 2, tx expected 0 got 1\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=1(expected 0) busy=1"
+    },
+    {
+     "id": "aa4c28b230",
+     "parent": "d2087bb924",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    // Internal registers\n    logic [2:0] bit_cnt; // Counts from 0 to 9 (start bit + 8 data bits + stop bit)\n    logic [7:0] data_reg; // Register to hold the data to be transmitted\n    logic [7:0] divisor_reg; // Register to hold the divisor value\n    logic [7:0] bit_cnt_div; // Counter to handle the bit duration\n    logic start_reg; // Register to capture the start signal\n\n    // State machine states\n    typedef enum logic [1:0] {\n        IDLE,\n        TRANSMITTING,\n        DONE\n    } state_t;\n\n    state_t state, next_state;\n\n    // State machine logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n        end else begin\n            state <= next_state;\n        end\n    end\n\n    // Next state logic\n    always_comb begin\n        next_state = state;\n        case (state)\n            IDLE: begin\n                if (start && !busy) begin\n                    next_state = TRANSMITTING;\n                end\n            end\n            TRANSMITTING: begin\n                if (bit_cnt == 9) begin\n                    next_state = DONE;\n                end\n            end\n            DONE: begin\n                next_state = IDLE;\n            end\n        endcase\n    end\n\n    // Output logic\n    always_comb begin\n        tx = 1'b1;\n        busy = 1'b0;\n        case (state)\n            IDLE: begin\n                // busy is set to 1 only when transitioning to TRANSMITTING\n            end\n            TRANSMITTING: begin\n                busy = 1'b1;\n                if (bit_cnt_div == divisor_reg) begin\n                    if (bit_cnt == 0) begin\n                        tx = 1'b0; // Start bit\n                    end else if (bit_cnt <= 8) begin\n                        tx = data_reg[bit_cnt - 1]; // Data bits\n                    end else begin\n                        tx = 1'b1; // Stop bit\n                    end\n                end\n            end\n            DONE: begin\n                busy = 1'b0;\n            end\n        endcase\n    end\n\n    // Bit counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt <= 3'b000;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt <= 3'b000;\n        end else if (state == TRANSMITTING && bit_cnt_div == divisor_reg) begin\n            bit_cnt <= bit_cnt + 1;\n        end\n    end\n\n    // Bit duration counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == TRANSMITTING) begin\n            if (bit_cnt_div == divisor_reg) begin\n                bit_cnt_div <= 8'b0;\n            end else begin\n                bit_cnt_div <= bit_cnt_div + 1;\n            end\n        end\n    end\n\n    // Data and divisor register logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            data_reg <= 8'b0;\n            divisor_reg <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            data_reg <= data;\n            divisor_reg <= divisor;\n        end\n    end\n\nendmodule",
+     "lint": true,
+     "synth": true,
+     "correctness": 0.07692307692307693,
+     "area_um2": 2414.9664,
+     "delay_ps": 922.39,
+     "reward": 0.23846153846153847,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 0 got 1\nbyte_ff_div3: cycle 2, tx expected 0 got 1\nbyte_a5_div3: cycle 2, tx expected 0 got 1\nbyte_80_div1: cycle 2, tx expected 0 got 1\nbyte_5a_div15: cycle 2, tx expected 0 got 1\nbyte_33_div200: cycle 2, tx expected 0 got 1\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=1(expected 0) busy=1"
+    },
+    {
+     "id": "26ca829979",
+     "parent": "d2087bb924",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    // Internal registers\n    logic [2:0] bit_cnt; // Counts from 0 to 9 (start bit + 8 data bits + stop bit)\n    logic [7:0] data_reg; // Register to hold the data to be transmitted\n    logic [7:0] divisor_reg; // Register to hold the divisor value\n    logic [7:0] bit_cnt_div; // Counter to handle the bit duration\n    logic start_reg; // Register to capture the start signal\n\n    // State machine states\n    typedef enum logic [1:0] {\n        IDLE,\n        TRANSMITTING,\n        DONE\n    } state_t;\n\n    state_t state, next_state;\n\n    // State machine logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n        end else begin\n            state <= next_state;\n        end\n    end\n\n    // Next state logic\n    always_comb begin\n        next_state = state;\n        case (state)\n            IDLE: begin\n                if (start && !busy) begin\n                    next_state = TRANSMITTING;\n                end\n            end\n            TRANSMITTING: begin\n                if (bit_cnt == 9) begin\n                    next_state = DONE;\n                end\n            end\n            DONE: begin\n                next_state = IDLE;\n            end\n        endcase\n    end\n\n    // Output logic\n    always_comb begin\n        tx = 1'b1;\n        busy = 1'b0;\n        case (state)\n            IDLE: begin\n                if (next_state == TRANSMITTING) begin\n                    busy = 1'b1;\n                end\n            end\n            TRANSMITTING: begin\n                busy = 1'b1;\n                if (bit_cnt_div == divisor_reg) begin\n                    if (bit_cnt == 0) begin\n                        tx = 1'b0; // Start bit\n                    end else if (bit_cnt <= 8) begin\n                        tx = data_reg[bit_cnt - 1]; // Data bits\n                    end else begin\n                        tx = 1'b1; // Stop bit\n                    end\n                end\n            end\n            DONE: begin\n                busy = 1'b0;\n            end\n        endcase\n    end\n\n    // Bit counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt <= 3'b000;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt <= 3'b000;\n        end else if (state == TRANSMITTING && bit_cnt_div == divisor_reg) begin\n            bit_cnt <= bit_cnt + 1;\n        end\n    end\n\n    // Bit duration counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == TRANSMITTING) begin\n            if (bit_cnt_div == divisor_reg) begin\n                bit_cnt_div <= 8'b0;\n            end else begin\n                bit_cnt_div <= bit_cnt_div + 1;\n            end\n        end\n    end\n\n    // Data and divisor register logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            data_reg <= 8'b0;\n            divisor_reg <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            data_reg <= data;\n            divisor_reg <= divisor;\n        end\n    end\n\nendmodule",
+     "lint": true,
+     "synth": false,
+     "correctness": 0.07692307692307693,
+     "area_um2": 0.0,
+     "delay_ps": 0.0,
+     "reward": 0.1,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 0, simulation expected  got simulation timeout\nbyte_ff_div3: cycle 0, simulation expected  got simulation timeout\nbyte_a5_div3: cycle 0, simulation expected  got simulation timeout\nbyte_01_div0: cycle 0, simulation expected  got simulation timeout\nbyte_80_div1: cycle 0, simulation expected  got simulation timeout\nbyte_5a_div15: cycle 0, simulation expected  got simulation timeout\nsynthesis failed: Warning: found logic loop in module uart_tx:\nERROR: Found 1 problems in 'check -assert'."
+    },
+    {
+     "id": "361416b1e0",
+     "parent": "d2087bb924",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    // Internal registers\n    logic [2:0] bit_cnt; // Counts from 0 to 9 (start bit + 8 data bits + stop bit)\n    logic [7:0] data_reg; // Register to hold the data to be transmitted\n    logic [7:0] divisor_reg; // Register to hold the divisor value\n    logic [7:0] bit_cnt_div; // Counter to handle the bit duration\n    logic start_reg; // Register to capture the start signal\n\n    // State machine states\n    typedef enum logic [1:0] {\n        IDLE,\n        TRANSMITTING,\n        DONE\n    } state_t;\n\n    state_t state, next_state;\n\n    // State machine logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n        end else begin\n            state <= next_state;\n        end\n    end\n\n    // Next state logic\n    always_comb begin\n        next_state = state;\n        case (state)\n            IDLE: begin\n                if (start && !busy) begin\n                    next_state = TRANSMITTING;\n                end\n            end\n            TRANSMITTING: begin\n                if (bit_cnt == 9) begin\n                    next_state = DONE;\n                end\n            end\n            DONE: begin\n                next_state = IDLE;\n            end\n        endcase\n    end\n\n    // Output logic\n    always_comb begin\n        tx = 1'b1;\n        busy = (state == TRANSMITTING) || (state == DONE);\n    end\n\n    // Bit counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt <= 3'b000;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt <= 3'b000;\n        end else if (state == TRANSMITTING && bit_cnt_div == divisor_reg) begin\n            bit_cnt <= bit_cnt + 1;\n        end\n    end\n\n    // Bit duration counter logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            bit_cnt_div <= 8'b0;\n        end else if (state == TRANSMITTING) begin\n            if (bit_cnt_div == divisor_reg) begin\n                bit_cnt_div <= 8'b0;\n            end else begin\n                bit_cnt_div <= bit_cnt_div + 1;\n            end\n        end\n    end\n\n    // Data and divisor register logic\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            data_reg <= 8'b0;\n            divisor_reg <= 8'b0;\n        end else if (state == IDLE && next_state == TRANSMITTING) begin\n            data_reg <= data;\n            divisor_reg <= divisor;\n        end\n    end\n\nendmodule",
+     "lint": true,
+     "synth": true,
+     "correctness": 0.07692307692307693,
+     "area_um2": 58.0608,
+     "delay_ps": 82.85,
+     "reward": 0.23846153846153847,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 0 got 1\nbyte_ff_div3: cycle 2, tx expected 0 got 1\nbyte_a5_div3: cycle 2, tx expected 0 got 1\nbyte_01_div0: cycle 2, tx expected 0 got 1\nbyte_80_div1: cycle 2, tx expected 0 got 1\nbyte_5a_div15: cycle 2, tx expected 0 got 1\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=1(expected 0) busy=1"
+    },
+    {
+     "id": "c542b48646",
+     "parent": "4fc6e55b45",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    typedef enum logic [2:0] {\n        IDLE,\n        START,\n        DATA,\n        STOP\n    } state_t;\n\n    state_t state, next_state;\n    logic [2:0] bit_cnt;\n    logic [7:0] bit_cnt_div;\n    logic [7:0] data_reg;\n\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_cnt <= 3'b000;\n            bit_cnt_div <= 8'd0;\n            data_reg <= 8'd0;\n            tx <= 1'b1;\n            busy <= 1'b0;\n        end else begin\n            state <= next_state;\n            if (state == START || state == DATA || state == STOP) begin\n                if (bit_cnt_div == divisor) begin\n                    bit_cnt_div <= 8'd0;\n                    if (state == DATA) begin\n                        if (bit_cnt < 8'd7) begin\n                            bit_cnt <= bit_cnt + 1'b1;\n                        end else begin\n                            bit_cnt <= 3'b000;\n                            next_state <= STOP;\n                        end\n                    end else begin\n                        next_state <= next_state;\n                    end\n                end else begin\n                    bit_cnt_div <= bit_cnt_div + 1'b1;\n                end\n            end\n            if (state == IDLE && start) begin\n                data_reg <= data;\n                busy <= 1'b1;\n                next_state <= START;\n            end else if (state == STOP) begin\n                busy <= 1'b0;\n                next_state <= IDLE;\n            end\n        end\n    end\n\n    always_comb begin\n        case (state)\n            IDLE: begin\n                tx = 1'b1;\n            end\n            START: begin\n                tx = 1'b0;\n            end\n            DATA: begin\n                tx = data_reg[bit_cnt];\n            end\n            STOP: begin\n                tx = 1'b1;\n            end\n        endcase\n    end\n\nendmodule",
+     "lint": true,
+     "synth": false,
+     "correctness": 0.07692307692307693,
+     "area_um2": 0.0,
+     "delay_ps": 0.0,
+     "reward": 0.1,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 0 got 1\nbyte_ff_div3: cycle 2, tx expected 0 got 1\nbyte_a5_div3: cycle 2, tx expected 0 got 1\nbyte_01_div0: cycle 2, tx expected 0 got 1\nbyte_80_div1: cycle 2, tx expected 0 got 1\nbyte_5a_div15: cycle 2, tx expected 0 got 1\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=1(expected 0) busy=1\nsynthesis failed: ERROR: Latch inferred for signal `\\uart_tx.\\tx' from always_comb process `\\uart_tx.$dut.sv:61$proc$17'."
+    },
+    {
+     "id": "735d1e7db7",
+     "parent": "4fc6e55b45",
+     "round": 1,
+     "rtl": "module uart_tx (\n    input logic clk,\n    input logic rst_n,\n    input logic start,\n    input logic [7:0] data,\n    input logic [7:0] divisor,\n    output logic tx,\n    output logic busy\n);\n\n    typedef enum logic [2:0] {\n        IDLE,\n        START,\n        DATA,\n        STOP\n    } state_t;\n\n    state_t state, next_state;\n    logic [2:0] bit_cnt;\n    logic [7:0] bit_cnt_div;\n    logic [7:0] data_reg;\n\n    always_ff @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            state <= IDLE;\n            bit_cnt <= 3'b000;\n            bit_cnt_div <= 8'd0;\n            data_reg <= 8'd0;\n            busy <= 1'b0;\n        end else begin\n            state <= next_state;\n            if (state == START || state == DATA || state == STOP) begin\n                if (bit_cnt_div == divisor) begin\n                    bit_cnt_div <= 8'd0;\n                    if (state == DATA) begin\n                        if (bit_cnt < 8'd7) begin\n                            bit_cnt <= bit_cnt + 1'b1;\n                        end else begin\n                            bit_cnt <= 3'b000;\n                            next_state <= STOP;\n                        end\n                    end else begin\n                        next_state <= next_state;\n                    end\n                end else begin\n                    bit_cnt_div <= bit_cnt_div + 1'b1;\n                end\n            end\n            if (state == IDLE && start) begin\n                data_reg <= data;\n                busy <= 1'b1;\n                next_state <= START;\n            end else if (state == STOP) begin\n                busy <= 1'b0;\n                next_state <= IDLE;\n            end\n        end\n    end\n\n    always_comb begin\n        case (state)\n            IDLE: tx = 1'b1;\n            START: tx = 1'b0;\n            DATA: tx = data_reg[bit_cnt];\n            STOP: tx = 1'b1;\n        endcase\n    end\n\nendmodule",
+     "lint": true,
+     "synth": false,
+     "correctness": 0.07692307692307693,
+     "area_um2": 0.0,
+     "delay_ps": 0.0,
+     "reward": 0.1,
+     "feedback": "12 of 13 test scenarios fail.\nbyte_00_div3: cycle 2, tx expected 0 got 1\nbyte_ff_div3: cycle 2, tx expected 0 got 1\nbyte_a5_div3: cycle 2, tx expected 0 got 1\nbyte_01_div0: cycle 2, tx expected 0 got 1\nbyte_80_div1: cycle 2, tx expected 0 got 1\nbyte_5a_div15: cycle 2, tx expected 0 got 1\nCycles before the first failure in byte_00_div3:\ncycle 0: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 1: rst_n=0 start=0 data=00000000 divisor=00000011 | after edge: tx=1 busy=0\ncycle 2: rst_n=1 start=1 data=00000000 divisor=00000011 | after edge: tx=1(expected 0) busy=1\nsynthesis failed: ERROR: Latch inferred for signal `\\uart_tx.\\tx' from always_comb process `\\uart_tx.$dut.sv:60$proc$17'."
     }
    ],
    "history": [
@@ -598,6 +838,14 @@
      "samples": 16,
      "compiled": 15,
      "synthesized": 8,
+     "correct": 0,
+     "best": 0.15384615384615385
+    },
+    {
+     "round": 1,
+     "samples": 16,
+     "compiled": 16,
+     "synthesized": 9,
      "correct": 0,
      "best": 0.15384615384615385
     }
