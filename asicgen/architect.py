@@ -123,12 +123,22 @@ def extract_json(text):
     """Last JSON object in a code block, or the last one in the text."""
     for b in reversed(re.findall(r"```(?:json)?\s*\n(.*?)```", text, re.S) or [text[text.find("{"):]]):
         try:
-            d = json.loads(b)
+            d = json.loads(b, strict=False)         # line breaks inside a string are fine here
             if isinstance(d, dict):
                 return d
         except ValueError:
             continue
     return None
+
+
+def behavior_of(text):
+    """The module description in a reply, also when the model broke the JSON with quotes or gave a structure for the text."""
+    b = (extract_json(text) or {}).get("behavior")
+    if b is None and (m := re.search(r'"behavior"\s*:\s*"(.*)"\s*\}', text, re.S)):
+        b = m[1].replace("\\n", "\n").replace('\\"', '"')
+    if isinstance(b, (dict, list)):
+        b = json.dumps(b, indent=1)
+    return b if isinstance(b, str) else None
 
 
 class Architect:
@@ -252,10 +262,12 @@ class Architect:
             for parent, texts in d["texts"].items():
                 for t in texts:
                     if detail:
-                        b = (extract_json(t) or {}).get("behavior")
+                        b = behavior_of(t)
                         # The longer of the two answers leaves less to guess.
-                        if isinstance(b, str) and len(b) >= max(DETAIL_MIN, len(s["details"].get(parent, "")) + 1):
+                        if b and len(b) >= max(DETAIL_MIN, len(s["details"].get(parent, "")) + 1):
                             s["details"][parent] = b
+                        elif not b or len(b) < DETAIL_MIN:
+                            s.setdefault("refused", {}).setdefault(parent, []).append(t)
                         continue
                     pool.append(dict(self.grade(t, parent), id=f"{s['stage'].lower()}{len(pool)}", text=t))
             s["jobs"].append(dict(id=s["job"]["id"], log=d["log"]))

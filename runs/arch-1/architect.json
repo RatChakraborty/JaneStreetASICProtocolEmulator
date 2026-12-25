@@ -4,11 +4,8 @@
  "rounds": 12,
  "parents": 3,
  "stage": "DETAIL",
- "round": 1,
- "job": {
-  "id": "arch-1-detail-r1",
-  "ref": "asicgen-architect"
- },
+ "round": 2,
+ "job": null,
  "jobs": [
   {
    "id": "arch-1-isa-r0",
@@ -737,6 +734,78 @@
       [
        "stop",
        433
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "arch-1-detail-r1",
+   "log": {
+    "engine": "vllm",
+    "seconds": {
+     "installed": 241,
+     "done": 1114
+    },
+    "finish": {
+     "alu": [
+      [
+       "stop",
+       860
+      ],
+      [
+       "stop",
+       579
+      ]
+     ],
+     "instruction_decoder": [
+      [
+       "length",
+       2500
+      ],
+      [
+       "stop",
+       896
+      ]
+     ],
+     "execution_unit": [
+      [
+       "stop",
+       2086
+      ],
+      [
+       "stop",
+       1123
+      ]
+     ],
+     "fifo": [
+      [
+       "stop",
+       562
+      ],
+      [
+       "stop",
+       814
+      ]
+     ],
+     "host_interface": [
+      [
+       "stop",
+       2190
+      ],
+      [
+       "stop",
+       1151
+      ]
+     ],
+     "memory_interface": [
+      [
+       "stop",
+       438
+      ],
+      [
+       "stop",
+       556
       ]
      ]
     }

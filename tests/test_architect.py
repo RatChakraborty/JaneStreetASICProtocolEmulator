@@ -178,3 +178,11 @@ def test_a_value_that_nothing_reads_is_reported():
     d["instances"][-1]["connect"]["d"] = "sum0"
     bad = chip.check(d)[1]
     assert [b.split(":")[0] for b in bad] == ["net sum2", "net sum3", "net sum4", "chip pin uio_in"], bad
+
+
+def test_descriptions_survive_broken_json():
+    from asicgen.architect import behavior_of
+    assert behavior_of('```json\n{"behavior": "line one\nline two"}\n```') == "line one\nline two"
+    assert behavior_of('```json\n{"behavior": "when op is "add", \\"q\\" is 1"}\n```') == 'when op is "add", "q" is 1'
+    assert "reset" in behavior_of('```json\n{"behavior": {"reset": "all 0"}}\n```')
+    assert behavior_of("no idea") is None

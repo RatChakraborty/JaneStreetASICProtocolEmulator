@@ -285,7 +285,9 @@ First measurements, one lane, before layout:
 
 `search.py` finds added instructions by compiling the training programs with each mined pattern and keeping the one that saves
 the most words per area. A pattern has to help two protocol families. `design.py` writes a table as a design for the layout
-flow. `designs/generated_c1` is the 12-instruction table with four lanes.
+flow. `designs/generated_c1` is the 12-instruction table with four lanes. Its first two layout builds finished without routing or
+netlist errors. The build with a 15.4 ns target reaches 15.5 ns in the slow corner with no open problems, against 16.6 ns
+needed, and uses 352,190 um^2 of cells. The other one, at 16.6 ns, has one antenna violation. Precheck and programs on the netlist are still to come.
 
 The Manchester transmitter is one or two clocks too slow between bytes in both. The hidden protocols were compiled once from
 the reference solutions to check the generator, with 8 of 11 passing on both tables. Their results must not guide tables.
