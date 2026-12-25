@@ -200,7 +200,9 @@ class Architect:
     def grade_blocks(self, d):
         spec, bad = chip.check(d, min_behavior=60)
         if bad:
-            return dict(cost=1e6 + len(bad), ok=False, feedback="\n".join(bad[:40]))
+            # A reply without the right structure is reported as one problem, but it is the worst kind.
+            shape = 1000 if not isinstance(d.get("modules"), list) or bad[0].startswith("the spec needs") else 0
+            return dict(cost=1e6 + shape + len(bad), ok=False, feedback="\n".join(bad[:40]))
         return dict(cost=spec.area_um2, ok=True, feedback=f"All checks pass. Planned area {spec.area_um2:.0f} um^2.")
 
     def grade(self, text, parent):

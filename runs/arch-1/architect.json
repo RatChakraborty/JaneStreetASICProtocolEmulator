@@ -9399,7 +9399,7 @@
       }
      ]
     },
-    "cost": 1000001.0,
+    "cost": 1001001.0,
     "ok": false,
     "feedback": "the spec needs a modules list, and nets and instances may only be an object and a list",
     "id": "blocks15",

@@ -159,3 +159,11 @@ def test_final_pick_counts_held_out_protocols(tmp_path):
     assert pool[1]["held_out_cost"] < pool[0]["held_out_cost"]
     assert a.s["chosen"] is not None and a.s["chosen"]["id"] == min(
         pool, key=lambda c: c["cost"] + c["held_out_cost"])["id"]
+
+
+def test_a_plan_with_the_wrong_structure_ranks_last(tmp_path):
+    a = Architect("t", Fake(), tmp_path)
+    poor = copy.deepcopy(GOOD_CHIP)
+    poor["instances"] = poor["instances"][:1]
+    assert a.grade_blocks({"plan": GOOD_CHIP})["cost"] > a.grade_blocks({**GOOD_CHIP, "instances": {}})["cost"] - 1
+    assert a.grade_blocks({**GOOD_CHIP, "instances": {}})["cost"] > a.grade_blocks(poor)["cost"]
