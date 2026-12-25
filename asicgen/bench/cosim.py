@@ -117,6 +117,10 @@ class Host:
                 await Timer(300 * NS, "ns")
 
 
+def clock():
+    return round(cocotb.simtime.get_sim_time("ns") / NS)
+
+
 async def attempt(dut, job, result):
     t = importlib.import_module(f"asicgen.bench.{job['set']}").TASKS[job["task"]]
     pins = Pins(dut, {p: (k, i) for p, (k, i) in job["pins"].items()})
@@ -132,7 +136,7 @@ async def attempt(dut, job, result):
     # Listening programs start first, so that none misses the beginning.
     for lane in reversed(job["lanes"]):
         await host.words(hl.START, lane["channel"], [lane["entry"]])
-    pins.zero = round(cocotb.simtime.get_sim_time("ns") / NS)
+    pins.zero = result["zero"] = clock()
     checker = cocotb.start_soon(pins.play(t["check"](pins)))
 
     async def talk():
@@ -161,4 +165,5 @@ async def run(dut):
         result["passed"] = True
     except ProtocolError as e:
         result["reason"] = str(e)
+        result["clocks"] = clock() - result.pop("zero", clock())
     Path(os.environ["BENCH_RESULT"]).write_text(json.dumps(result))

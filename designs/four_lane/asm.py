@@ -51,12 +51,14 @@ class Lane:
         return self.pins[t]
 
     def num(self, t, lo, hi):
-        if "**" in t or len(t) > 60:
+        if "**" in t or len(t) > 60 or not re.fullmatch(r"[\w+\-*/()]+", t):
             raise AsmError(f"bad number {t!r}")
         try:
             n = eval(re.sub(r"[A-Za-z_]\w*", self._const, t), {"__builtins__": {}})  # numbers and operators only
-        except SyntaxError:
+        except (SyntaxError, ArithmeticError, TypeError):
             raise AsmError(f"bad number {t!r}") from None
+        if not isinstance(n, int):
+            raise AsmError(f"{t} is not a whole number, use // to divide")
         if not lo <= n <= hi:
             raise AsmError(f"{t} = {n} is outside {lo}..{hi}")
         return n
@@ -222,4 +224,7 @@ def assemble(text):
 
 
 if __name__ == "__main__":
-    print(json.dumps(assemble(open(sys.argv[1]).read())))
+    try:
+        print(json.dumps(assemble(open(sys.argv[1]).read())))
+    except AsmError as e:
+        sys.exit(f"error: {e}")

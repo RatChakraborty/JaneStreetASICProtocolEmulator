@@ -214,8 +214,8 @@ wrote them too, which favors Track B and must be stated with the results.
 ### Track B
 
 `designs/four_lane/` has four identical processors that each run one instruction per clock from a 256-word memory
-(`ISA.md`). The hardware was committed before any hidden program was written and did not change for them (commits 5178140
-and d8bc800). Three things did change after that: the assembler can name the pins of a parallel bus, the evaluator now
+(`ISA.md`). The hardware was committed (5178140) before any hidden program was written (a49cd17), and its behavior has not
+changed since. Commit 7713402 only moved the memories out of a generate block for the layout. Three things did change after that: the assembler can name the pins of a parallel bus, the evaluator now
 gives inputs the idle levels stated in the task, and the quadrature program was rewritten once after it lost steps.
 The programs are by the design's author, so the comparison still needs the programming agent with an equal budget.
 
