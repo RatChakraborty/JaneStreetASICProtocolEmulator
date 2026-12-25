@@ -39,22 +39,25 @@ def _full(ref):
     return ref if "/" in ref else f"{owner()}/{ref}"
 
 
-def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400):
-    """Start a job. Kaggle stops it after limit_s, which bounds the GPU hours used."""
+def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=KERNEL):
+    """Start a job. Kaggle stops it after limit_s, which bounds the GPU hours used.
+
+    A new job replaces one running in the same kernel, so parallel runs need their own.
+    """
     job = json.dumps(dict(id=job_id, model=model, requests=requests, context=context, seed=seed))
     if "'''" in job:
         raise ValueError("prompt contains a triple quote")
-    ref = _full(KERNEL)
+    ref = _full(kernel)
     with tempfile.TemporaryDirectory() as td:
         Path(td, "main.py").write_text(WORKER.read_text().replace("__JOB__", job))
         Path(td, "kernel-metadata.json").write_text(json.dumps(dict(
-            id=ref, title=KERNEL, code_file="main.py", language="python", kernel_type="script",
+            id=ref, title=kernel, code_file="main.py", language="python", kernel_type="script",
             is_private=True, enable_gpu=True, enable_internet=True, model_sources=[model],
             dataset_sources=[], competition_sources=[], kernel_sources=[])))
         out = _cli("kernels", "push", "-p", td, "-t", str(limit_s), "--accelerator", "NvidiaTeslaT4")
     if "error" in out.lower():
         raise RuntimeError(out)
-    return KERNEL  # without the account name, since run state is committed
+    return kernel  # without the account name, since run state is committed
 
 
 def status(ref):

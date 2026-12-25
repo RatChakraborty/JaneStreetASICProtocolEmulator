@@ -43,6 +43,19 @@ def liberty():
     return path
 
 
+def _yosys(script, work, timeout):
+    return subprocess.run([sys.executable, "-c", RUN, "-p", script], cwd=work, capture_output=True,
+                          text=True, timeout=timeout)
+
+
+def elaborate(rtl, top, timeout=60):
+    """Check that a hierarchy with black boxes connects up."""
+    with tempfile.TemporaryDirectory() as td:
+        Path(td, "dut.sv").write_text(rtl)
+        r = _yosys(f"read_verilog -sv dut.sv; hierarchy -check -top {top}; proc; check -assert", td, timeout)
+        return SynthResult(r.returncode == 0, log=(r.stdout + r.stderr)[-3000:] if r.returncode else "")
+
+
 def synthesize(rtl, top, clock_ns=16.0, timeout=120):
     """Reject latches, combinational loops and multiple drivers, then report area."""
     lib = liberty()
@@ -58,8 +71,7 @@ def synthesize(rtl, top, clock_ns=16.0, timeout=120):
                   "select -assert-none t:$_* t:$dlatch; "
                   "tee -q -o stat.json stat -liberty cells.lib -json")
         try:
-            r = subprocess.run([sys.executable, "-c", RUN, "-p", script], cwd=work,
-                               capture_output=True, text=True, timeout=timeout)
+            r = _yosys(script, work, timeout)
         except subprocess.TimeoutExpired:
             return SynthResult(False, log="synthesis timeout")
         if r.returncode:

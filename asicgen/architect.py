@@ -1,0 +1,249 @@
+"""Architect agent: proposes an instruction set, then a chip made of blocks.
+
+    python -m asicgen.architect RUN start|step|show
+
+Stage ISA is scored by compiling the visible protocol programs. Families in HELD_OUT are
+never shown or mentioned in feedback. They only count when the final instruction set is
+picked, so one that hardwires the visible protocols loses to one that generalizes. Stage BLOCKS must pass the checks in chip.py.
+"""
+import argparse
+import json
+import re
+
+from . import chip, isa, kaggle
+from .contract import ROOT
+from .tio import mine
+from .tio.corpus import PROGRAMS
+from .tio.lang import unparse
+
+HELD_OUT = {"can", "swd", "infrared"}
+KERNEL = "asicgen-architect"
+
+RULES = """You are the architect of a protocol emulator chip: a small programmable processor whose
+instructions read pins, drive pins and time them to the clock cycle. After fabrication, users write
+programs for protocols nobody planned for, so flexibility matters most.
+Limits: IHP 130 nm CMOS5L, 32 tiles, 24 digital pins (8 inputs ui_in, 8 outputs uo_out, 8
+bidirectional uio), one 60 MHz clock, active-low reset rst_n. Programs live in 256x16 single-port
+SRAM macros with one cycle read latency and are loaded by a host through the pins."""
+
+LANGUAGE = """Timed-I/O language, with 16-bit values:
+(set P e) drive a pin; (oe P e) drive low if e is 1, release if 0; (let R e) assign a register;
+(adv e) advance the deadline by e clocks and wait for it; (wait P k) wait until a pin has level k,
+which becomes the new deadline; (pull R) take a value from the host FIFO; (push e) give one to the host;
+(repeat e s1 s2 ...); (if e (seq ...) (seq ...)). Expressions: a register, a number, (in P), or (op a b)
+with op in add sub and or xor shl shr eq."""
+
+ISA_TASK = """The processor runs one instruction per clock. These base instructions always exist: one per
+statement form with simple operands, one per operator in the form (let R0 (op E0 E1)), plus repeat, if
+and jump. Each costs one 16-bit word and one clock. Statements between two deadlines must fit in the
+clocks between them. An instruction that performs several statements at once does so in one clock, except
+that each (adv) or (wait) inside it still waits. An instruction may contain a whole repeat loop, which then
+has no overhead.
+
+You may add up to {max} instructions. Write each one's semantics in the language with operands P0..P9
+(pin, 3 bits), R0..R9 (register, 3 bits), K0..K9 (constant, 5 bits, larger values cost an extra word) and
+E0..E9 (register or 0..7, 4 bits; a computed value costs extra instructions before it). Repeating an operand
+name means the same operand. The opcode takes 5 bits, so more than 11 operand bits costs a second word and a
+second clock. (and|shr R0 K0) makes an operator selectable for 1 bit.
+fast_loops removes the clock spent on closing every loop and costs {loops} um^2.
+
+Cost to minimize, in um^2: area of the added instructions + 110 per word of the average program + 3000 per
+clock that any deadline is missed. An instruction only helps where its statements appear in the same order
+as in a program.
+
+Programs to support:
+{programs}
+
+With base instructions only, these miss deadlines: {late}. Cost is {base:.0f}.
+
+Reply with a short analysis, then one ```json block:
+{{"fast_loops": true, "instructions": [{{"name": "out_lsb", "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))", "why": "..."}}]}}"""
+
+BLOCKS_TASK = """Your instruction set, which the chip must implement along with the base instructions:
+{isa}
+
+Base instructions: {base}
+
+Split the chip into modules for separate engineers who see only their own module's text. Each needs an
+exact cycle-level behavior: reset state, what happens on each rising edge, priorities and latency. Prefer
+6 to 12 modules under 25000 um^2 each. A flip-flop is about 49 um^2 and a 16-bit adder about {adder:.0f}.
+The planned total, including {sram:.0f} um^2 per SRAM, must stay under {total:.0f} um^2.
+
+Format, as one ```json block:
+{{"modules": [{{"name": "...", "ports": [{{"name": "clk", "dir": "input"}}, {{"name": "rst_n", "dir": "input"}},
+{{"name": "x", "dir": "output", "width": 8}}], "behavior": "...", "area_budget_um2": 5000}}],
+"nets": {{"net_name": width}}, "instances": [{{"name": "...", "module": "...", "connect": {{"x": "net_name"}}}}]}}
+
+- Names are lower case. Every module has clk and rst_n, which connect automatically.
+- connect values are a net, a slice such as bus[7:0], or a sized constant such as 4'd0. Widths must match.
+- Every used bit has exactly one driver. Every input is connected. Unused outputs may be left out.
+- These nets already exist: ui_in[8], uio_in[8], ena are inputs of the chip; uo_out[8], uio_out[8] and
+  uio_oe[8] are its outputs and all their bits must be driven. Do not declare them again.
+- The module sram_256x16 already exists, with ports en, we, addr[8], wdata[16] (inputs) and rdata[16]
+  (output, valid the cycle after en). Instantiate it but do not define it."""
+
+ASK_FIX = ("Improve the proposal using these measurements. Reply with a short analysis of what to change, then "
+           "the complete corrected ```json block.")
+
+
+def extract_json(text):
+    """Last JSON object in a code block, or the last one in the text."""
+    for b in reversed(re.findall(r"```(?:json)?\s*\n(.*?)```", text, re.S) or [text[text.find("{"):]]):
+        try:
+            d = json.loads(b)
+            if isinstance(d, dict):
+                return d
+        except ValueError:
+            continue
+    return None
+
+
+class Architect:
+    def __init__(self, name, backend=kaggle, root=ROOT / "runs", area=None):
+        self.name, self.backend, self.path = name, backend, root / name / "architect.json"
+        self.s = json.loads(self.path.read_text()) if self.path.exists() else None
+        progs = mine.load()
+        self.visible = [p for p in progs if p.family not in HELD_OUT]
+        self.hidden = [p for p in progs if p.family in HELD_OUT]
+        self.area = area or mine.AreaModel()
+
+    def start(self, model=kaggle.CODER_32B, samples=8, rounds=3, parents=3):
+        if self.s:
+            raise RuntimeError("run exists")
+        self.s = dict(model=model, samples=samples, rounds=rounds, parents=parents, stage="ISA", round=0,
+                      job=None, jobs=[], pool={"ISA": [], "BLOCKS": []}, chosen=None)
+        self.save()
+
+    def save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+
+    # ---- stage prompts and grading
+
+    def task(self):
+        if self.s["stage"] == "ISA":
+            rows = mine.evaluate(self.visible, [])
+            text = ISA_TASK.format(
+                max=mine.MAX_EXTRA, loops=round(self.area(mine.FAST_LOOPS)),
+                programs="\n".join(f"{p.name}: {unparse(('loop', p.prog))[6:-1]}" for p in self.visible),
+                late=", ".join(f"{n} by {r['late']} clocks" for n, r in rows.items() if r["late"]),
+                base=mine.objective(rows, 0))
+            return f"{LANGUAGE}\n\n{text}"
+        best = self.s["chosen"]
+        return LANGUAGE + "\n\n" + BLOCKS_TASK.format(
+            isa=json.dumps(best["spec"], indent=1), base="; ".join(mine.show(p) for p in mine.BASE.values()),
+            adder=780, sram=chip.SRAM_UM2, total=chip.FILL * chip.TILE_UM2)
+
+    def grade_isa(self, d):
+        m = isa.measure(isa.parse_isa(d), self.visible, self.area)
+        lines = [f"Cost {m['cost']:.0f} with {m['area']:.0f} um^2 of added hardware."]
+        lines += [f"instruction {n}: {a:.0f} um^2" + (", never used by any program" if n in m["unused"] else "")
+                  for n, a in m["areas"].items()]
+        lines += [f"program {n}: {r['words']} words, " + (f"{r['late']} clocks LATE" if r["late"] else "on time")
+                  for n, r in m["rows"].items()]
+        held = mine.evaluate(self.hidden, list(isa.parse_isa(d).values()))
+        return dict(cost=m["cost"], ok=True, feedback="\n".join(lines),
+                    late=[n for n, r in m["rows"].items() if r["late"]],
+                    words=sum(r["words"] for r in m["rows"].values()),
+                    held_out_cost=mine.objective(held, 0),
+                    held_out={n: dict(words=r["words"], late=r["late"]) for n, r in held.items()})
+
+    def grade_blocks(self, d):
+        spec, bad = chip.check(d)
+        if bad:
+            return dict(cost=1e6 + len(bad), ok=False, feedback="\n".join(bad[:40]))
+        return dict(cost=spec.area_um2, ok=True, feedback=f"All checks pass. Planned area {spec.area_um2:.0f} um^2.")
+
+    def grade(self, text, parent):
+        d = extract_json(text)
+        base = dict(parent=parent, round=self.s["round"], spec=d)
+        if d is None:
+            return dict(base, cost=1e9, ok=False, feedback="No valid JSON block in the reply.")
+        try:
+            return dict(base, **(self.grade_isa if self.s["stage"] == "ISA" else self.grade_blocks)(d))
+        except isa.SpecError as e:
+            return dict(base, cost=1e8, ok=False, feedback=str(e))
+
+    # ---- loop
+
+    def requests(self):
+        s, first = self.s, [{"role": "system", "content": RULES}, {"role": "user", "content": self.task()}]
+        limit = 3500 if s["stage"] == "ISA" else 9000
+        parents, seen = [], set()
+        for c in sorted(s["pool"][s["stage"]], key=lambda c: c["cost"]):
+            if c["spec"] and c["feedback"] not in seen:
+                seen.add(c["feedback"])
+                parents.append(c)
+        parents = parents[:s["parents"]]
+        # Part of every round starts fresh, so one early idea does not take over.
+        fresh = s["samples"] if not parents else max(1, s["samples"] // 4)
+        reqs = [kaggle.request("new", first, n=fresh, max_tokens=limit)]
+        for p in parents:
+            msgs = [*first, {"role": "assistant", "content": f"```json\n{json.dumps(p['spec'])}\n```"},
+                    {"role": "user", "content": f"{p['feedback'][:5000]}\n\n{ASK_FIX}"}]
+            reqs.append(kaggle.request(p["id"], msgs, n=max(1, (s["samples"] - fresh) // len(parents)),
+                                       temperature=0.7, max_tokens=limit))
+        return reqs
+
+    def step(self):
+        s = self.s
+        if s["stage"] in ("DONE", "FAILED"):
+            return s["stage"]
+        if s["job"]:
+            d = self.backend.wait(s["job"]["ref"], s["job"]["id"])
+            pool = s["pool"][s["stage"]]
+            for parent, texts in d["texts"].items():
+                for t in texts:
+                    pool.append(dict(self.grade(t, parent), id=f"{s['stage'].lower()}{len(pool)}", text=t))
+            s["jobs"].append(dict(id=s["job"]["id"], log=d["log"]))
+            s["job"], s["round"] = None, s["round"] + 1
+            good = [c for c in pool if c["ok"]]
+            if s["round"] >= s["rounds"] or s["stage"] == "BLOCKS" and good:
+                if not good:
+                    s["stage"] = "FAILED"
+                elif s["stage"] == "ISA":
+                    s["chosen"] = min(good, key=lambda c: c["cost"] + c["held_out_cost"])
+                    s["stage"], s["round"] = "BLOCKS", 0
+                else:
+                    s["blocks"] = min(good, key=lambda c: c["cost"])
+                    s["stage"] = "DONE"
+            self.save()
+            if s["stage"] in ("DONE", "FAILED"):
+                return s["stage"]
+        jid = f"{self.name}-{s['stage'].lower()}-r{s['round']}"
+        reqs = self.requests()
+        s["job"] = dict(id=jid, ref=self.backend.submit(jid, s["model"], reqs, context=16384, seed=s["round"],
+                                                        kernel=KERNEL))
+        self.save()
+        return f"submitted {jid} with {sum(r['n'] for r in reqs)} samples"
+
+    def show(self):
+        print("stage", self.s["stage"], "round", self.s["round"])
+        for stage, pool in self.s["pool"].items():
+            for r in sorted({c["round"] for c in pool}):
+                cs = [c for c in pool if c["round"] == r]
+                ok = [c for c in cs if c["ok"]]
+                print(f"  {stage} round {r}: {len(ok)}/{len(cs)} valid"
+                      + (f", best cost {min(c['cost'] for c in ok):.0f}" if ok else ""))
+        b = self.s["chosen"] or min((c for c in self.s["pool"]["ISA"] if c["ok"]), key=lambda c: c["cost"], default=None)
+        if b:
+            print(f"  best ISA {b['id']}: cost {b['cost']:.0f}, {b['words']} words, late {b['late']}, held out {b['held_out']}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run")
+    ap.add_argument("action", choices=["start", "step", "show"])
+    ap.add_argument("--samples", type=int, default=8)
+    ap.add_argument("--rounds", type=int, default=3)
+    a = ap.parse_args()
+    arch = Architect(a.run)
+    if a.action == "start":
+        arch.start(samples=a.samples, rounds=a.rounds)
+    if a.action != "show":
+        print(arch.step())
+    arch.show()
+
+
+if __name__ == "__main__":
+    main()

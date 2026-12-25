@@ -69,3 +69,13 @@ def parse(text):
     while pos < len(toks):
         out.append(item())
     return normalize(("seq", *out))
+
+
+def unparse(t):
+    """Inverse of parse, for prompts and reports."""
+    if t[0] == "k" or t[0] in ("r", "p"):
+        return str(t[1])
+    if t[0] in ("repeat", "loop"):
+        head = [unparse(t[1])] if t[0] == "repeat" else []
+        return "(" + " ".join([t[0], *head, *map(unparse, t[-1][1:])]) + ")"
+    return "(" + " ".join([t[0], *map(unparse, t[1:])]) + ")"

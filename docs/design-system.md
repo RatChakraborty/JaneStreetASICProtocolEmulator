@@ -9,7 +9,8 @@ Status: in progress. See the README for setup.
 | ISA mining (section 1) | Working, with the limits noted there |
 | Kaggle worker, coder agent and controller | Written, first live run in progress |
 | Chip-level evaluator and hidden protocols | Not started |
-| Architect and verifier agents, coder training, layout, Track B | Not started |
+| Architect agent | Written, first live run in progress |
+| Verifier agent, coder training, layout, Track B | Not started |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -82,8 +83,22 @@ the 7B model cannot finish.
 
 $I$ is the instruction set, $P$ the pin map, $M$ the modules and $G$ the acyclic
 dependency graph. Each module carries ports, a behavioral contract, an area budget and
-a timing budget. The controller rejects $S$ unless ports match and
+a timing budget. The checker rejects $S$ unless ports match and
 $\sum_m a_m + A_{\text{SRAM}} \le \eta A_{\text{tile}}$, with $\eta \approx 0.6$ initially.
+
+The architect works in two stages, and tools check each one:
+
+1. **Instruction set.** It writes each instruction's meaning in the timed-I/O language, so
+   the cost model from section 1 measures it. Feedback lists area, unused instructions and
+   late programs. The CAN, SWD and infrared programs are never shown to it and only count
+   in the final pick.
+2. **Blocks.** It writes module contracts and a wiring list. The checker requires matching
+   widths, one driver per bit, all 24 pins handled and a planned area within
+   $\eta A_{\text{tile}}$, then generates the top level itself. It does not detect
+   combinational loops between modules, which synthesis catches later.
+
+The score to beat on the visible programs is 51,629 um^2 (mined instructions), against
+119,866 um^2 for base instructions alone.
 
 Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
 `ESCALATE` to a larger coder and then to the architect.
