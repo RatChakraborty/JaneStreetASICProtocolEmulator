@@ -184,3 +184,29 @@ def _top(contracts, nets, insts):
         rows = ",\n".join(f"      .{p.name}({conn.get(p.name, '')})" for p in contracts[mod].ports)
         out.append(f"  {mod} {name} (\n{rows}\n  );")
     return "\n".join(out) + "\nendmodule\n`default_nettype wire\n"
+
+
+def contradictions(d):
+    """{module: problems} for full descriptions that cannot be built with the plan's ports. Simple text checks, so an
+    empty answer does not prove that the modules fit together."""
+    ports = {m["name"]: {p["name"]: p.get("width", 1) for p in m["ports"]} for m in d["modules"]}
+    out = {}
+    for m in d["modules"]:
+        if "behavior" not in m:
+            continue
+        text, own, bad = m["behavior"], ports[m["name"]], []
+        for other, ps in ports.items():
+            for n in ps:
+                # Only names that cannot be plain English words, or that the text marks as signals.
+                if n not in own and re.search(rf"`{n}`|\b{n}\b" if "_" in n else rf"`{n}`", text):
+                    bad.append(f"it uses {n}, which is not one of its ports")
+        for n, w in own.items():
+            for a, b in re.findall(rf"\b{n}\[(\d+)(?::(\d+))?\]", text):
+                if max(int(a), int(b or 0)) >= w and int(a) != w:      # name[8] often states the width
+                    bad.append(f"it uses {n}[{a}{':' + b if b else ''}], but {n} has {w} bits")
+        for a, b in re.findall(r"\bbits? (\d+)(?:\s*(?:-|to)\s*(\d+))?", text):
+            if int(b or a) > max(own.values()):
+                bad.append(f"it uses bit {b or a}, but its widest port has {max(own.values())} bits")
+        if bad:
+            out[m["name"]] = list(dict.fromkeys(bad))
+    return out

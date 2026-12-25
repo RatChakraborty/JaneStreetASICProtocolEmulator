@@ -113,6 +113,18 @@ when several hold, how many clocks each response takes, and the exact encoding o
 drives. It must agree with the modules around it. Do not write RTL.
 
 Reply with one ```json block: {{"behavior": "..."}}"""
+DETAIL_AGAIN = """
+
+These modules around it are already described in full, and yours has to agree with their encodings and timing:
+{others}
+
+Your earlier description of {name} was refused:
+{problems}
+
+{old}
+
+Write it again. Use only the ports listed for {name}, within their widths."""
+DETAIL_TRIES, REPLANS = 3, 2              # rewrites of contradicting descriptions, then new plans
 DETAIL_MIN = 400                          # characters, below which a behavior cannot be exact
 
 ASK_FIX = ("Improve the proposal using these measurements. Reply with a short analysis of what to change, then "
@@ -188,9 +200,38 @@ class Architect:
             f"{p['dir']} {p['name']}[{p.get('width', 1)}]" for p in m["ports"] if p["name"] not in ("clk", "rst_n"))
             + f". {m['behavior']}" for m in plan["modules"]]
         rows += [f"- instance {json.dumps(i)}" for i in plan.get("instances", [])]
-        return LANGUAGE + "\n\n" + DETAIL_TASK.format(
+        text = LANGUAGE + "\n\n" + DETAIL_TASK.format(
             isa=json.dumps(self.s["chosen"]["spec"], indent=1), base="; ".join(mine.show(p) for p in mine.BASE.values()),
             host=hostlink.TEXT, plan="\n".join(rows), name=name)
+        if name in self.s.get("contradicted", {}):
+            c = self.s["contradicted"][name]
+            text += DETAIL_AGAIN.format(
+                name=name, problems="\n".join("- " + x for x in c["problems"][:20]), old=c["text"][:4000],
+                others="\n\n".join(f"{n}:\n{t[:2500]}" for n, t in self.s["details"].items())[:12000] or "none")
+        return text
+
+    def described(self):
+        """What to do once every module has a description: accept, rewrite the ones that contradict the ports, or plan again."""
+        s = self.s
+        bad = chip.contradictions(self.spec())
+        if not bad:
+            return "DONE"
+        s["tries"] = s.get("tries", 0) + 1
+        s.setdefault("contradictions", []).append(bad)
+        if s["tries"] <= DETAIL_TRIES:
+            s["contradicted"] = {n: dict(problems=p, text=s["details"].pop(n)) for n, p in bad.items()}
+            return "DETAIL"
+        if s.get("replans", 0) >= REPLANS:
+            return "FAILED"
+        # The plan itself lacks connections. It goes back with what its engineers would have needed.
+        s["replans"], s["tries"], s["contradicted"] = s.get("replans", 0) + 1, 0, {}
+        note = ("The plan passed the wiring checks, but its modules could not be described with their ports. Add the missing ports and "
+                "connections, or move the work to the module that has them.\n" + "\n".join(
+                    f"- {n}: " + "; ".join(p[:8]) for n, p in bad.items()))
+        for c in s["pool"]["BLOCKS"]:
+            if c["ok"]:
+                c.update(ok=False, cost=500 + sum(map(len, bad.values())), feedback=note)
+        return "BLOCKS"
 
     def missing(self):
         """Modules of the plan that still lack an exact behavior."""
@@ -276,8 +317,9 @@ class Architect:
             s["job"], s["round"] = None, s["round"] + 1
             good = [c for c in pool if c["ok"]]
             if detail:
-                s["stage"] = "DETAIL" if self.missing() and s["round"] < s["rounds"] else (
-                    "FAILED" if self.missing() else "DONE")
+                s["stage"] = self.described() if not self.missing() else "DETAIL" if s["round"] < s["rounds"] else "FAILED"
+                if s["stage"] == "BLOCKS":
+                    s["round"] = 0
             elif s["round"] >= s["rounds"] or s["stage"] == "BLOCKS" and good:
                 if not good:
                     s["stage"] = "FAILED"
@@ -317,17 +359,27 @@ class Architect:
             print(f"  best ISA {b['id']}: cost {b['cost']:.0f}, {b['words']} words, late {b['late']}, held out {b['held_out']}")
 
 
+def recheck(arch):
+    """Apply the check for contradictions to a run that finished before it existed."""
+    s = arch.s
+    if s["stage"] == "DONE":
+        s["stage"], s["round"] = arch.described(), 0
+        arch.save()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
-    ap.add_argument("action", choices=["start", "step", "show"])
+    ap.add_argument("action", choices=["start", "step", "show", "recheck"])
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--rounds", type=int, default=3)
     a = ap.parse_args()
     arch = Architect(a.run)
     if a.action == "start":
         arch.start(samples=a.samples, rounds=a.rounds)
-    if a.action != "show":
+    if a.action == "recheck":
+        recheck(arch)
+    elif a.action != "show":
         print(arch.step())
     arch.show()
 

@@ -320,6 +320,11 @@ both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes
 think before they answer and the older model does not, so this compares models as they are meant to be used, not at equal
 cost. Tracks A0 and A1 keep their models.
 
+**Descriptions that contradict the plan.** The architect's first complete plan passed every wiring check, but five of its ten
+module descriptions could not be built: the deadline unit needs a count that it has no port for, and the execution unit reads bit
+88 of a 32-bit bus. `chip.contradictions` finds such cases. The modules are described again with the finished neighbors in view,
+three times at most, and then the plan itself goes back with the missing connections, twice at most.
+
 **Settling disagreements in the verifier.** Full models rarely agree as a whole, but most agree on short inputs. The verifier now takes
 the earliest sample on which its models differ. A side with four times the votes of the others wins at once. Otherwise the
 model answers nine times what that one value has to be, and two thirds have to agree. Models on the losing side are dropped,

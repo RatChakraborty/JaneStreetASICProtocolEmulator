@@ -188,3 +188,29 @@ def test_descriptions_survive_broken_json():
     assert "// high" in behavior_of('```json\n{"behavior": {"reset": "1",  // high\n "x": 2}}\n```')
     assert behavior_of('```json\n{"behavior": {"reset": "1",  // cut off') is None
     assert behavior_of("no idea") is None
+
+
+def test_descriptions_that_contradict_the_plan_go_back(tmp_path):
+    from asicgen import architect, chip
+    p = lambda n, d, w=1: dict(name=n, dir=d, width=w)
+    plan = dict(modules=[dict(name="counter", ports=[p("count_en", "input"), p("tick_count", "output", 8)], behavior="x"),
+                         dict(name="deadline", ports=[p("go", "input", 4), p("late", "output")], behavior="x")])
+    good = {"counter": "tick_count[7:0] goes up when count_en is 1.", "deadline": "late is 1 when go[3] is 1, a 4-bit value go[4]."}
+    full = lambda d: dict(plan, modules=[dict(m, behavior=d[m["name"]]) for m in plan["modules"]])
+    assert chip.contradictions(full(good)) == {}
+    bad = dict(good, deadline="late compares tick_count with go[5:0], which is in bits 40-44.")
+    assert len(chip.contradictions(full(bad))["deadline"]) == 3
+
+    a = Architect("t", Fake(), tmp_path)
+    a.start()
+    a.s.update(stage="DETAIL", chosen=dict(spec={}), blocks=dict(spec=plan))
+    a.s["pool"]["BLOCKS"] = [dict(id="blocks0", spec=plan, ok=True, cost=1.0, feedback="")]
+    for _ in range(architect.DETAIL_TRIES):
+        a.s["details"] = dict(bad)
+        assert a.described() == "DETAIL" and a.missing() == ["deadline"]
+    text = a.detail_task("deadline")
+    assert "it uses tick_count, which is not one of its ports" in text and good["counter"] in text
+    a.s["details"] = dict(bad)
+    assert a.described() == "BLOCKS" and "deadline: it uses tick_count" in a.s["pool"]["BLOCKS"][0]["feedback"]
+    a.s["details"] = dict(good)
+    assert a.described() == "DONE"
