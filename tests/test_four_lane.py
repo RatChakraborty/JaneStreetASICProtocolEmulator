@@ -60,3 +60,55 @@ def test_with_foundry_sram():
     progs = {n: asm.assemble((HERE / "hidden" / f"{n}.s").read_text()) for n in names}
     res = chipbench.run(HERE, names, programs=progs, macro=True)
     assert {n: r["reason"] for n, r in res.items() if not r["passed"]} == {}
+
+
+def on_lane(name, k):
+    text = (HERE / "programs" / f"{name}.s").read_text()
+    return asm.assemble(f"host in {k}\nhost out {k}\n" + text.replace("lane 0", f"lane {k}"))
+
+
+@pytest.mark.parametrize("k", [1, 2, 3])
+def test_other_lanes(k):
+    names = ["spi_master", "jtag_shift", "i2c_read", "uart_tx"]
+    res = chipbench.run(HERE, names, which="visible", programs={n: on_lane(n, k) for n in names})
+    assert {n: r["reason"] for n, r in res.items() if not r["passed"]} == {}
+
+
+EVENTS = """
+host in 2
+lane 0            ; bit clock for the other lanes
+loop: signal 5
+  adv 521
+  jmp loop
+lane 2            ; sends the frame on that clock and hands the stop bit to lane 3
+pin TX uio0 od
+reg d r1
+reg n r2
+  set TX, 1
+loop: pull d
+  await 5         ; clears a tick from before the value came
+  await 5
+  set TX, 0
+  li n, 8
+b: await 5
+  out TX, d
+  djnz n, b
+  await 5
+  set TX, 1
+  signal 1
+  await 2
+  jmp loop
+lane 3            ; shares the released pin and times the stop bit
+pin TX uio0 od
+  set TX, 1
+loop: await 1
+  adv 600
+  signal 2
+  jmp loop
+"""
+
+
+def test_events_and_shared_pin():
+    p = asm.assemble(EVENTS)
+    r = chipbench.run(HERE, ["uart_tx"], which="visible", programs={"uart_tx": p})["uart_tx"]
+    assert r["passed"], r["reason"]

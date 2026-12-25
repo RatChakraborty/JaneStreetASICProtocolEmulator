@@ -7,12 +7,13 @@ Status: in progress. See the README for setup.
 | Module evaluator (simulation, synthesis, test validation, scoring) | Working |
 | Timed-I/O language and 15 training programs in 12 families | Working |
 | ISA mining (section 1) | Working, with the limits noted there |
-| Kaggle worker, coder agent and controller | Written, live run at repair round 1 |
-| Chip-level evaluator and hidden protocols | Working on a fixed-function test chip |
-| Architect agent | Written, first live run in progress |
+| Kaggle worker, coder agent and controller | Working. Untuned 7B coder: 0 of 96 samples correct for a FIFO and a UART after two repair rounds |
+| Chip-level evaluator and hidden protocols | Working |
+| Architect agent | Working. First live round gave 3 valid instruction sets of 8, the best at cost 92,996 (120k without new instructions, 52k mined) |
 | Verifier agent | Written and tested on handwritten models, no live run yet |
-| Coder training | Notebook written and tested with a tiny model, not run on a GPU yet |
-| Layout, Track B | Not started |
+| Coder training | Done. On 40 held-out designs it solves 27, up from 14. FIFO and UART run in progress |
+| Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
+| Layout | Flow runs on GitHub Actions (`layout/`), first run in progress. No optimizer yet |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -209,6 +210,17 @@ host receives. A pin with an unknown value, or driven by both sides to different
 
 The repository is public, so "hidden" means that no design agent or prompt receives these tasks. The author of Track B
 wrote them too, which favors Track B and must be stated with the results.
+
+### Track B
+
+`designs/four_lane/` has four identical processors that each run one instruction per clock from a 256-word memory
+(`ISA.md`). The hardware was committed before any hidden program was written and did not change for them (commits 5178140
+and d8bc800). Three things did change after that: the assembler can name the pins of a parallel bus, the evaluator now
+gives inputs the idle levels stated in the task, and the quadrature program was rewritten once after it lost steps.
+The programs are by the design's author, so the comparison still needs the programming agent with an equal budget.
+
+Random programs run in lockstep on the RTL and on a Python model written from the ISA document. This found a deadline
+counter that wrapped after 65535 clocks and could stop a lane forever.
 
 ## 7. Build order
 
