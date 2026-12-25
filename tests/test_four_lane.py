@@ -53,3 +53,10 @@ def test_programs(which, names):
 def test_assembler_errors(line, error):
     with pytest.raises(asm.AsmError, match=error):
         asm.assemble(f"lane 0\n{line}\n")
+
+
+def test_with_foundry_sram():
+    names = ["mdio_read", "qspi_read", "uart_duplex"]
+    progs = {n: asm.assemble((HERE / "hidden" / f"{n}.s").read_text()) for n in names}
+    res = chipbench.run(HERE, names, programs=progs, macro=True)
+    assert {n: r["reason"] for n, r in res.items() if not r["passed"]} == {}

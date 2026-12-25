@@ -22,6 +22,8 @@ HERE = Path(__file__).parent
 RESERVED = {("ui", 0), ("ui", 1), ("ui", 2), ("uo", 0)}
 ALLOWED = {"out": {"uo", "uio"}, "in": {"ui", "uio"}, "od": {"uio"}}
 SRAM = HERE / "sram.v"
+LAYOUT = HERE.parent.parent / "layout"
+MACRO = [LAYOUT / "sram_macro.v", *sorted((LAYOUT / "vendor").glob("RM_*.v"))]
 
 
 def tasks_of(which):
@@ -48,13 +50,14 @@ def check_program(task, p, which="hidden"):
     return dict(set=which, task=task, pins=pins, image=image, lanes=lanes, **{"in": p.get("in", 0), "out": p.get("out", 0)})
 
 
-def build(rtl, out):
-    """Compile the design once. Returns an error text or None."""
+def build(rtl, out, sram=(SRAM,), defines=()):
+    """Compile the design once. sram can be a more exact model of the memory. Returns an error text or None."""
     for f in rtl:
         why = harness.screen(f.read_text())
         if why:
             return f"{f.name}: {why}"
-    r = subprocess.run(["iverilog", "-g2012", "-s", "bench_tb", "-o", str(out), *map(str, [HERE / "tb.v", SRAM, *rtl])],
+    r = subprocess.run(["iverilog", "-g2012", "-s", "bench_tb", "-o", str(out), *(f"-D{d}" for d in defines),
+                        *map(str, [HERE / "tb.v", *sram, *rtl])],
                        capture_output=True, text=True, timeout=120)
     return r.stderr[-3000:] if r.returncode else None
 
@@ -82,13 +85,14 @@ def simulate(vvp, job, timeout=900):
         return json.loads(rf.read_text())
 
 
-def run(design, tasks=None, jobs=4, which="hidden", programs=None):
-    """{task: result} for the design's programs. A task without a program fails."""
+def run(design, tasks=None, jobs=4, which="hidden", programs=None, macro=False):
+    """{task: result} for the design's programs. A task without a program fails. macro uses the foundry's SRAM model."""
     design, names = Path(design), list(tasks or tasks_of(which))
     programs = programs or json.loads((design / "programs.json").read_text())
     with tempfile.TemporaryDirectory() as td:
         vvp = Path(td, "chip.vvp")
-        error = build(sorted([*design.glob("*.sv"), *design.glob("*.v")]), vvp)
+        error = build(sorted([*design.glob("*.sv"), *design.glob("*.v")]), vvp,
+                      **(dict(sram=MACRO, defines=("FUNCTIONAL", "SIM")) if macro else {}))
         if error:
             return {t: dict(passed=False, reason=error, host=[]) for t in names}
 

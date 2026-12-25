@@ -34,7 +34,7 @@ module lane (
   // ---- decode
   wire [2:0] cls = ins[15:13];
   wire c_shift = cls == 0, c_set = cls == 1, c_wait = cls == 2, c_misc = cls == 3;
-  wire c_alu = cls == 4, c_imm = cls == 5, c_li = cls == 6, c_br = cls == 7;
+  wire c_alu = cls == 4, c_imm = cls == 5, c_br = cls == 7;
   wire       timed = (c_shift | c_set) & ins[9];
   wire       adv_i = c_misc & ~ins[12];
   wire [2:0] sub = ins[11:9];

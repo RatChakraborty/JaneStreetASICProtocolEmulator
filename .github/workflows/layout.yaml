@@ -1,0 +1,28 @@
+name: layout
+on:
+  push:
+    paths: ["layout/**", "designs/*/*.sv", "designs/*/layout.json", ".github/workflows/layout.yaml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gds:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Assemble the project in the repository root, where the flow expects it
+        run: python3 -m layout.assemble designs/four_lane .
+      - uses: TinyTapeout/tt-gds-action@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+      - name: Report
+        if: always()
+        run: python3 -m layout.report runs/wokwi
+
+  precheck:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a

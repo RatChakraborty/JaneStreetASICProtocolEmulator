@@ -1,0 +1,24 @@
+{
+  "title": "Protocol emulator with four timed lanes",
+  "author": "RatChakraborty",
+  "description": "Four processors with clock-exact pin timing that emulate serial protocols from loadable programs",
+  "datasheet": "datasheet.md",
+  "tiles": "8x4",
+  "clock_hz": 60000000,
+  "clock_ns": 16.0,
+  "density": 55,
+  "memories": {
+    "mem0.ram": [3.36, 3.78],
+    "mem1.ram": [363.04, 3.78],
+    "mem2.ram": [722.72, 3.78],
+    "mem3.ram": [1082.40, 3.78]
+  },
+  "pinout": {
+    "ui[0]": "host SPI clock", "ui[1]": "host SPI chip select", "ui[2]": "host SPI data in", "uo[0]": "host SPI data out",
+    "ui[3]": "protocol input", "ui[4]": "protocol input", "ui[5]": "protocol input", "ui[6]": "protocol input", "ui[7]": "protocol input",
+    "uo[1]": "protocol output", "uo[2]": "protocol output", "uo[3]": "protocol output", "uo[4]": "protocol output",
+    "uo[5]": "protocol output", "uo[6]": "protocol output", "uo[7]": "protocol output",
+    "uio[0]": "protocol pin", "uio[1]": "protocol pin", "uio[2]": "protocol pin", "uio[3]": "protocol pin",
+    "uio[4]": "protocol pin", "uio[5]": "protocol pin", "uio[6]": "protocol pin", "uio[7]": "protocol pin"
+  }
+}

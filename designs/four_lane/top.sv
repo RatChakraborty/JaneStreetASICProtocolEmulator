@@ -40,13 +40,26 @@ module tt_um_protocol_emulator (
     else events <= (events & ~(ev_clr[7:0] | ev_clr[15:8] | ev_clr[23:16] | ev_clr[31:24]))
                    | ev_set[7:0] | ev_set[15:8] | ev_set[23:16] | ev_set[31:24];
 
+  // Named one by one, because the layout refers to these instances.
+  wire [3:0] mem_en, mem_wr;
+  wire [31:0] mem_addr;
+  wire [63:0] mem_q;
+  sram_256x16 mem0 (.clk(clk), .rst_n(rst), .en(mem_en[0]), .we(mem_wr[0]), .addr(mem_addr[7:0]), .wdata(word),
+                    .rdata(mem_q[15:0]));
+  sram_256x16 mem1 (.clk(clk), .rst_n(rst), .en(mem_en[1]), .we(mem_wr[1]), .addr(mem_addr[15:8]), .wdata(word),
+                    .rdata(mem_q[31:16]));
+  sram_256x16 mem2 (.clk(clk), .rst_n(rst), .en(mem_en[2]), .we(mem_wr[2]), .addr(mem_addr[23:16]), .wdata(word),
+                    .rdata(mem_q[47:32]));
+  sram_256x16 mem3 (.clk(clk), .rst_n(rst), .en(mem_en[3]), .we(mem_wr[3]), .addr(mem_addr[31:24]), .wdata(word),
+                    .rdata(mem_q[63:48]));
+
   for (genvar k = 0; k < 4; k++) begin : g
     wire men, fpop, fpush, iok, ofree;
     wire [7:0] maddr;
     wire [15:0] ins, fi, fo;
     wire hit = mem_we & host_addr[9:8] == k & ~run[k];
-    sram_256x16 u_mem (.clk(clk), .rst_n(rst), .en(hit | men), .we(hit), .addr(hit ? host_addr[7:0] : maddr),
-                       .wdata(word), .rdata(ins));
+    assign mem_en[k] = hit | men, mem_wr[k] = hit, mem_addr[8*k +: 8] = hit ? host_addr[7:0] : maddr;
+    assign ins = mem_q[16*k +: 16];
     fifo u_in (.clk(clk), .rst_n(rst), .clear(stop[k]), .push(push[k]), .pop(fpop), .d(word), .q(fi), .ok(iok),
                .free(), .count(in_count[3*k +: 3]));
     fifo u_out (.clk(clk), .rst_n(rst), .clear(stop[k]), .push(fpush), .pop(pop[k]), .d(fo), .q(fout[16*k +: 16]),
@@ -66,8 +79,8 @@ module tt_um_protocol_emulator (
     for (int k = 0; k < 4; k++) begin
       for (int i = 0; i < 8; i++)
         for (int p = 0; p < 16; p++) begin
-          if (drv[8*k + i] & map[40*k + 5*i +: 5] == p) begin any[p] = 1; low[p] = low[p] | ~val[8*k + i]; end
-          if (bus_drv[k] & 5'(bus_base[5*k +: 5] + i) == p) begin any[p] = 1; low[p] = low[p] | ~bus_val[8*k + i]; end
+          if (drv[8*k + i] & map[40*k + 5*i +: 5] == 5'(p)) begin any[p] = 1; low[p] = low[p] | ~val[8*k + i]; end
+          if (bus_drv[k] & bus_base[5*k +: 5] + 5'(i) == 5'(p)) begin any[p] = 1; low[p] = low[p] | ~bus_val[8*k + i]; end
         end
     end
   end

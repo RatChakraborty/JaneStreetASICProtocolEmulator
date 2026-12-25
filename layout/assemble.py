@@ -1,0 +1,50 @@
+"""Write a Tiny Tapeout project for one design: python -m layout.assemble DESIGN_DIR OUT_DIR"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MACRO = "RM_IHPSG13_1P_256x16_c2_bm_bist"
+PINS = [f"{k}[{i}]" for k in ("ui", "uo", "uio") for i in range(8)]
+
+
+def config(spec):
+    """The example's configuration with this design's clock, density and memories."""
+    c = json.loads((HERE / "vendor" / "config.json").read_text())
+    c.pop("//", None)
+    c["CLOCK_PERIOD"] = spec["clock_ns"]
+    c["PL_TARGET_DENSITY_PCT"] = spec["density"]
+    c["MACROS"][MACRO]["instances"] = {k: dict(location=xy, orientation="FS") for k, xy in spec["memories"].items()}
+    c["PDN_MACRO_CONNECTIONS"] = [f"{k} VPWR VGND {rail} VSS!" for k in spec["memories"] for rail in ("VDD!", "VDDARRAY!")]
+    c.update(spec.get("config", {}))
+    return c
+
+
+def assemble(design, out):
+    design, out = Path(design), Path(out)
+    spec = json.loads((design / "layout.json").read_text())
+    (out / "src").mkdir(parents=True, exist_ok=True)
+    (out / "docs").mkdir(exist_ok=True)
+    rtl = sorted(p.name for p in design.iterdir() if p.suffix in (".v", ".sv"))
+    for n in rtl:
+        shutil.copy(design / n, out / "src" / n)
+    shutil.copy(HERE / "sram_macro.v", out / "src")
+    for n in ("pdn_cfg.tcl", "sram_bb.v"):
+        shutil.copy(HERE / "vendor" / n, out / "src")
+    for n in ("librelane_plugin_sram_pdn.py", "odb_stripes.py", "LICENSE"):
+        shutil.copy(HERE / "vendor" / n, out)
+    (out / "src" / "config.json").write_text(json.dumps(config(spec), indent=2))
+    q = json.dumps
+    info = ["project:", f"  title: {q(spec['title'])}", f"  author: {q(spec['author'])}", '  discord: ""',
+            f"  description: {q(spec['description'])}", '  language: "SystemVerilog"',
+            f"  clock_hz: {spec['clock_hz']}", f"  tiles: {q(spec['tiles'])}", '  top_module: "tt_um_protocol_emulator"',
+            "  source_files:", *(f"    - {q(n)}" for n in [*rtl, "sram_macro.v", "sram_bb.v"]), "pinout:",
+            *(f"  {p}: {q(spec['pinout'].get(p, ''))}" for p in PINS), "yaml_version: 6", ""]
+    (out / "info.yaml").write_text("\n".join(info))
+    shutil.copy(design / spec["datasheet"], out / "docs" / "info.md")
+    return spec
+
+
+if __name__ == "__main__":
+    assemble(*sys.argv[1:3])
