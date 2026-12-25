@@ -50,6 +50,17 @@ python -m asicgen.verifier my-tests start --modules sync_fifo uart_tx
 python -m asicgen.controller my-run start --modules sync_fifo uart_tx --suites my-tests
 ```
 
+A finished design is a directory with its RTL, `ISA.md`, `asm.py` and `layout.json`, like `designs/four_lane`. To run its own
+programs on its RTL, and to let the programming agent write the 11 unseen protocols from its manual:
+
+```bash
+python designs/four_lane/check.py
+```
+
+```bash
+python -m asicgen.programmer my-programs start designs/four_lane
+```
+
 Coder training runs in Colab from `notebooks/train_coder.ipynb`, which explains its setup. It publishes
 progress to the `training-results` branch and the adapter as a release. To read a run:
 
@@ -68,5 +79,9 @@ python -m asicgen.train.watch coder-a1
 | `asicgen/architect.py`, `isa.py`, `chip.py` | Architect agent and the checks on its instruction sets and chip specs |
 | `asicgen/verifier.py`, `suite.py`, `sandbox.py` | Verification agent, frozen test suites and the sandbox for generated models |
 | `asicgen/train/`, `notebooks/` | Coder training, hardware settings, result reporting and the Colab notebook |
+| `asicgen/bench/`, `programmer.py` | Chip evaluator, unseen protocols and the programming agent |
+| `designs/four_lane/` | The directly designed chip: RTL, manual, assembler, model and programs |
+| `layout/`, `.github/workflows/layout.yaml` | Tiny Tapeout project assembly and the layout run |
+| `tools/protohost.py` | Loads programs and exchanges values from the demo board |
 | `runs/` | State and results of each run |
 | `contracts/` | Module contracts with reference models and test scenarios |
