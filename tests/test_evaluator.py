@@ -79,6 +79,16 @@ def test_feedback_shows_the_cycle_that_causes_a_failure():
     assert 0 < s.correctness < 1 and "push=1" in last and "pop=1" in last and "expected" in last, s.feedback
 
 
+def test_feedback_shows_a_whole_wrong_waveform_and_ranks_near_misses():
+    c, model, scenarios = contract.load("uart_tx")
+    good = (RTL / "uart_tx.sv").read_text()
+    stuck = c.header() + "\n  assign tx = rst_n; assign busy = 1'b0;\nendmodule\n"
+    r = score.score(stuck, c, model, scenarios)
+    assert "tx expected: 1 for 2, 0 for" in r.feedback, r.feedback
+    assert "tx actual:" in r.feedback and 0 < r.match < 1
+    assert score.score(good, c, model, scenarios).match == 1
+
+
 def test_synthesis_feedback_is_the_error_and_not_the_log():
     c, model, sc = contract.load("uart_tx")
     rtl = c.header() + "\n  always_comb begin if (start) tx = data[0]; busy = 0; end\nendmodule"

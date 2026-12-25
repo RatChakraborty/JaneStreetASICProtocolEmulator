@@ -46,7 +46,7 @@ class Run:
         """Repair parents: distinct designs over the correctness gate, best first."""
         need = score.gate(self.s["round"] - 1, self.s["rounds"], theta_min=0.0)
         seen, out = set(), []
-        for c in sorted(pool, key=lambda c: (-c["reward"], c["area_um2"])):
+        for c in sorted(pool, key=lambda c: (-c["reward"], -c.get("match", 0), c["area_um2"])):
             key = (c["reward"], c["feedback"])
             if c["rtl"] and key not in seen and (c["correctness"] >= need or not out):
                 seen.add(key)

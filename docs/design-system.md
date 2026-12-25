@@ -116,6 +116,12 @@ First live coder round (untuned Qwen2.5-Coder-7B, 16 samples per module): 28 of 
 1 of 13. Two rounds of repair with tool feedback gave no correct module, for this model or for the
 tuned one, whose best results were a FIFO at 7 of 11 scenarios and a UART at 1 of 13.
 
+The untuned 32B model (`e0-32b`) wrote 2 correct FIFOs in its first 16 answers and no correct UART after one
+repair round. Its UARTs were often near misses that changed state one clock late, which the feedback hid because
+it showed only the first wrong clock. Since then the feedback gives each wrong output over the whole scenario, the
+search ranks near misses by their share of right samples, and the coder prompt has a rule about registered outputs.
+Runs from `e1-32b` on use this, so A0 and A1 have to be repeated with it before they are compared.
+
 Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
 `ESCALATE` to a larger coder and then to the architect.
 

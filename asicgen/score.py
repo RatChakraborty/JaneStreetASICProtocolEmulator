@@ -13,6 +13,7 @@ class Score:
     delay_ps: float
     reward: float
     feedback: str
+    match: float = 0.0  # mean share of right output samples, which ranks designs that fail the same tests
 
 
 def reward(lint, synth_ok, p, area, budget):
@@ -39,11 +40,15 @@ def score(rtl, contract, model_cls, scenarios):
               for s in failed[:6]]
     if failed and failed[0].trace:
         notes.append(f"Cycles before the first failure in {failed[0].name}:\n{failed[0].trace}")
+        if failed[0].history:
+            notes.append(f"Wrong outputs over all cycles of {failed[0].name}, as value and number of cycles:\n"
+                         + failed[0].history)
     if not syn.ok:
         errors = [x for x in syn.log.splitlines() if "ERROR" in x or "Warning" in x]
         notes.append("synthesis failed: " + ("\n".join(errors[-6:]) or syn.log)[-1500:])
     return Score(True, syn.ok, p, syn.area_um2, syn.delay_ps,
-                 reward(True, syn.ok, p, syn.area_um2, contract.area_budget_um2), "\n".join(notes))
+                 reward(True, syn.ok, p, syn.area_um2, contract.area_budget_um2), "\n".join(notes),
+                 sum(s.match for s in sim.scenarios) / max(1, len(sim.scenarios)))
 
 
 def gate(t, total, theta_min=0.5, alpha=1.0):

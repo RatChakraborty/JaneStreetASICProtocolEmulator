@@ -27,6 +27,8 @@ class ScenarioResult:
     expected: str = ""
     actual: str = ""
     trace: str = ""  # the cycles leading up to the failure
+    history: str = ""  # wrong outputs over the whole scenario, expected against actual
+    match: float = 0.0  # share of output samples that are right, 1 if passed
 
 
 @dataclass
@@ -122,6 +124,33 @@ def _trace(contract, vectors, want, rows, cyc, before=5):
     return "\n".join(lines)
 
 
+def _runs(values, limit=24):
+    """0,0,0,1 becomes "0 for 3, 1 for 1"."""
+    out = []
+    for v in values:
+        if out and out[-1][0] == v:
+            out[-1][1] += 1
+        else:
+            out.append([v, 1])
+    return " ".join(f"{v} for {n}," for v, n in out[:limit]).rstrip(",") + (" ..." if len(out) > limit else "")
+
+
+def _history(contract, want, rows):
+    """(text, share of right samples) over a scenario, from the outputs right after each edge."""
+    right = total = pos = 0
+    lines = []
+    for p in contract.outputs:
+        got = [r[pos:pos + p.width] for r in rows[1:len(want):2]]
+        pos += p.width
+        exp = [None if w[p.name] is None else format(w[p.name], f"0{p.width}b") for w in want[1::2]]
+        ok = [e is None or e == g for e, g in zip(exp, got)]
+        right, total = right + sum(ok), total + len(exp)
+        if not all(ok):
+            lines += [f"{p.name} expected: {_runs(g if e is None else e for e, g in zip(exp, got))}",
+                      f"{p.name} actual:   {_runs(got)}"]
+    return "\n".join(lines), right / total if total else 0.0
+
+
 def _run_one(contract, vvp, work, idx, name, vectors, model_cls, timeout):
     vec = work / f"v{idx}.txt"
     vec.write_text("\n".join(
@@ -146,8 +175,8 @@ def _run_one(contract, vvp, work, idx, name, vectors, model_cls, timeout):
             exp = format(want[p.name], f"0{p.width}b")
             if got != exp:
                 return ScenarioResult(name, False, cyc, p.name, exp, got,
-                                      _trace(contract, vectors, wants, rows, cyc))
-    return ScenarioResult(name, True)
+                                      _trace(contract, vectors, wants, rows, cyc), *_history(contract, wants, rows))
+    return ScenarioResult(name, True, match=1.0)
 
 
 def simulate(rtl, contract, model_cls, scenarios, timeout=10, jobs=4):
