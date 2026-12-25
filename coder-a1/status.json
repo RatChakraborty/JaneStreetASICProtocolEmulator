@@ -2,12 +2,19 @@
  "run": "coder-a1",
  "stage": "setup",
  "started": "2026-12-25T07:47:37Z",
- "stages": [],
+ "stages": [
+  {
+   "name": "setup",
+   "seconds": 70,
+   "ok": true
+  }
+ ],
  "losses": [],
  "log": [
-  "2026-12-25T07:47:38Z Using NVIDIA A100-SXM4-40GB with 40 GB (5.4 units/hour), full precision base model."
+  "2026-12-25T07:47:38Z Using NVIDIA A100-SXM4-40GB with 40 GB (5.4 units/hour), full precision base model.",
+  "2026-12-25T07:49:04Z setup finished in 70 s"
  ],
  "gpu": "A100",
  "units_budget": 20,
- "updated": "2026-12-25T07:47:54Z"
+ "updated": "2026-12-25T07:49:04Z"
 }
