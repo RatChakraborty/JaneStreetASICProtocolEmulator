@@ -35,7 +35,9 @@ class Model with
 - outputs(self, i): returns a dict with every output for the current state and current inputs i. It must not
   change the state. Give None for an output whose value the contract leaves unspecified, and before the first
   reset.
-- step(self, i): one rising clock edge. Updates the state from inputs i, including rst_n.
+- step(self, i): one rising clock edge. Updates the state from inputs i, including rst_n. In hardware everything
+  happens at once, so first work out every condition from the state before the edge, store them in local variables,
+  and only then change the state. An update must not affect a condition that is checked after it.
 
 The test calls outputs(i), then step(i), then outputs(i) again, once per clock cycle. So a value stored in
 step is visible right after that same edge.
@@ -267,7 +269,8 @@ class Verifier:
                 i = representative(tables, g)
                 m["problems"][i] = problem_text(c, scen, tables[i], tables[representative(tables, other)])
         done = False
-        if w1 >= MIN_VOTES and w1 >= LEAD * w2:
+        # More than half must agree. Several samples can share one mistake, so the largest of many small groups is not enough.
+        if w1 >= MIN_VOTES and w1 >= LEAD * w2 and w1 > sum(g[0] for g in groups) / 2:
             i = representative(tables, groups[0][1])
             rate, alive, caught = suites.strength(c, by[i]["clean"], scen, tables[i])
             report |= dict(chosen=i, strength=round(rate, 3), survivors=alive[:10])

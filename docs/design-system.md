@@ -10,7 +10,7 @@ Status: in progress. See the README for setup.
 | Kaggle worker, coder agent and controller | Working. Untuned 7B coder: 0 of 96 samples correct for a FIFO and a UART after two repair rounds |
 | Chip-level evaluator and hidden protocols | Working |
 | Architect agent | Instruction set done after three rounds, at cost 92,288 (120k without new instructions, 52k mined). Block plan being redone in a new format, because none of the first 8 plans was valid |
-| Verifier agent | Written and tested on handwritten models, no live run yet |
+| Verifier agent | First live run accepted a wrong FIFO model and found no agreement on the UART. Rule and prompt fixed, second run next |
 | Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The untuned 32B model wrote 2 correct FIFOs in 16 tries and no correct UART in 48 |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
@@ -134,7 +134,7 @@ seeing any RTL:
 2. Each reference model runs in a sandbox on the same inputs, which are standard
    sequences (random, single pulses, resets in mid-operation) plus the written ones.
 3. Models that agree on every output form a group. The largest group wins if it has at
-   least 3 votes and twice the votes of the next. A corrected model replaces its original
+   least 3 votes, twice the votes of the next and more than half of all votes. A corrected model replaces its original
    and all corrections of one model share one vote, so feedback cannot buy a majority.
 4. Models that disagree are shown the shortest input sequence that separates them, told
    that either can be wrong, and asked to decide from the contract's text.
@@ -150,7 +150,12 @@ The suite stores expected outputs as data, so grading RTL never runs generated P
 With the handwritten FIFO and UART models, the standard sequences alone catch 16 of 16
 and 15 of 17 bugs injected into known-good RTL, the same as the handwritten tests.
 
-Known limit: agreement does not detect a mistake that most samples share.
+Known limit: agreement does not detect a mistake that most samples share. The first live run (`v0`) showed a milder
+form. It accepted a FIFO model backed by 4 of 10 votes, whose authors all let a pop remove the value pushed in the same
+cycle into an empty FIFO. `calibrate` found the error, and `check` would have too, since all 16 of the 32B coder's
+FIFOs failed the suite, including 2 that are correct. Since then a model needs more than half of the votes, and the
+prompt asks for all conditions to be taken from the state before the clock edge. `v0` is kept as a record and its
+suites are not used. A suite may only grade a module once `check` finds a coder sample that passes it.
 
 ## 3. Test validation
 

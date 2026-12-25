@@ -132,3 +132,10 @@ def test_prompts_hold_the_contract_and_no_rtl():
     text = json.dumps(verifier.generate(contract.load("sync_fifo")[0]))
     assert SPEC["behavior"][:60] in text
     assert "always_ff" not in text and "module sync_fifo (" not in text
+
+
+def test_the_largest_of_many_small_groups_is_not_accepted(tmp_path):
+    odd = [py(FIFO.replace("== 8", f"== {k}").replace("< 8", f"< {k}")) for k in (3, 4, 5, 6)]
+    v, _, _ = run(tmp_path, {"sync_fifo/new": [py(FIFO)] * 3 + odd}, rounds=1)
+    m = v.s["modules"]["sync_fifo"]
+    assert m["history"][0]["groups"] == [3, 1, 1, 1, 1] and m["state"] == "FAILED", m["history"]
