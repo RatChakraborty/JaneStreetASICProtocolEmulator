@@ -1,6 +1,6 @@
 {
  "run": "coder-a1",
- "stage": "starting",
+ "stage": "setup",
  "started": "2026-12-25T06:21:47Z",
  "stages": [],
  "losses": [],
@@ -9,5 +9,5 @@
  ],
  "gpu": "A100-80",
  "units_budget": 20,
- "updated": "2026-12-25T06:21:48Z"
+ "updated": "2026-12-25T06:23:27Z"
 }
