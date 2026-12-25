@@ -4,9 +4,9 @@
  "rounds": 3,
  "parents": 3,
  "stage": "ISA",
- "round": 0,
+ "round": 1,
  "job": {
-  "id": "arch-1-isa-r0",
+  "id": "arch-1-isa-r1",
   "ref": "asicgen-architect"
  },
  "jobs": [
@@ -15,10 +15,457 @@
    "log": {
     "error": "out of KV cache memory at context 16384"
    }
+  },
+  {
+   "id": "arch-1-isa-r0",
+   "log": {
+    "engine": "vllm",
+    "seconds": {
+     "installed": 256,
+     "done": 789
+    },
+    "finish": {
+     "new": [
+      [
+       "stop",
+       1166
+      ],
+      [
+       "stop",
+       1127
+      ],
+      [
+       "stop",
+       1288
+      ],
+      [
+       "stop",
+       731
+      ],
+      [
+       "stop",
+       1024
+      ],
+      [
+       "stop",
+       1237
+      ],
+      [
+       "stop",
+       746
+      ],
+      [
+       "stop",
+       856
+      ]
+     ]
+    }
+   }
   }
  ],
  "pool": {
-  "ISA": [],
+  "ISA": [
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Combines setting a pin based on the least significant bit of a register and shifting the register right by one bit, useful for loops in spi_master, manchester_tx, and jtag_shift."
+      },
+      {
+       "name": "in_msb",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "Combines setting a register based on the most significant bit of a pin and shifting the register left by one bit, useful for loops in spi_master and jtag_shift."
+      },
+      {
+       "name": "wait_and_set",
+       "semantics": "(wait P0 K0) (set P1 1)",
+       "why": "Waits for a pin to reach a specific level and then sets another pin, useful for the wait RX 0 in uart_rx."
+      },
+      {
+       "name": "set_and_adv",
+       "semantics": "(set P0 1) (adv K0)",
+       "why": "Sets a pin and then advances the deadline by a constant number of clocks, useful for the set TX 1 followed by adv bit in uart_tx."
+      },
+      {
+       "name": "adv_and_if",
+       "semantics": "(adv K0) (if E0 (seq ...) (seq ...))",
+       "why": "Advances the deadline by a constant number of clocks and then performs an if operation, useful for the adv 40 followed by if in usb_ls_tx."
+      },
+      {
+       "name": "oe_and_adv",
+       "semantics": "(oe P0 K0) (adv K1)",
+       "why": "Sets the output enable for a pin and then advances the deadline by a constant number of clocks, useful for the oe SDA 1 followed by adv 75 in i2c_write."
+      },
+      {
+       "name": "set_and_shr",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1)) (set P1 (and R0 1))",
+       "why": "Combines setting a pin based on the least significant bit of a register, shifting the register right by one bit, and setting another pin based on the least significant bit of the register, useful for the set MOSI (shr d 7) followed by let d (shl d 1) in spi_master."
+      }
+     ]
+    },
+    "cost": 100000000.0,
+    "ok": false,
+    "feedback": "instruction adv_and_if: unknown operand '...': use P0, R0, K0, E0 or a number",
+    "id": "isa0",
+    "text": "### Analysis:\nTo minimize the cost and ensure that deadlines are met, we need to address the specific timing issues in the provided protocols. The critical areas involve loops that require precise timing and multiple operations per clock cycle. The base instruction set is limited, and combining multiple operations into a single instruction can significantly reduce the number of clocks needed.\n\nHere are some specific observations:\n- **spi_master**: The loop where the chip shifts data out on MOSI and in on MISO needs to be more efficient.\n- **manchester_tx**: The loop that sends Manchester-encoded bits needs to be optimized.\n- **jtag_shift**: The loop that shifts data through TDI and TDO needs to be optimized.\n\nBy adding specialized instructions, we can reduce the number of cycles needed in these loops, ensuring that deadlines are met. The `fast_loops` option is also beneficial as it removes the overhead of closing loops, further improving efficiency.\n\n### Proposed Instructions:\n1. **out_lsb**: This instruction will set a pin based on the least significant bit of a register, then shift the register right by one bit. This will be useful for the loops in `spi_master`, `manchester_tx`, and `jtag_shift`.\n\n2. **in_msb**: This instruction will set a register based on the most significant bit of a pin and shift the register left by one bit. This will be useful for the loops in `spi_master` and `jtag_shift`.\n\n3. **wait_and_set**: This instruction will wait for a pin to reach a specific level and then set another pin. This will be useful for the `wait RX 0` in `uart_rx` and other similar cases.\n\n4. **set_and_adv**: This instruction will set a pin and then advance the deadline by a constant number of clocks. This will be useful for the `set TX 1` followed by `adv bit` in `uart_tx`.\n\n5. **adv_and_if**: This instruction will advance the deadline by a constant number of clocks and then perform an `if` operation. This will be useful for the `adv 40` followed by `if` in `usb_ls_tx`.\n\n6. **oe_and_adv**: This instruction will set the output enable for a pin and then advance the deadline by a constant number of clocks. This will be useful for the `oe SDA 1` followed by `adv 75` in `i2c_write`.\n\n7. **set_and_shr**: This instruction will set a pin based on the least significant bit of a register, shift the register right by one bit, and set another pin based on the least significant bit of the register. This will be useful for the `set MOSI (shr d 7)` followed by `let d (shl d 1)` in `spi_master`.\n\n### JSON Block:\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Combines setting a pin based on the least significant bit of a register and shifting the register right by one bit, useful for loops in spi_master, manchester_tx, and jtag_shift.\"\n    },\n    {\n      \"name\": \"in_msb\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\",\n      \"why\": \"Combines setting a register based on the most significant bit of a pin and shifting the register left by one bit, useful for loops in spi_master and jtag_shift.\"\n    },\n    {\n      \"name\": \"wait_and_set\",\n      \"semantics\": \"(wait P0 K0) (set P1 1)\",\n      \"why\": \"Waits for a pin to reach a specific level and then sets another pin, useful for the wait RX 0 in uart_rx.\"\n    },\n    {\n      \"name\": \"set_and_adv\",\n      \"semantics\": \"(set P0 1) (adv K0)\",\n      \"why\": \"Sets a pin and then advances the deadline by a constant number of clocks, useful for the set TX 1 followed by adv bit in uart_tx.\"\n    },\n    {\n      \"name\": \"adv_and_if\",\n      \"semantics\": \"(adv K0) (if E0 (seq ...) (seq ...))\",\n      \"why\": \"Advances the deadline by a constant number of clocks and then performs an if operation, useful for the adv 40 followed by if in usb_ls_tx.\"\n    },\n    {\n      \"name\": \"oe_and_adv\",\n      \"semantics\": \"(oe P0 K0) (adv K1)\",\n      \"why\": \"Sets the output enable for a pin and then advances the deadline by a constant number of clocks, useful for the oe SDA 1 followed by adv 75 in i2c_write.\"\n    },\n    {\n      \"name\": \"set_and_shr\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1)) (set P1 (and R0 1))\",\n      \"why\": \"Combines setting a pin based on the least significant bit of a register, shifting the register right by one bit, and setting another pin based on the least significant bit of the register, useful for the set MOSI (shr d 7) followed by let d (shl d 1) in spi_master.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Handles the setting of a pin to the least significant bit of a register and shifting the register right, reducing the clock count in spi_master and manchester_tx."
+      },
+      {
+       "name": "jtag_shift_step",
+       "semantics": "(set TDI (and R0 1)) (let R0 (shr R0 1)) (set TMS (eq R1 0)) (let R1 (sub R1 1)) (adv 6) (set TCK 1) (let R2 (or (shl (in TDO) 7) (shr R2 1))) (adv 6) (set TCK 0)",
+       "why": "Handles the JTAG shift sequence, setting TDI, TMS, and TCK, reading TDO, and updating the registers, reducing the clock count in jtag_shift."
+      },
+      {
+       "name": "spi_shift_step",
+       "semantics": "(set MOSI (and R0 1)) (adv 4) (set SCK 1) (let R1 (or (in MISO) (shl R1 1))) (adv 4) (set SCK 0) (let R0 (shr R0 1))",
+       "why": "Handles the SPI master shift sequence, setting MOSI, waiting, setting SCK, reading MISO, and waiting again, reducing the clock count in spi_master."
+      },
+      {
+       "name": "manchester_tx_step",
+       "semantics": "(set TX (xor (and R0 1) 1)) (adv 3) (set TX (and R0 1)) (adv 3) (let R0 (shr R0 1))",
+       "why": "Handles the Manchester transmit sequence, setting TX based on the data bit, advancing, and shifting the data bit, reducing the clock count in manchester_tx."
+      }
+     ]
+    },
+    "cost": 100000000.0,
+    "ok": false,
+    "feedback": "instruction jtag_shift_step: unknown operand 'TDI': use P0, R0, K0, E0 or a number",
+    "id": "isa1",
+    "text": "### Analysis\n\nTo improve the performance of the protocol emulator chip, we need to focus on reducing the number of clock cycles required to execute critical sequences of instructions that are prone to missing deadlines. The primary offenders are `spi_master`, `manchester_tx`, and `jtag_shift`.\n\n1. **spi_master**: This protocol requires precise timing for clock and data signals. The issue arises from the repeated sequence of setting `MOSI`, waiting, setting `SCK`, reading `MISO`, and then waiting again. The repeated `set`, `wait`, and `let` operations can be combined into a single instruction to reduce the clock count.\n\n2. **manchester_tx**: This protocol involves alternating between two states (`TX = 0` and `TX = 1`) based on the data bit. The sequence `set TX (xor (and d 1) 1)`, `adv 3`, `set TX (and d 1)`, `adv 3`, and `let d (shr d 1)` can be optimized by combining these steps into a single instruction.\n\n3. **jtag_shift**: This protocol involves setting `TDI` and `TMS` based on the data bit and then reading `TDO`. The sequence `set TDI (and d 1)`, `let d (shr d 1)`, `set TMS (eq n 0)`, `let n (sub n 1)`, `adv 6`, `set TCK 1`, `let q (or (shl (in TDO) 7) (shr q 1))`, `adv 6`, and `set TCK 0` can be combined into a single instruction to reduce the clock count.\n\nGiven the constraints and the need to minimize the area of the added instructions, we can add a few instructions that combine common sequences. Specifically, we can add an instruction to handle the bit-shifting and setting of pins in `spi_master` and `manchester_tx`, and another to handle the JTAG shift sequence.\n\n### Instructions to Add\n\n1. **out_lsb**: This instruction will handle the setting of a pin to the least significant bit of a register, shifting the register right, and advancing the clock. This will help in `spi_master` and `manchester_tx`.\n\n2. **jtag_shift_step**: This instruction will handle the JTAG shift sequence, setting `TDI`, `TMS`, and `TCK`, reading `TDO`, and updating the registers. This will help in `jtag_shift`.\n\n3. **spi_shift_step**: This instruction will handle the SPI master shift sequence, setting `MOSI`, waiting, setting `SCK`, reading `MISO`, and waiting again. This will help in `spi_master`.\n\n4. **manchester_tx_step**: This instruction will handle the Manchester transmit sequence, setting `TX` based on the data bit, advancing, and shifting the data bit. This will help in `manchester_tx`.\n\nBy adding these instructions, we can reduce the number of clock cycles required for these critical sequences, thereby reducing the likelihood of missing deadlines.\n\n### JSON Block\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Handles the setting of a pin to the least significant bit of a register and shifting the register right, reducing the clock count in spi_master and manchester_tx.\"\n    },\n    {\n      \"name\": \"jtag_shift_step\",\n      \"semantics\": \"(set TDI (and R0 1)) (let R0 (shr R0 1)) (set TMS (eq R1 0)) (let R1 (sub R1 1)) (adv 6) (set TCK 1) (let R2 (or (shl (in TDO) 7) (shr R2 1))) (adv 6) (set TCK 0)\",\n      \"why\": \"Handles the JTAG shift sequence, setting TDI, TMS, and TCK, reading TDO, and updating the registers, reducing the clock count in jtag_shift.\"\n    },\n    {\n      \"name\": \"spi_shift_step\",\n      \"semantics\": \"(set MOSI (and R0 1)) (adv 4) (set SCK 1) (let R1 (or (in MISO) (shl R1 1))) (adv 4) (set SCK 0) (let R0 (shr R0 1))\",\n      \"why\": \"Handles the SPI master shift sequence, setting MOSI, waiting, setting SCK, reading MISO, and waiting again, reducing the clock count in spi_master.\"\n    },\n    {\n      \"name\": \"manchester_tx_step\",\n      \"semantics\": \"(set TX (xor (and R0 1) 1)) (adv 3) (set TX (and R0 1)) (adv 3) (let R0 (shr R0 1))\",\n      \"why\": \"Handles the Manchester transmit sequence, setting TX based on the data bit, advancing, and shifting the data bit, reducing the clock count in manchester_tx.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Combines setting a pin based on the least significant bit of a register and shifting the register right, useful in UART and SPI for sending bits."
+      },
+      {
+       "name": "in_lsb",
+       "semantics": "(let R0 (or (shl R0 1) (in P0)))",
+       "why": "Combines shifting a register left and setting the least significant bit based on the input pin value, useful in UART and SPI for receiving bits."
+      },
+      {
+       "name": "adv_out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)",
+       "why": "Combines setting a pin based on the least significant bit of a register, shifting the register right, and advancing the deadline, useful in UART and SPI for sending bits with delay."
+      },
+      {
+       "name": "adv_in_lsb",
+       "semantics": "(let R0 (or (shl R0 1) (in P0))) (adv K0)",
+       "why": "Combines shifting a register left, setting the least significant bit based on the input pin value, and advancing the deadline, useful in UART and SPI for receiving bits with delay."
+      },
+      {
+       "name": "set_oe",
+       "semantics": "(oe P0 (and R0 1))",
+       "why": "Sets the output enable of a pin based on the least significant bit of a register, useful in I2C for setting output enable based on a condition."
+      },
+      {
+       "name": "adv_set_oe",
+       "semantics": "(oe P0 (and R0 1)) (adv K0)",
+       "why": "Sets the output enable of a pin based on the least significant bit of a register and advances the deadline, useful in I2C for setting output enable with delay."
+      },
+      {
+       "name": "oe_wait",
+       "semantics": "(oe P0 (and R0 1)) (wait P1 K0)",
+       "why": "Sets the output enable of a pin based on the least significant bit of a register, waits for the pin to reach a specific level, and sets the deadline to the current clock plus a constant, useful in I2C for setting output enable and waiting for a signal."
+      },
+      {
+       "name": "set_oe_adv",
+       "semantics": "(oe P0 (and R0 1)) (adv K0) (set P1 (and R1 1))",
+       "why": "Sets the output enable of a pin based on the least significant bit of a register, advances the deadline, and sets another pin based on the least significant bit of another register, useful in I2C for setting output enable, advancing the deadline, and setting another pin."
+      }
+     ]
+    },
+    "cost": 93928.12456666667,
+    "ok": true,
+    "feedback": "Cost 93928 with 7328 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction in_lsb: 321 um^2, never used by any program\ninstruction adv_out_lsb: 477 um^2\ninstruction adv_in_lsb: 477 um^2, never used by any program\ninstruction set_oe: 25 um^2, never used by any program\ninstruction adv_set_oe: 181 um^2, never used by any program\ninstruction oe_wait: 53 um^2, never used by any program\ninstruction set_oe_adv: 582 um^2, never used by any program\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 15 words, on time\nprogram spi_master: 24 words, 5 clocks LATE\nprogram spi_slave: 15 words, on time\nprogram i2c_write: 42 words, on time\nprogram i2c_read: 60 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 16 words, on time\nprogram ws2812: 15 words, on time\nprogram manchester_tx: 9 words, 5 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 21 words, 6 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 284,
+    "held_out_cost": 3186.2735000000002,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 28,
+      "late": 0
+     }
+    },
+    "id": "isa2",
+    "text": "### Analysis\n\nTo improve the performance and reduce the number of missed deadlines, we need to target the common patterns that cause delays in the provided programs. The key inefficiencies arise from the sequential nature of the operations, particularly in loops where multiple statements are executed in sequence, causing delays in advancing the deadline. By combining multiple operations into a single instruction, we can reduce the clock cycles needed to execute these operations, thus minimizing the missed deadlines.\n\n### Proposed Instructions\n\n1. **`out_lsb`**: This instruction will set a pin based on the least significant bit of a register, shift the register right, and set the least significant bit to zero. This is useful in protocols like UART and SPI where we need to send bits one by one.\n2. **`in_lsb`**: This instruction will shift a register left and set the least significant bit based on the input pin value. This is useful in protocols like UART and SPI where we need to receive bits one by one.\n3. **`adv_out_lsb`**: This instruction will set a pin based on the least significant bit of a register, shift the register right, set the least significant bit to zero, and advance the deadline. This is particularly useful in protocols where we need to send bits and then wait for a specific number of clock cycles.\n4. **`adv_in_lsb`**: This instruction will shift a register left, set the least significant bit based on the input pin value, and advance the deadline. This is useful in protocols where we need to receive bits and then wait for a specific number of clock cycles.\n5. **`set_oe`**: This instruction will set the output enable of a pin based on a register value. This is useful in protocols like I2C where the output enable needs to be set based on a condition.\n6. **`adv_set_oe`**: This instruction will set the output enable of a pin based on a register value and advance the deadline. This is useful in protocols where the output enable needs to be set and then we need to wait for a specific number of clock cycles.\n7. **`oe_wait`**: This instruction will set the output enable of a pin based on a register value, wait for the pin to reach a specific level, and set the deadline to the current clock plus a constant. This is useful in protocols like I2C where the output enable needs to be set and we need to wait for a specific signal before proceeding.\n8. **`set_oe_adv`**: This instruction will set the output enable of a pin based on a register value, advance the deadline, and set the pin based on a register value. This is useful in protocols where the output enable needs to be set, we need to wait for a specific number of clock cycles, and then set the pin based on a register value.\n\nBy adding these instructions, we can reduce the number of clock cycles needed to execute the loops in the provided programs, thus minimizing the missed deadlines.\n\n### JSON Block\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Combines setting a pin based on the least significant bit of a register and shifting the register right, useful in UART and SPI for sending bits.\"\n    },\n    {\n      \"name\": \"in_lsb\",\n      \"semantics\": \"(let R0 (or (shl R0 1) (in P0)))\",\n      \"why\": \"Combines shifting a register left and setting the least significant bit based on the input pin value, useful in UART and SPI for receiving bits.\"\n    },\n    {\n      \"name\": \"adv_out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)\",\n      \"why\": \"Combines setting a pin based on the least significant bit of a register, shifting the register right, and advancing the deadline, useful in UART and SPI for sending bits with delay.\"\n    },\n    {\n      \"name\": \"adv_in_lsb\",\n      \"semantics\": \"(let R0 (or (shl R0 1) (in P0))) (adv K0)\",\n      \"why\": \"Combines shifting a register left, setting the least significant bit based on the input pin value, and advancing the deadline, useful in UART and SPI for receiving bits with delay.\"\n    },\n    {\n      \"name\": \"set_oe\",\n      \"semantics\": \"(oe P0 (and R0 1))\",\n      \"why\": \"Sets the output enable of a pin based on the least significant bit of a register, useful in I2C for setting output enable based on a condition.\"\n    },\n    {\n      \"name\": \"adv_set_oe\",\n      \"semantics\": \"(oe P0 (and R0 1)) (adv K0)\",\n      \"why\": \"Sets the output enable of a pin based on the least significant bit of a register and advances the deadline, useful in I2C for setting output enable with delay.\"\n    },\n    {\n      \"name\": \"oe_wait\",\n      \"semantics\": \"(oe P0 (and R0 1)) (wait P1 K0)\",\n      \"why\": \"Sets the output enable of a pin based on the least significant bit of a register, waits for the pin to reach a specific level, and sets the deadline to the current clock plus a constant, useful in I2C for setting output enable and waiting for a signal.\"\n    },\n    {\n      \"name\": \"set_oe_adv\",\n      \"semantics\": \"(oe P0 (and R0 1)) (adv K0) (set P1 (and R1 1))\",\n      \"why\": \"Sets the output enable of a pin based on the least significant bit of a register, advances the deadline, and sets another pin based on the least significant bit of another register, useful in I2C for setting output enable, advancing the deadline, and setting another pin.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Handles the pattern of outputting the least significant bit of a register and shifting it right, useful for spi_master and manchester_tx."
+      },
+      {
+       "name": "out_msb",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Handles the pattern of outputting the most significant bit and shifting it left, useful for onewire_read and ws2812."
+      },
+      {
+       "name": "jtag_shift_step",
+       "semantics": "(set TDI (and R0 1)) (let R0 (shr R0 1)) (set TMS (eq R1 0)) (let R1 (sub R1 1)) (adv 6) (set TCK 1) (let R2 (or (shl (in TDO) 7) (shr R2 1))) (adv 6) (set TCK 0)",
+       "why": "Encapsulates the entire JTAG shifting sequence, reducing overhead and ensuring deadlines are met."
+      }
+     ]
+    },
+    "cost": 100000000.0,
+    "ok": false,
+    "feedback": "instruction jtag_shift_step: unknown operand 'TDI': use P0, R0, K0, E0 or a number",
+    "id": "isa3",
+    "text": "### Analysis\n\nTo address the missed deadlines in the given protocols, we need to optimize the critical sections where delays accumulate. The current base instructions have limitations, particularly with the overhead of repeated `(adv)` and `(wait)` instructions. Adding custom instructions can help compress these sequences into fewer clock cycles.\n\n#### Specific Areas of Concern:\n1. **spi_master:** The sequence `(set MOSI (shr d 7)) (let d (shl d 1))` is repeated 8 times, incurring a delay after each `set SCK` instruction.\n2. **manchester_tx:** Similar to `spi_master`, the sequence `(set TX (xor (and d 1) 1)) (adv 3) (set TX (and d 1))` is repeated 8 times.\n3. **jtag_shift:** The sequence `(set TDI (and d 1)) (let d (shr d 1)) (set TMS (eq n 0)) (let n (sub n 1)) (adv 6) (set TCK 1) (let q (or (shl (in TDO) 7) (shr q 1))) (adv 6) (set TCK 0)` is repeated 8 times.\n\n### Proposed Instructions\n\nTo help these scenarios, we can create the following custom instructions:\n\n1. **out_lsb:** This instruction handles the common pattern of outputting the least significant bit of a register and shifting it right. This will help with `spi_master` and `manchester_tx`.\n2. **out_msb:** This instruction will handle the pattern of outputting the most significant bit and shifting it left, useful for `onewire_read` and `ws2812`.\n3. **jtag_shift_step:** This instruction will encapsulate the entire JTAG shifting sequence, reducing the overhead and ensuring deadlines are met.\n\n### JSON Block\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Handles the pattern of outputting the least significant bit of a register and shifting it right, useful for spi_master and manchester_tx.\"\n    },\n    {\n      \"name\": \"out_msb\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"Handles the pattern of outputting the most significant bit and shifting it left, useful for onewire_read and ws2812.\"\n    },\n    {\n      \"name\": \"jtag_shift_step\",\n      \"semantics\": \"(set TDI (and R0 1)) (let R0 (shr R0 1)) (set TMS (eq R1 0)) (let R1 (sub R1 1)) (adv 6) (set TCK 1) (let R2 (or (shl (in TDO) 7) (shr R2 1))) (adv 6) (set TCK 0)\",\n      \"why\": \"Encapsulates the entire JTAG shifting sequence, reducing overhead and ensuring deadlines are met.\"\n    }\n  ]\n}\n```\n\nBy adding these custom instructions, we can significantly reduce the clock cycles spent on critical sections, ensuring that deadlines are met and improving the overall efficiency of the protocol emulator."
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Sets a pin based on the least significant bit of a register and shifts the register right by one bit. Useful in loops that need to output each bit of a byte and then shift the byte."
+      },
+      {
+       "name": "wait_out_lsb",
+       "semantics": "(wait P1 K0) (set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Waits for a pin to reach a certain state, sets another pin based on the least significant bit of a register, and shifts the register right by one bit. Useful for protocols that require waiting for a signal before outputting the next bit."
+      },
+      {
+       "name": "wait_in_lsb",
+       "semantics": "(wait P1 K0) (let R0 (or (shl R0 1) (in P0)))",
+       "why": "Waits for a pin to reach a certain state, reads the pin, shifts a register left by one bit, and sets the least significant bit of the register based on the pin's value. Useful for protocols that require reading bits from a pin and accumulating them into a register."
+      },
+      {
+       "name": "adv_wait_out_lsb",
+       "semantics": "(adv K0) (wait P1 K1) (set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Advances the deadline by a certain number of clocks, waits for a pin to reach a certain state, sets another pin based on the least significant bit of a register, and shifts the register right by one bit. Useful for protocols that require advancing the deadline and then performing the wait and output operations."
+      },
+      {
+       "name": "adv_wait_in_lsb",
+       "semantics": "(adv K0) (wait P1 K1) (let R0 (or (shl R0 1) (in P0)))",
+       "why": "Advances the deadline by a certain number of clocks, waits for a pin to reach a certain state, reads the pin, shifts a register left by one bit, and sets the least significant bit of the register based on the pin's value. Useful for protocols that require advancing the deadline and then performing the wait and input operations."
+      }
+     ]
+    },
+    "cost": 95102.125325,
+    "ok": true,
+    "feedback": "Cost 95102 with 8493 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction wait_out_lsb: 731 um^2, never used by any program\ninstruction wait_in_lsb: 726 um^2, never used by any program\ninstruction adv_wait_out_lsb: 916 um^2, never used by any program\ninstruction adv_wait_in_lsb: 909 um^2, never used by any program\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 15 words, on time\nprogram spi_master: 24 words, 5 clocks LATE\nprogram spi_slave: 15 words, on time\nprogram i2c_write: 42 words, on time\nprogram i2c_read: 60 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 16 words, on time\nprogram ws2812: 15 words, on time\nprogram manchester_tx: 10 words, 5 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 21 words, 6 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 285,
+    "held_out_cost": 3259.5211666666673,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 30,
+      "late": 0
+     }
+    },
+    "id": "isa4",
+    "text": "### Analysis\n\nTo minimize the cost while addressing the deadline misses, we need to focus on the instructions that contribute most to the delay in the programs. The primary issues are with the `repeat` loops in `spi_master`, `manchester_tx`, and `jtag_shift`. These loops contain multiple instructions that need to be executed in sequence, which can lead to missing deadlines if not handled efficiently.\n\nBy adding new instructions that can perform multiple operations in a single clock cycle, we can reduce the number of clock cycles required for these loops, thus avoiding deadline misses. Here are some specific instructions that can help:\n\n1. **out_lsb**: This instruction can set a pin based on the least significant bit of a register and then shift the register right by one bit. This is useful in loops where you need to output each bit of a byte and then shift the byte.\n2. **wait_out_lsb**: This instruction can wait for a pin to reach a certain state, set another pin based on the least significant bit of a register, and then shift the register right by one bit. This is useful for protocols that require waiting for a signal before outputting the next bit.\n3. **wait_in_lsb**: This instruction can wait for a pin to reach a certain state, read the pin, shift a register left by one bit, and then set the least significant bit of the register based on the pin's value. This is useful for protocols that require reading bits from a pin and accumulating them into a register.\n4. **adv_wait_out_lsb**: This instruction can advance the deadline by a certain number of clocks, wait for a pin to reach a certain state, set another pin based on the least significant bit of a register, and then shift the register right by one bit. This is useful for protocols that require advancing the deadline and then performing the wait and output operations.\n5. **adv_wait_in_lsb**: This instruction can advance the deadline by a certain number of clocks, wait for a pin to reach a certain state, read the pin, shift a register left by one bit, and then set the least significant bit of the register based on the pin's value. This is useful for protocols that require advancing the deadline and then performing the wait and input operations.\n\n### JSON Block\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Sets a pin based on the least significant bit of a register and shifts the register right by one bit. Useful in loops that need to output each bit of a byte and then shift the byte.\"\n    },\n    {\n      \"name\": \"wait_out_lsb\",\n      \"semantics\": \"(wait P1 K0) (set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Waits for a pin to reach a certain state, sets another pin based on the least significant bit of a register, and shifts the register right by one bit. Useful for protocols that require waiting for a signal before outputting the next bit.\"\n    },\n    {\n      \"name\": \"wait_in_lsb\",\n      \"semantics\": \"(wait P1 K0) (let R0 (or (shl R0 1) (in P0)))\",\n      \"why\": \"Waits for a pin to reach a certain state, reads the pin, shifts a register left by one bit, and sets the least significant bit of the register based on the pin's value. Useful for protocols that require reading bits from a pin and accumulating them into a register.\"\n    },\n    {\n      \"name\": \"adv_wait_out_lsb\",\n      \"semantics\": \"(adv K0) (wait P1 K1) (set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Advances the deadline by a certain number of clocks, waits for a pin to reach a certain state, sets another pin based on the least significant bit of a register, and shifts the register right by one bit. Useful for protocols that require advancing the deadline and then performing the wait and output operations.\"\n    },\n    {\n      \"name\": \"adv_wait_in_lsb\",\n      \"semantics\": \"(adv K0) (wait P1 K1) (let R0 (or (shl R0 1) (in P0)))\",\n      \"why\": \"Advances the deadline by a certain number of clocks, waits for a pin to reach a certain state, reads the pin, shifts a register left by one bit, and sets the least significant bit of the register based on the pin's value. Useful for protocols that require advancing the deadline and then performing the wait and input operations.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Reduces the number of instructions needed to set a pin to the least significant bit of a register and shift the register right."
+      },
+      {
+       "name": "wait_set",
+       "semantics": "(wait P0 K0) (set P1 K1)",
+       "why": "Combines wait and set operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "shift_wait",
+       "semantics": "(let R0 (op R0 K0)) (wait P0 K1)",
+       "why": "Combines shift and wait operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "adv_set",
+       "semantics": "(adv K0) (set P0 K1)",
+       "why": "Combines advance and set operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "adv_wait",
+       "semantics": "(adv K0) (wait P0 K1)",
+       "why": "Combines advance and wait operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "oe_set",
+       "semantics": "(oe P0 K0) (set P1 K1)",
+       "why": "Combines output enable and set operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "oe_adv",
+       "semantics": "(oe P0 K0) (adv K1)",
+       "why": "Combines output enable and advance operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "oe_wait",
+       "semantics": "(oe P0 K0) (wait P1 K1)",
+       "why": "Combines output enable and wait operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "oe_adv_set",
+       "semantics": "(oe P0 K0) (adv K1) (set P2 K2)",
+       "why": "Combines output enable, advance, and set operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "oe_adv_wait",
+       "semantics": "(oe P0 K0) (adv K1) (wait P2 K2)",
+       "why": "Combines output enable, advance, and wait operations, reducing the number of instructions needed for these common sequences."
+      },
+      {
+       "name": "adv_oe_set",
+       "semantics": "(adv K0) (oe P1 K1) (set P2 K2)",
+       "why": "Combines advance, output enable, and set operations, reducing the number of instructions needed for these common sequences."
+      }
+     ]
+    },
+    "cost": 100000000.0,
+    "ok": false,
+    "feedback": "instruction shift_wait: bad expression (op R0 K1): use an operand, a number, (in P0) or (op a b) with op in add, sub, and, or, xor, shl, shr, eq",
+    "id": "isa5",
+    "text": "### Analysis\n\nThe provided programs exhibit specific patterns and timing constraints that the base instruction set struggles to meet efficiently. The main issues lie in the inability to perform multiple operations in a single clock cycle and the overhead associated with loops and conditionals. The following instructions aim to address these issues by reducing the number of clock cycles needed for common operations:\n\n1. **out_lsb**: This instruction will allow setting a pin to the least significant bit of a register and then shifting the register right, reducing the number of instructions needed to perform these operations in sequence.\n2. **wait_set**: This instruction will wait for a pin to reach a specific value and then set another pin to a specific value. This can be useful for operations like `wait RX 0` followed by `set TX 1`.\n3. **shift_wait**: This instruction will perform a shift operation on a register and then wait for a pin to reach a specific value. This can be useful for operations like `let d (shl d 1)` followed by `wait SCK 1`.\n4. **adv_set**: This instruction will advance the deadline and then set a pin to a specific value. This can be useful for operations like `adv bit` followed by `set TX 1`.\n5. **adv_wait**: This instruction will advance the deadline and then wait for a pin to reach a specific value. This can be useful for operations like `adv bit` followed by `wait RX 0`.\n6. **oe_set**: This instruction will set the output enable of a pin and then set another pin to a specific value. This can be useful for operations like `oe SDA 1` followed by `set TX 1`.\n7. **oe_adv**: This instruction will set the output enable of a pin and then advance the deadline. This can be useful for operations like `oe SDA 0` followed by `adv 75`.\n8. **oe_wait**: This instruction will set the output enable of a pin and then wait for another pin to reach a specific value. This can be useful for operations like `oe SCL 0` followed by `wait SCL 1`.\n9. **oe_adv_set**: This instruction will set the output enable of a pin, advance the deadline, and then set another pin to a specific value. This can be useful for operations like `oe SCL 0` followed by `adv 75` and then `set SDA 1`.\n10. **oe_adv_wait**: This instruction will set the output enable of a pin, advance the deadline, and then wait for another pin to reach a specific value. This can be useful for operations like `oe SCL 0` followed by `adv 75` and then `wait SCL 1`.\n11. **adv_oe_set**: This instruction will advance the deadline, set the output enable of a pin, and then set another pin to a specific value. This can be useful for operations like `adv 75` followed by `oe SDA 0` and then `set TX 1`.\n\n### JSON Block\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\", \"why\": \"Reduces the number of instructions needed to set a pin to the least significant bit of a register and shift the register right.\"},\n    {\"name\": \"wait_set\", \"semantics\": \"(wait P0 K0) (set P1 K1)\", \"why\": \"Combines wait and set operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"shift_wait\", \"semantics\": \"(let R0 (op R0 K0)) (wait P0 K1)\", \"why\": \"Combines shift and wait operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"adv_set\", \"semantics\": \"(adv K0) (set P0 K1)\", \"why\": \"Combines advance and set operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"adv_wait\", \"semantics\": \"(adv K0) (wait P0 K1)\", \"why\": \"Combines advance and wait operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"oe_set\", \"semantics\": \"(oe P0 K0) (set P1 K1)\", \"why\": \"Combines output enable and set operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"oe_adv\", \"semantics\": \"(oe P0 K0) (adv K1)\", \"why\": \"Combines output enable and advance operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"oe_wait\", \"semantics\": \"(oe P0 K0) (wait P1 K1)\", \"why\": \"Combines output enable and wait operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"oe_adv_set\", \"semantics\": \"(oe P0 K0) (adv K1) (set P2 K2)\", \"why\": \"Combines output enable, advance, and set operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"oe_adv_wait\", \"semantics\": \"(oe P0 K0) (adv K1) (wait P2 K2)\", \"why\": \"Combines output enable, advance, and wait operations, reducing the number of instructions needed for these common sequences.\"},\n    {\"name\": \"adv_oe_set\", \"semantics\": \"(adv K0) (oe P1 K1) (set P2 K2)\", \"why\": \"Combines advance, output enable, and set operations, reducing the number of instructions needed for these common sequences.\"}\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Combines set and let for outputting the least significant bit and shifting the register, useful in spi_master and manchester_tx."
+      },
+      {
+       "name": "set_and_shift",
+       "semantics": "(set P0 E0) (let R0 (shr R0 1))",
+       "why": "Combines set and let for setting a pin and shifting the register, useful in spi_master."
+      },
+      {
+       "name": "set_and_cond_shift",
+       "semantics": "(set P0 E0) (let R0 (shr R0 1)) (let R1 (if (eq R1 K0) K1 K2))",
+       "why": "Combines set, let, and if for setting a pin, shifting the register, and conditionally updating another register, useful in jtag_shift."
+      },
+      {
+       "name": "set_and_eq",
+       "semantics": "(set P0 (eq R0 R1)) (let R0 (shr R0 1))",
+       "why": "Combines set and let for setting a pin based on the equality of two registers and shifting the register, useful in jtag_shift."
+      }
+     ]
+    },
+    "cost": 100000000.0,
+    "ok": false,
+    "feedback": "instruction set_and_cond_shift: bad expression (if (eq R3 K4) K5 K6): use an operand, a number, (in P0) or (op a b) with op in add, sub, and, or, xor, shl, shr, eq",
+    "id": "isa6",
+    "text": "### Analysis\nThe goal is to minimize the cost by adding up to 13 instructions to the protocol emulator chip's instruction set. The cost includes the area of the added instructions, the program size in words, and penalties for missed deadlines. The base instructions already support most of the required operations, but some protocols like `spi_master`, `manchester_tx`, and `jtag_shift` miss their deadlines.\n\nHere's a breakdown of the missed deadlines and potential optimizations:\n- **spi_master**: Misses by 6 clocks due to the nested `repeat` loop and `set` instructions. An optimized instruction that combines `set` and `let` for shifting can help.\n- **manchester_tx**: Misses by 6 clocks due to the nested `if` and `set` instructions. An optimized instruction that combines `set` and `let` can help.\n- **jtag_shift**: Misses by 8 clocks due to the nested `if`, `set`, `let`, and `repeat` instructions. An optimized instruction that combines `set` and `let` can help.\n\nTo address these issues, we can introduce instructions that combine multiple operations to reduce the number of instructions per clock cycle and minimize the missed deadlines.\n\n### Optimized Instructions\n1. **out_lsb**: Combines `set` and `let` for outputting the least significant bit and shifting the register.\n2. **set_and_shift**: Combines `set` and `let` for setting a pin based on the least significant bit and shifting the register.\n3. **set_and_cond_shift**: Combines `set`, `let`, and `if` for setting a pin based on the least significant bit, shifting the register, and conditionally updating another register.\n4. **set_and_eq**: Combines `set` and `let` for setting a pin based on the equality of two registers and shifting the register.\n\nLet's add these instructions to the instruction set.\n\n### JSON Block\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Combines set and let for outputting the least significant bit and shifting the register, useful in spi_master and manchester_tx.\"\n    },\n    {\n      \"name\": \"set_and_shift\",\n      \"semantics\": \"(set P0 E0) (let R0 (shr R0 1))\",\n      \"why\": \"Combines set and let for setting a pin and shifting the register, useful in spi_master.\"\n    },\n    {\n      \"name\": \"set_and_cond_shift\",\n      \"semantics\": \"(set P0 E0) (let R0 (shr R0 1)) (let R1 (if (eq R1 K0) K1 K2))\",\n      \"why\": \"Combines set, let, and if for setting a pin, shifting the register, and conditionally updating another register, useful in jtag_shift.\"\n    },\n    {\n      \"name\": \"set_and_eq\",\n      \"semantics\": \"(set P0 (eq R0 R1)) (let R0 (shr R0 1))\",\n      \"why\": \"Combines set and let for setting a pin based on the equality of two registers and shifting the register, useful in jtag_shift.\"\n    }\n  ]\n}\n```\n\nThese instructions should help reduce the number of instructions per clock cycle and minimize missed deadlines, thereby reducing the overall cost."
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Combines setting a pin to the least significant bit of a register and shifting the register right by one bit, critical for bit-banging protocols."
+      },
+      {
+       "name": "oe_lsb",
+       "semantics": "(oe P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Combines enabling or disabling a pin based on the least significant bit of a register and shifting the register right by one bit, useful in protocols like I2C."
+      },
+      {
+       "name": "adv_lsb",
+       "semantics": "(adv K0) (let R0 (shr R0 1))",
+       "why": "Combines advancing the deadline and shifting a register right by one bit, useful in protocols where timing of bit transitions is critical."
+      }
+     ]
+    },
+    "cost": 92995.606925,
+    "ok": true,
+    "feedback": "Cost 92996 with 6386 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction oe_lsb: 325 um^2, never used by any program\ninstruction adv_lsb: 851 um^2, never used by any program\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 15 words, on time\nprogram spi_master: 24 words, 5 clocks LATE\nprogram spi_slave: 15 words, on time\nprogram i2c_write: 42 words, on time\nprogram i2c_read: 60 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 16 words, on time\nprogram ws2812: 15 words, on time\nprogram manchester_tx: 10 words, 5 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 21 words, 6 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 285,
+    "held_out_cost": 3259.5211666666673,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 30,
+      "late": 0
+     }
+    },
+    "id": "isa7",
+    "text": "### Analysis\n\nTo improve the performance of the protocol emulator, we need to reduce the number of clock cycles spent on specific operations that are frequently used and are critical for meeting deadlines. The provided programs miss deadlines in `spi_master`, `manchester_tx`, and `jtag_shift`. These programs involve repetitive bit manipulation and pin operations that can be optimized.\n\n1. **spi_master**:\n   - The loop for sending bits involves shifting a register right and setting a pin based on the least significant bit. This operation is critical for timing.\n   - The current implementation uses two instructions: `(set MOSI (shr d 7))` and `(let d (shl d 1))`, which take two clock cycles.\n\n2. **manchester_tx**:\n   - Similar to `spi_master`, it involves shifting a register right and setting a pin based on the least significant bit.\n   - The current implementation uses two instructions: `(set TX (xor (and d 1) 1))` and `(let d (shr d 1))`, which take two clock cycles.\n\n3. **jtag_shift**:\n   - This involves setting pins based on the least significant bit of a register and shifting the register.\n   - The current implementation uses two instructions: `(set TDI (and d 1))` and `(let d (shr d 1))`, which take two clock cycles.\n\nBy combining these operations into a single instruction, we can reduce the number of clock cycles spent on these critical sections, thereby improving the ability to meet deadlines.\n\n### New Instructions\n\n1. **out_lsb**:\n   - **Semantics**: `(set P0 (and R0 1)) (let R0 (shr R0 1))`\n   - **Why**: This instruction combines the operation of setting a pin to the least significant bit of a register and then shifting the register right by one bit. This is a common operation in bit-banging protocols like SPI, Manchester, and JTAG, where timing is crucial.\n\n2. **oe_lsb**:\n   - **Semantics**: `(oe P0 (and R0 1)) (let R0 (shr R0 1))`\n   - **Why**: Similar to `out_lsb`, this instruction combines the operation of enabling or disabling a pin based on the least significant bit of a register and then shifting the register right by one bit. This is useful in protocols like I2C where the data line is controlled by enabling or disabling it.\n\n3. **adv_lsb**:\n   - **Semantics**: `(adv K0) (let R0 (shr R0 1))`\n   - **Why**: This instruction combines advancing the deadline and shifting a register right by one bit. This is useful in protocols where the timing of bit transitions is critical and needs to be combined with register manipulation.\n\nBy adding these instructions, we can reduce the number of clock cycles spent on critical operations and improve the ability to meet deadlines in the provided protocols.\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Combines setting a pin to the least significant bit of a register and shifting the register right by one bit, critical for bit-banging protocols.\"\n    },\n    {\n      \"name\": \"oe_lsb\",\n      \"semantics\": \"(oe P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Combines enabling or disabling a pin based on the least significant bit of a register and shifting the register right by one bit, useful in protocols like I2C.\"\n    },\n    {\n      \"name\": \"adv_lsb\",\n      \"semantics\": \"(adv K0) (let R0 (shr R0 1))\",\n      \"why\": \"Combines advancing the deadline and shifting a register right by one bit, useful in protocols where timing of bit transitions is critical.\"\n    }\n  ]\n}\n```"
+   }
+  ],
   "BLOCKS": []
  },
  "chosen": null
