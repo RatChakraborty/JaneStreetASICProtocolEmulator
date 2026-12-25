@@ -136,6 +136,8 @@ def behavior_of(text):
     b = (extract_json(text) or {}).get("behavior")
     if b is None and (m := re.search(r'"behavior"\s*:\s*"(.*)"\s*\}', text, re.S)):
         b = m[1].replace("\\n", "\n").replace('\\"', '"')
+    if b is None and (m := re.search(r'"behavior"\s*:\s*(\{.*\})\s*\}\s*```', text, re.S)):
+        b = m[1]                             # a complete structure with comments, which an engineer can still read
     if isinstance(b, (dict, list)):
         b = json.dumps(b, indent=1)
     return b if isinstance(b, str) else None

@@ -185,4 +185,6 @@ def test_descriptions_survive_broken_json():
     assert behavior_of('```json\n{"behavior": "line one\nline two"}\n```') == "line one\nline two"
     assert behavior_of('```json\n{"behavior": "when op is "add", \\"q\\" is 1"}\n```') == 'when op is "add", "q" is 1'
     assert "reset" in behavior_of('```json\n{"behavior": {"reset": "all 0"}}\n```')
+    assert "// high" in behavior_of('```json\n{"behavior": {"reset": "1",  // high\n "x": 2}}\n```')
+    assert behavior_of('```json\n{"behavior": {"reset": "1",  // cut off') is None
     assert behavior_of("no idea") is None
