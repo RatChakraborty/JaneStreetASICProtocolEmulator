@@ -1,0 +1,44 @@
+name: sram example
+on:
+  push:
+    paths: ["layout/assemble.py", "layout/vendor/**", ".github/workflows/sram-example.yaml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The SRAM example with our corrected memory abstract and nothing else changed. Without the correction it fails
+  # the flow's own power check.
+  example:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/ttihp-cmos5l-sram-example
+          ref: 15ac9bc8560384d1ca7b24e5df0b7b82357d98db
+      - uses: actions/checkout@v6
+        with:
+          path: ours
+      - name: Correct the memory's abstract
+        run: |
+          PYTHONPATH=ours python3 - <<'EOF'
+          import json
+          from layout import assemble as a
+          open(f"src/{a.MACRO}.lef", "w").write(a.open_supply_gap(open(f"ours/layout/vendor/{a.MACRO}.lef").read()))
+          c = json.load(open("src/config.json"))
+          c["MACROS"][a.MACRO]["lef"] = [f"dir::{a.MACRO}.lef"]
+          json.dump(c, open("src/config.json", "w"), indent=1)
+          EOF
+      - uses: TinyTapeout/tt-gds-action@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+      - name: Report
+        if: always()
+        run: PYTHONPATH=ours python3 -m layout.report runs/wokwi
+
+  precheck:
+    needs: example
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a

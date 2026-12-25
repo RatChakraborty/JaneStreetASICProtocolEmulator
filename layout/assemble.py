@@ -3,6 +3,7 @@
 CHANGES is a JSON object that replaces entries of layout.json, for example '{"density": 40}'.
 Its "config" entry is added to the design's own."""
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -12,6 +13,18 @@ MACRO = "RM_IHPSG13_1P_256x16_c2_bm_bist"
 PINS = [f"{k}[{i}]" for k in ("ui", "uo", "uio") for i in range(8)]
 
 
+def open_supply_gap(lef):
+    """The macro's abstract without the blocked strip between its two supply columns.
+
+    Each column is split at y 39 to 45 um, and the abstract blocks Metal4 there. The power stripes cross the
+    strip, so the power check reports 9 shorts per memory, in the unchanged example too. The real layout has no
+    metal there except the ground columns (tools/probe_memory.py), and other blockages cover the rest."""
+    out, n = re.subn(r"\n *RECT [\d.]+ 39\.085 [\d.]+ 45\.205 ;", "", lef)
+    if n != 16:
+        raise ValueError(f"expected 16 blocked strips in the memory's abstract, found {n}")
+    return out
+
+
 def config(spec):
     """The example's configuration with this design's clock, density and memories."""
     c = json.loads((HERE / "vendor" / "config.json").read_text())
@@ -19,6 +32,7 @@ def config(spec):
     c["CLOCK_PERIOD"] = spec["clock_ns"]
     c["PL_TARGET_DENSITY_PCT"] = spec["density"]
     c["MACROS"][MACRO]["instances"] = {k: dict(location=xy, orientation="FS") for k, xy in spec["memories"].items()}
+    c["MACROS"][MACRO]["lef"] = [f"dir::{MACRO}.lef"]
     c["PDN_MACRO_CONNECTIONS"] = [f"{k} VPWR VGND {rail} VSS!" for k in spec["memories"] for rail in ("VDD!", "VDDARRAY!")]
     c.update(spec.get("config", {}))
     return c
@@ -43,6 +57,7 @@ def assemble(design, out, changes=None):
         shutil.copy(HERE / "vendor" / n, out / "src")
     for n in ("librelane_plugin_sram_pdn.py", "odb_stripes.py", "LICENSE"):
         shutil.copy(HERE / "vendor" / n, out)
+    (out / "src" / f"{MACRO}.lef").write_text(open_supply_gap((HERE / "vendor" / f"{MACRO}.lef").read_text()))
     (out / "src" / "config.json").write_text(json.dumps(config(spec), indent=2))
     q = json.dumps
     info = ["project:", f"  title: {q(spec['title'])}", f"  author: {q(spec['author'])}", '  discord: ""',

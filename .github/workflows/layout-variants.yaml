@@ -1,0 +1,42 @@
+name: layout variants
+on:
+  push:
+    paths: ["layout/variants.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # layout/variants.json lists changes to layout.json that are tried side by side.
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      variants: ${{ steps.read.outputs.variants }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: read
+        run: echo "variants=$(python3 -c 'import json; print(json.dumps(json.load(open("layout/variants.json"))))')" >> "$GITHUB_OUTPUT"
+
+  gds:
+    needs: list
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJson(needs.list.outputs.variants) }}
+    name: gds ${{ matrix.variant.name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Assemble the project in the repository root, where the flow expects it
+        env:
+          CHANGES: ${{ toJson(matrix.variant.changes) }}
+        run: python3 -m layout.assemble designs/four_lane . "$CHANGES"
+      - uses: TinyTapeout/tt-gds-action@ttihp27a
+        continue-on-error: true           # variants share one artifact name, so only the first can upload
+        timeout-minutes: 200              # leaves time to report which step was slow
+        with:
+          pdk: ihp-sg13cmos5l
+      - name: Report
+        if: always()
+        run: python3 -m layout.report runs/wokwi
