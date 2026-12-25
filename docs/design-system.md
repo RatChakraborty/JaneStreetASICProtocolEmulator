@@ -16,7 +16,7 @@ Status: in progress. See the README for setup.
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
 | Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist (`layout/gates.py`) |
 | Processor generator (Track C) | Working (`asicgen/gen`). A table with only the base instructions runs 14 of 15 training protocols |
-| Repair adapter (Track C) | Data builder and held-out test written (`asicgen/train/repair.py`, `asicgen/repair_test.py`). Not trained yet |
+| Repair adapter (Track C) | 3,064 examples and a held-out set of 60 built (`runs/repair-1`). The plain 32B model is tested on the held-out set first. Not trained yet |
 | Layout optimizer | Written (`asicgen/optimizer.py`), first run `opt-1` on the four-lane design in progress |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
@@ -295,12 +295,13 @@ are inserted: wrong operator, constant, signal, width or condition, a missing as
 assignment. An example counts only if the tests show the bug, and half are chosen because most outputs stay right. FIFOs,
 UARTs and every module that names a hidden protocol are left out.
 
-The test is a set of broken modules whose names are not in the training data. The adapter is kept only if it repairs
+The first set has 3,064 examples from 1,382 modules. Most are small, with a median of 17 lines, against 36 in the test.
+The test is a set of 60 broken modules whose names are not in the training data. The adapter is kept only if it repairs
 clearly more of them than the plain 32B model. If it does not, no second adapter is trained. A second one would write
 programs for generated chips.
 
 Inserted bugs are more regular than a model's own mistakes, so a gain on this test does not prove a gain on real failures.
-The UART from `e1-32b`, which misses by one clock, is a separate check.
+The UART from `e1-32b` is a separate check: after five rounds with the plain 32B model it still passes 11 of 13 tests.
 
 ## 8. Build order
 

@@ -1,0 +1,7 @@
+{
+ "model": "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1",
+ "adapter": null,
+ "samples": 2,
+ "examples": 60,
+ "job": "asicgen-repair"
+}
