@@ -19,6 +19,7 @@ from .. import coder, contract, score, validate
 from . import data, equiv, hardware
 
 MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
+MODEL_32B = "Qwen/Qwen2.5-Coder-32B-Instruct"
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 

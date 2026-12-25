@@ -1,4 +1,5 @@
 """GPU choice for training: settings, speed and cost in Colab compute units."""
+import dataclasses
 import subprocess
 from dataclasses import dataclass
 
@@ -81,3 +82,11 @@ def table():
         rows.append(f"{g.name:9} {g.vram_gb:3} GB  {u if u else 'unknown':>10}  "
                     f"{'4-bit' if g.quantize else 'full':>10}  {f'{100 / u:.0f} h' if u else '':>14}")
     return "\n".join(rows)
+
+
+def for_32b(gpu):
+    """Settings for the 32B model. Its 4-bit weights alone take about 18 GB, so a 24 GB card has no room to train it."""
+    if gpu.vram_gb < 40:
+        raise RuntimeError(f"The 32B model needs at least 40 GB to train and this GPU has {gpu.vram_gb}. Open Runtime > Change "
+                           "runtime type and pick A100, then Run all again.")
+    return dataclasses.replace(gpu, quantize=True, batch=1, accumulate=16, max_tokens=3584)

@@ -85,9 +85,11 @@ def prepare(rows, count, held_out=60, seed=0):
 
 def encode(tok, row, max_tokens):
     """Token ids with the prompt masked out of the loss, or None if too long to fit whole."""
-    head = tok.apply_chat_template(prompt(row["question"]), tokenize=False, add_generation_prompt=True)
+    messages = row["messages"] if "messages" in row else prompt(row["question"])
+    answer = row["answer"] if "answer" in row else reply(row)
+    head = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     a = tok(head, add_special_tokens=False)["input_ids"]
-    b = tok(reply(row) + "<|im_end|>\n", add_special_tokens=False)["input_ids"]
+    b = tok(answer + "<|im_end|>\n", add_special_tokens=False)["input_ids"]
     if len(a) + len(b) > max_tokens:
         return None
     return dict(input_ids=a + b, labels=[-100] * len(a) + b)

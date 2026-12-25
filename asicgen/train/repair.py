@@ -8,6 +8,7 @@ feedback decide whether a bug shows. Modules that name one of the evaluation's m
 """
 import argparse
 import difflib
+import gzip
 import json
 import random
 import re
@@ -267,6 +268,14 @@ def messages(x):
     ports = tuple(Port(*p) for p in x["ports"])
     c = Contract(x["name"], ports, x["question"].strip(), 1e9, 16.6)
     return coder.repair(c, x["bad"].strip(), x["feedback"]), f"{x['cause']}\n\n```systemverilog\n{x['good'].strip()}\n```"
+
+
+def training_rows(path, seed=0):
+    """Examples in the form data.encode reads, shuffled so that a shorter run sees the same mix."""
+    with gzip.open(path, "rt") as f:
+        rows = [json.loads(x) for x in f]
+    random.Random(seed).shuffle(rows)
+    return [dict(zip(("messages", "answer"), messages(x))) for x in rows]
 
 
 def fixed(rtl, x):
