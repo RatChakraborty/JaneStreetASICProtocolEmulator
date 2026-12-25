@@ -3,7 +3,7 @@
     python asm.py program.s        prints the chip evaluator's JSON for the program
 
 Directives: "lane N" starts the program of a lane, "pin NAME uio3 [od]" maps the next of the lane's 8 pins
-("clock NAME uo1" maps pin 7, which side effects drive), "bus uio0 [out]" sets the 8-pin bus, "reg NAME r1" names a
+("clock NAME uo1" maps pin 7, which side effects drive), "bus [D] uio0 [out]" puts the bus on 8 pins, named D0 to D7, "reg NAME r1" names a
 register and "NAME = 521" a constant. "host in N" and "host out N" name the lanes that exchange values with the host.
 """
 import json
@@ -15,6 +15,7 @@ IMM = {"add": 0, "and": 1, "or": 2, "xor": 3, "shl": 4, "shr": 5, "eq": 6, "ltu"
 UNARY = {"parity", "rev", "swap", "mov"}
 SYS = {"pull": 0, "push": 1, "trypull": 2, "trypush": 3, "halt": 4, "signal": 5, "await": 6, "par": 7}
 FN = {"jr": 0, "inb": 1, "outb": 2, "elapsed": 3, "flags": 4}
+ORDER = [f"{k}{i}" for k in ("uio", "uo", "ui") for i in range(8)]
 SIDE = {"ckt": 1, "ck0": 2, "ck1": 3}
 
 
@@ -85,7 +86,7 @@ class Lane:
             self.emit(7 << 13 | 7 << 10 | 1 << 6 | 5 << 3 | slot)
             return
         if op == "bus":
-            self.load(0, chip_pin(a[0]) | ("out" in flags) << 5)
+            self.load(0, chip_pin(a[-1]) | ("out" in flags) << 5)
             self.emit(7 << 13 | 7 << 10 | 1 << 6 | 6 << 3)
             return
         if op == "reg":
@@ -201,9 +202,14 @@ def assemble(text):
             args = [x for x in args if x not in flags]
             if op in ("pin", "clock", "reg") and rest.split()[0] in FLAGS:
                 raise AsmError(f"{rest.split()[0]!r} is a flag, so it cannot be a name")
-            if op in ("pin", "clock"):
-                if wiring.setdefault(args[0], args[1]) != args[1]:
-                    raise AsmError(f"{args[0]} is on two chip pins")
+            if op in ("pin", "clock", "bus"):
+                names = [(args[0], args[1])] if op != "bus" else []
+                if op == "bus" and len(args) > 1:
+                    first = ORDER.index(args[1])
+                    names = [(f"{args[0]}{i}", ORDER[first + i]) for i in range(8) if first + i < 24]
+                for name, chip in names:
+                    if wiring.setdefault(name, chip) != chip:
+                        raise AsmError(f"{name} is on two chip pins")
             cur.statement(op, args, flags)
         except (AsmError, IndexError, ValueError, AttributeError) as e:
             raise AsmError(f"line {no}: {line!r}: {e if str(e) else type(e).__name__}") from None

@@ -128,7 +128,7 @@ async def attempt(dut, job, result):
         await host.words(hl.WRITE, 0, [k, *job["image"][k:k + 64]])
     for pin, kind in t["pins"].items():
         if kind == "in":
-            pins.drive("peer", pin, 1)
+            pins.drive("peer", pin, t.get("idle", {}).get(pin, 1))
     # Listening programs start first, so that none misses the beginning.
     for lane in reversed(job["lanes"]):
         await host.words(hl.START, lane["channel"], [lane["entry"]])

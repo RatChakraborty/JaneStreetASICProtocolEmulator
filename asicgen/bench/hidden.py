@@ -15,11 +15,11 @@ TASKS = {}
 SETTLE = 300
 
 
-def task(name, text, pins, host_in=(), expect=(), limit=400_000):
-    """pins maps a name to out, in, or od (open drain with a pull-up)."""
+def task(name, text, pins, host_in=(), expect=(), limit=400_000, idle=()):
+    """pins maps a name to out, in, or od (open drain with a pull-up). idle gives inputs that start at 0."""
     def wrap(check):
         TASKS[name] = dict(name=name, text=" ".join(text.split()), pins=pins, host_in=list(host_in),
-                           expect=list(expect), limit=limit, check=check)
+                           expect=list(expect), limit=limit, check=check, idle=dict.fromkeys(idle, 0))
         return check
     return wrap
 
@@ -175,7 +175,7 @@ def _(w):
 apart. Keep a 16-bit position that starts at 0. Going from A=0,B=0 to A=1,B=0 to A=1,B=1 to A=0,B=1 and back to
 A=0,B=0 adds 1 per change, and the opposite order subtracts 1. After every change give the new position to
 the host. Both inputs are 0 at the start.""", {"A": "in", "B": "in"},
-      expect=[1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0, 0xFFFF, 0xFFFE], limit=60_000)
+      expect=[1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0, 0xFFFF, 0xFFFE], limit=60_000, idle="AB")
 def _(w):
     ring = [(0, 0), (1, 0), (1, 1), (0, 1)]
     w.drive("peer", "A", 0)

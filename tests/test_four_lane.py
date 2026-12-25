@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from asicgen.bench import chipbench, visible
+from asicgen.bench import chipbench, hidden, visible
 
 HERE = Path(__file__).resolve().parent.parent / "designs" / "four_lane"
 sys.path.insert(0, str(HERE))
@@ -35,10 +35,14 @@ def test_lockstep_catches(old, new, tmp_path):
     assert lockstep.main(400, 0, tmp_path / "lane.sv")[0]
 
 
-def test_programs():
-    names = list(visible.TASKS)
-    progs = {n: asm.assemble((HERE / "programs" / f"{n}.s").read_text()) for n in names}
-    res = chipbench.run(HERE, names, which="visible", programs=progs)
+GROUPS = [(which, names[i::3]) for which, names in (("visible", list(visible.TASKS)), ("hidden", list(hidden.TASKS))) for i in range(3)]
+
+
+@pytest.mark.parametrize("which,names", GROUPS)
+def test_programs(which, names):
+    where = HERE / ("programs" if which == "visible" else which)
+    progs = {n: asm.assemble((where / f"{n}.s").read_text()) for n in names}
+    res = chipbench.run(HERE, names, jobs=2, which=which, programs=progs)
     assert {n: r["reason"] for n, r in res.items() if not r["passed"]} == {}
 
 

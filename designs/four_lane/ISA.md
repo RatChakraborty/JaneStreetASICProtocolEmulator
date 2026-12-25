@@ -57,7 +57,7 @@ the `tick` value and then act on that very clock, in one instruction.
 | `lane N` | What follows runs on lane N (0 to 3). All lanes start at their first instruction |
 | `pin NAME uio3 [od]` | Map a lane pin. With `od`, 1 releases the pin. A pin is not driven before its first `out` or `set`. Uses r0 |
 | `clock NAME uo1 [od]` | The same for the pin that `ck` changes |
-| `bus uio0 [out]` | The 8 bus pins are uio0 and the next 7 in the order uio0-7, uo0-7, ui0-7; `out` drives them. Uses r0 |
+| `bus [D] uio0 [out]` | The 8 bus pins, named D0 to D7 if D is given, are uio0 and the next 7 in the order uio0-7, uo0-7, ui0-7; `out` drives them. Uses r0 |
 | `reg NAME r1`, `NAME = 60*8`, `L:` | Name a register, a constant, a label |
 | `host in N`, `host out N` | Lanes that receive the host's values and answer it. Both are lane 0 if not given |
 
