@@ -7,9 +7,9 @@ Status: in progress. See the README for setup.
 | Module evaluator (simulation, synthesis, test validation, scoring) | Working |
 | Timed-I/O language and 15 training programs in 12 families | Working |
 | ISA mining (section 1) | Working, with the limits noted there |
-| Capped DeepSeek client | Written, tested offline only |
+| Kaggle worker, coder agent and controller | Written, first live run in progress |
 | Chip-level evaluator and hidden protocols | Not started |
-| Controller, agents, coder training, layout, Track B | Not started |
+| Architect and verifier agents, coder training, layout, Track B | Not started |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -67,6 +67,10 @@ Limits of the current version:
 - Program size and timing come from a compiler cost model, not from running RTL.
 
 ## 2. Agents
+
+All models are open Qwen2.5-Coder checkpoints run in batches on Kaggle T4 x2 machines.
+The 7B model writes RTL. The 32B model (4-bit) is the architect and takes over modules
+the 7B model cannot finish.
 
 | Agent | Input | Output |
 |---|---|---|

@@ -1,0 +1,86 @@
+"""Batch inference on Kaggle GPUs through a private script kernel."""
+import json
+import os
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+CODER_7B = "qwen-lm/qwen2.5-coder/transformers/7b-instruct/1"
+CODER_32B = "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1"
+WORKER = Path(__file__).parent / "worker" / "main.py"
+KERNEL = "asicgen-worker"
+
+
+def request(id, messages, n=1, temperature=0.8, max_tokens=2500):
+    return dict(id=id, messages=messages, n=n, temperature=temperature, max_tokens=max_tokens)
+
+
+def _cli(*args, timeout=180):
+    # In the cloud session the proxy supplies the real credential.
+    env = {"KAGGLE_USERNAME": "proxy", "KAGGLE_KEY": "0" * 32, **os.environ}
+    r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
+    if r.returncode:
+        raise RuntimeError(f"kaggle {args[0]} {args[1]}: {(r.stdout + r.stderr)[-1500:]}")
+    return r.stdout
+
+
+def owner():
+    """Account name, from KAGGLE_OWNER or the account's own kernels."""
+    if os.environ.get("KAGGLE_OWNER"):
+        return os.environ["KAGGLE_OWNER"]
+    for line in _cli("kernels", "list", "--mine", "--csv").splitlines():
+        if "/" in line.split(",")[0]:
+            return line.split("/")[0]
+    raise RuntimeError("set KAGGLE_OWNER")
+
+
+def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400):
+    """Start a job. Kaggle stops it after limit_s, which bounds the GPU hours used."""
+    job = json.dumps(dict(id=job_id, model=model, requests=requests, context=context, seed=seed))
+    if "'''" in job:
+        raise ValueError("prompt contains a triple quote")
+    ref = f"{owner()}/{KERNEL}"
+    with tempfile.TemporaryDirectory() as td:
+        Path(td, "main.py").write_text(WORKER.read_text().replace("__JOB__", job))
+        Path(td, "kernel-metadata.json").write_text(json.dumps(dict(
+            id=ref, title=KERNEL, code_file="main.py", language="python", kernel_type="script",
+            is_private=True, enable_gpu=True, enable_internet=True, model_sources=[model],
+            dataset_sources=[], competition_sources=[], kernel_sources=[])))
+        out = _cli("kernels", "push", "-p", td, "-t", str(limit_s), "--accelerator", "NvidiaTeslaT4")
+    if "error" in out.lower():
+        raise RuntimeError(out)
+    return ref
+
+
+def status(ref):
+    return _cli("kernels", "status", ref).strip()
+
+
+def fetch(ref, job_id):
+    """Replies of a finished job. Fails if the kernel's output belongs to another job."""
+    with tempfile.TemporaryDirectory() as td:
+        _cli("kernels", "output", ref, "-p", td, timeout=600)
+        path = Path(td, "replies.json")
+        if not path.exists():
+            logs = "".join(p.read_text(errors="replace")[-3000:] for p in Path(td).glob("*.log"))
+            raise RuntimeError("job wrote no replies\n" + logs)
+        d = json.loads(path.read_text())
+    if d["job"] != job_id:
+        raise RuntimeError(f"output is from job {d['job']}, not {job_id}")
+    return d
+
+
+def wait(ref, job_id, poll_s=30, limit_s=7200):
+    end = time.time() + limit_s
+    while time.time() < end:
+        s = status(ref).lower()
+        if "complete" in s:
+            return fetch(ref, job_id)
+        if "error" in s or "cancel" in s:
+            try:
+                return fetch(ref, job_id)
+            except RuntimeError as e:
+                raise RuntimeError(f"{s}\n{e}") from e
+        time.sleep(poll_s)
+    raise TimeoutError(f"{ref} still running")

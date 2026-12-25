@@ -27,11 +27,24 @@ python -m asicgen.tio.report
 
 The second command mines instructions and writes `results/isa_mining.json`.
 
+The agents need a Kaggle account with GPU access and its API credentials. This starts a
+run, and each `step` waits for the job, grades it and submits the next round:
+
+```bash
+python -m asicgen.controller my-run start --modules sync_fifo uart_tx
+```
+
+```bash
+python -m asicgen.controller my-run step
+```
+
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `asicgen/harness.py`, `synth.py`, `score.py`, `validate.py` | Module evaluator |
 | `asicgen/tio/` | Timed-I/O language, protocol corpus, simulator and miner |
-| `asicgen/llm.py` | DeepSeek client with a spending cap |
+| `asicgen/kaggle.py`, `worker/` | Batch inference on Kaggle GPUs |
+| `asicgen/coder.py`, `controller.py` | RTL coder prompts and the generate, grade, repair loop |
+| `runs/` | State and results of each run |
 | `contracts/` | Module contracts with reference models and test scenarios |

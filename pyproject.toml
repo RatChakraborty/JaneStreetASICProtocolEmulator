@@ -3,7 +3,7 @@ name = "asicgen"
 version = "0.1.0"
 description = "Agents and evaluator for designing a protocol emulator ASIC"
 requires-python = ">=3.11"
-dependencies = ["yowasp-yosys>=0.72"]
+dependencies = ["yowasp-yosys>=0.72", "kaggle>=2.0"]
 [project.optional-dependencies]
 test = ["pytest", "pytest-xdist"]
 [build-system]
@@ -11,5 +11,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["asicgen*"]
+[tool.setuptools.package-data]
+asicgen = ["worker/*.py"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
