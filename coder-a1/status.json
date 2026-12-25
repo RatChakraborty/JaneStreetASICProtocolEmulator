@@ -66,7 +66,7 @@
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T08:31:43Z",
+ "updated": "2026-12-25T08:33:00Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
@@ -93,5 +93,6 @@
  "steps": 385,
  "minutes_left": 0,
  "trained_examples": 6160,
- "final_step": 385
+ "final_step": 385,
+ "adapter": "https://github.com/RatChakraborty/JaneStreetASICProtocolEmulator/releases/tag/coder-a1"
 }
