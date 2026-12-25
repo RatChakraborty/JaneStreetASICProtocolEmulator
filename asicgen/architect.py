@@ -79,12 +79,17 @@ Format, as one ```json block:
 "instances": [{{"name": "program_memory", "module": "sram_256x16", "connect": {{"en": "1'b1", "we": "load_we",
 "addr": "mem_addr", "wdata": "load_data", "rdata": "instr_word"}}}}]}}
 
+- In this example, load_we, mem_addr and load_data must be outputs of other modules, which a real plan has to
+  contain. Use your own modules and names, not those of the example.
 - Names are lower case. Every module lists clk and rst_n as inputs.
 - Wiring is by port name. An output named count drives the net count, and every input named count reads it, so
-  use the same name and width on both sides, and never give two modules an output of the same name.
+  use the same name and width on both sides, and never give two modules an output of the same name. A module
+  used several times needs connect with a different net for each output of each copy.
 - Every input must be the output of another module or a pin of the chip.
 - The chip's pins are the nets ui_in[8], uio_in[8] and ena (inputs) and uo_out[8], uio_out[8] and uio_oe[8]
-  (outputs). A module drives uo_out by having an 8-bit output named uo_out. All three outputs must be driven.
+  (outputs). One module should drive all three, with 8-bit outputs of these names, and get the values for
+  single pins, such as the host link's MISO, from the others. A module that reads single input pins has the full 8-bit
+  input ui_in.
 - Each module is used once automatically. List under instances only memories and modules used several times,
   with connect giving a net, a slice such as bus[7:0] or a sized constant such as 4'd0 for each port whose net
   has another name.

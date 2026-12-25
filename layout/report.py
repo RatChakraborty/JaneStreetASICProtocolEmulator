@@ -22,6 +22,10 @@ if __name__ == "__main__":
     for s in steps:                        # the example's guide asks for "all shapes connected" here
         for rpt in s.glob("irdrop.rpt") if "irdrop" in s.name else ():
             print(rpt.read_text()[-3000:])
+    for s in steps:                        # the slowest path at each corner after layout
+        for rpt in sorted(s.glob("nom_*/max.rpt")) if "stapostpnr" in s.name else ():
+            text = rpt.read_text()
+            print("PATH", rpt.parent.name, text[text.find("Startpoint"):][:6000])
     if steps and not (steps[-1] / "state_out.json").exists():
         for log in steps[-1].glob("*.log"):
             print("LOG", log.name)

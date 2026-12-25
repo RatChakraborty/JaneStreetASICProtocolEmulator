@@ -42,8 +42,11 @@ def _ref(text, nets, where):
             raise ValueError(f"{where}: bad constant {text}")
         return None, 0, w
     m = re.fullmatch(rf"({NAME})(?:\[(\d+)(?::(\d+))?\])?", text)
-    if not m or m[1] not in nets:
-        raise ValueError(f"{where}: {text!r} is not a declared net, a slice of one or a sized constant")
+    if m and m[1] not in nets:
+        raise ValueError(f"{where}: nothing drives {m[1]!r}, which is not a declared net. Add an output with this "
+                         "name to the module that computes the value, or connect an existing net")
+    if not m:
+        raise ValueError(f"{where}: {text!r} is not a net, a slice of one or a sized constant")
     if m[2] is None:
         return m[1], 0, nets[m[1]]
     hi, lo = int(m[2]), int(m[3] or m[2])
@@ -97,6 +100,7 @@ def check(d, min_behavior=80):
             if isinstance(n, str) and re.fullmatch(NAME, n):
                 nets.setdefault(n, p.width)
     drivers = {n: [1 if n in PINS_IN else 0] * w for n, w in nets.items()}
+    who = {n: set() for n in nets}
     readers, seen, insts = set(PINS_OUT), set(), []
     for i in listed:
         name, mod = (i.get("name"), i.get("module")) if isinstance(i, dict) else (None, None)
@@ -120,7 +124,8 @@ def check(d, min_behavior=80):
         for p in ports.values():
             where = f"instance {name}, port {p.name}"
             if p.name not in conn and p.dir == "input" and p.name not in nets:
-                bad.append(f"{where}: input is not connected, and no output or net is named {p.name}")
+                bad.append(f"{where}: input is not connected, and no output or net is named {p.name}. Add an output "
+                           "with this name to the module that computes it")
                 continue
             conn.setdefault(p.name, p.name)
             try:
@@ -135,6 +140,7 @@ def check(d, min_behavior=80):
             elif net is None:
                 bad.append(f"{where}: an output cannot drive a constant")
             else:
+                who[net].add(name)
                 for b in range(lo, lo + w):
                     drivers[net][b] += 1
         insts.append((name, mod, conn))
@@ -143,7 +149,7 @@ def check(d, min_behavior=80):
         if none and n in readers and not broken:   # a rejected module may be the missing driver
             bad.append(f"net {n}: bits {none} are used but nothing drives them")
         if many:
-            bad.append(f"net {n}: bits {many} have more than one driver")
+            bad.append(f"net {n}: bits {many} have more than one driver: {', '.join(sorted(who[n]))}")
     area = sum(contracts[m].area_budget_um2 for _, m, _ in insts)
     if area > FILL * TILE_UM2:
         bad.append(f"planned area {area:.0f} um^2 exceeds the {FILL * TILE_UM2:.0f} um^2 allowed")

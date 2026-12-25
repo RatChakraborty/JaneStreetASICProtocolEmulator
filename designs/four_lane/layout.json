@@ -7,6 +7,7 @@
   "clock_hz": 60000000,
   "clock_ns": 16.0,
   "density": 42,
+  "config": {"SYNTH_STRATEGY": "DELAY 1"},
   "memories": {
     "mem0.ram": [3.36, 3.78],
     "mem1.ram": [363.04, 3.78],
