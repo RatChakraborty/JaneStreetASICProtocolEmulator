@@ -122,7 +122,8 @@ repair round. Its UARTs were often near misses that changed state one clock late
 it showed only the first wrong clock. Since then the feedback gives each wrong output over the whole scenario, the
 search ranks near misses by their share of right samples, and the coder prompt has a rule about registered outputs.
 In `e1-32b` the best first answer passed 11 of 13 tests but had a latch, and the search ranked it below designs that pass
-1 test, so it was never repaired. Tests passed now count before synthesis. Runs from `e1-32b` on use this, so A0 and A1 have to be repeated with it before they are compared.
+1 test, so its repair started one round late. That repair
+removed the latch but not the other fault. Tests passed now count before synthesis. Runs from `e1-32b` on use this, so A0 and A1 have to be repeated with it before they are compared.
 
 Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
 `ESCALATE` to a larger coder and then to the architect.
