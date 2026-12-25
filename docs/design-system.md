@@ -9,9 +9,9 @@ Status: in progress. See the README for setup.
 | ISA mining (section 1) | Working, with the limits noted there |
 | Kaggle worker, coder agent and controller | Working. Untuned 7B coder: 0 of 96 samples correct for a FIFO and a UART after two repair rounds |
 | Chip-level evaluator and hidden protocols | Working |
-| Architect agent | Working. First live round gave 3 valid instruction sets of 8, the best at cost 92,996 (120k without new instructions, 52k mined) |
+| Architect agent | Instruction set done after three rounds, at cost 92,288 (120k without new instructions, 52k mined). Block plan being redone in a new format, because none of the first 8 plans was valid |
 | Verifier agent | Written and tested on handwritten models, no live run yet |
-| Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 32 correct in round 0, and 12 answers hit the 8,000-token limit. Repair round 1 is running |
+| Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The 32B model gets the same task next |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Layout | Flow runs on GitHub Actions (`layout/`), first run in progress. No optimizer yet |
 
@@ -89,23 +89,32 @@ dependency graph. Each module carries ports, a behavioral contract, an area budg
 a timing budget. The checker rejects $S$ unless ports match and
 $\sum_m a_m + A_{\text{SRAM}} \le \eta A_{\text{tile}}$, with $\eta \approx 0.6$ initially.
 
-The architect works in two stages, and tools check each one:
+The architect works in three stages, and tools check each one:
 
 1. **Instruction set.** It writes each instruction's meaning in the timed-I/O language, so
    the cost model from section 1 measures it. Feedback lists area, unused instructions and
    late programs. The CAN, SWD and infrared programs are never shown to it and only count
    in the final pick.
-2. **Blocks.** It writes module contracts and a wiring list. The checker requires matching
+2. **Block plan.** It writes modules, ports and short descriptions. Wiring is by port name,
+   and only memories and repeated modules need explicit connections. The checker requires matching
    widths, one driver per bit, all 24 pins handled and a planned area within
    $\eta A_{\text{tile}}$, then generates the top level itself. It does not detect
    combinational loops between modules, which synthesis catches later.
+3. **Behaviors.** One prompt per module asks for its exact cycle-level text, with the whole
+   plan in view. The verifier's independent reference models then show where a text can be
+   read in two ways.
+
+The first live run asked for stages 2 and 3 in one answer. All 8 replies failed, mostly on
+one-line behaviors and on wiring lists that did not match the ports, so the stage was split
+and given three new rounds. No text from another design was added to the prompts.
 
 The score to beat on the visible programs is 51,629 um^2 (mined instructions), against
 119,866 um^2 for base instructions alone.
 
 First live coder round (untuned Qwen2.5-Coder-7B, 16 samples per module): 28 of 32 compile,
 21 synthesize and none is correct. The best FIFO passes 8 of 11 scenarios and the best UART
-1 of 13. Later rounds measure how much tool feedback repairs.
+1 of 13. Two rounds of repair with tool feedback gave no correct module, for this model or for the
+tuned one, whose best results were a FIFO at 7 of 11 scenarios and a UART at 1 of 13.
 
 Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
 `ESCALATE` to a larger coder and then to the architect.
