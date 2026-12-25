@@ -1,6 +1,6 @@
 {
  "run": "coder-a1",
- "stage": "training",
+ "stage": "saving adapter",
  "started": "2026-12-25T07:58:47Z",
  "stages": [
   {
@@ -66,7 +66,7 @@
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T08:31:42Z",
+ "updated": "2026-12-25T08:31:43Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
