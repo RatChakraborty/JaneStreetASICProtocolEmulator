@@ -4,9 +4,9 @@
  "rounds": 5,
  "parents": 3,
  "stage": "BLOCKS",
- "round": 2,
+ "round": 3,
  "job": {
-  "id": "arch-1-blocks-r2",
+  "id": "arch-1-blocks-r3",
   "ref": "asicgen-architect"
  },
  "jobs": [
@@ -207,6 +207,52 @@
       [
        "stop",
        3721
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "arch-1-blocks-r2",
+   "log": {
+    "engine": "vllm",
+    "seconds": {
+     "installed": 311,
+     "done": 2027
+    },
+    "finish": {
+     "new": [
+      [
+       "stop",
+       1695
+      ],
+      [
+       "stop",
+       1970
+      ],
+      [
+       "stop",
+       2431
+      ],
+      [
+       "stop",
+       1894
+      ],
+      [
+       "stop",
+       1830
+      ],
+      [
+       "stop",
+       2459
+      ],
+      [
+       "stop",
+       1965
+      ],
+      [
+       "stop",
+       2076
       ]
      ]
     }
@@ -1386,7 +1432,3572 @@
     "text": "### Analysis\n\nFrom the initial measurements, we observe that the `oe_lsb` and `adv_lsb` instructions are not used by any program, which means they add unnecessary area without providing any benefit. The `out_lsb` instruction is used and helps reduce the program size and improve timing for `uart_tx` and `manchester_tx`, but it does not fully resolve the timing issues for `spi_master` and `jtag_shift`.\n\nTo improve the design, we should:\n1. Remove `oe_lsb` and `adv_lsb` to save area.\n2. Introduce a more versatile instruction that can handle the specific timing and bit manipulation needs of the remaining late programs (`spi_master` and `jtag_shift`).\n\nA potential solution is to introduce an instruction that combines setting a pin, shifting a register, and advancing the deadline, which can be tailored to the specific needs of these protocols.\n\n### Proposed Instructions\n\n1. **`out_adv_lsb`**: Combines setting a pin to the least significant bit of a register, shifting the register right by one bit, and advancing the deadline.\n2. **`out_adv_lsb_cond`**: Combines setting a pin to the least significant bit of a register, shifting the register right by one bit, and advancing the deadline conditionally based on a register value.\n\nThese instructions should help in reducing the timing issues in `spi_master` and `jtag_shift`.\n\n### Corrected JSON Block\n\n```json\n{\"fast_loops\": true, \"instructions\": [{\"name\": \"out_adv_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)\", \"why\": \"Combines setting a pin to the least significant bit of a register, shifting the register right by one bit, and advancing the deadline, useful for protocols like spi_master and manchester_tx.\"}, {\"name\": \"out_adv_lsb_cond\", \"semantics\": \"(if (and R0 1) (seq (set P0 1) (let R0 (shr R0 1)) (adv K0)) (seq (set P0 0) (let R0 (shr R0 1)) (adv K0)))\", \"why\": \"Combines setting a pin to the least significant bit of a register, shifting the register right by one bit, and advancing the deadline conditionally, useful for protocols like jtag_shift.\"}]}\n```\n\nThis should help in reducing the timing issues and optimizing the area usage."
    }
   ],
-  "BLOCKS": [],
+  "BLOCKS": [
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "count_en",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Counts up from 0 to 255 when count_en is high, resetting on rst_n low. The count value changes on the rising edge of clk.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "program_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_inc",
+         "dir": "input"
+        },
+        {
+         "name": "pc_load",
+         "dir": "input"
+        },
+        {
+         "name": "pc_value",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pc_out",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the current instruction address, increments when pc_inc is high, and loads a new value from pc_value when pc_load is high. Resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "instruction_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "instr_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores the current instruction fetched from program memory. Loads a new value from instr_in on the rising edge of clk when rst_n is high.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "rf_wr",
+         "dir": "input"
+        },
+        {
+         "name": "rf_addr",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "rf_data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "rf_data_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "A 16x16 register file that writes to the specified address when rf_wr is high. Reads from the specified address continuously.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "op",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "a",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "b",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "result",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs arithmetic and logical operations based on the op code. Outputs the result of the operation.",
+       "area_budget_um2": 2000
+      },
+      {
+       "name": "io_controller",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uio_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "io_set",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "io_oe",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "io_pull",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "io_in_value",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "io_wait",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "io_wait_level",
+         "dir": "input",
+         "width": 1
+        },
+        {
+         "name": "io_wait_done",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Controls the input/output pins based on io_set, io_oe, and io_pull. Reads pin values into io_in_value and waits for a pin to match io_wait_level when io_wait is high.",
+       "area_budget_um2": 15000
+      },
+      {
+       "name": "host_link",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "push_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "push_valid",
+         "dir": "input"
+        },
+        {
+         "name": "push_ready",
+         "dir": "output"
+        },
+        {
+         "name": "pull_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "pull_valid",
+         "dir": "output"
+        },
+        {
+         "name": "pull_ready",
+         "dir": "input"
+        },
+        {
+         "name": "status_req",
+         "dir": "input"
+        },
+        {
+         "name": "status_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "status_valid",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Handles SPI communication with the host. Manages push and pull data flows and responds to status requests.",
+       "area_budget_um2": 20000
+      },
+      {
+       "name": "fifo",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "push_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "push_valid",
+         "dir": "input"
+        },
+        {
+         "name": "push_ready",
+         "dir": "output"
+        },
+        {
+         "name": "pull_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "pull_valid",
+         "dir": "output"
+        },
+        {
+         "name": "pull_ready",
+         "dir": "input"
+        },
+        {
+         "name": "status",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Stores 16-bit words, allowing data to be pushed in and pulled out. Provides status on the number of entries waiting and free spaces.",
+       "area_budget_um2": 15000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "mem_addr",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      }
+     ]
+    },
+    "cost": 1000031.0,
+    "ok": false,
+    "feedback": "instance program_memory, port we: 'load_we' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port addr: 'mem_addr' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port wdata: 'load_data' is not a declared net, a slice of one or a sized constant\ninstance counter_i, port count_en: input is not connected, and no output or net is named count_en\ninstance program_counter_i, port pc_inc: input is not connected, and no output or net is named pc_inc\ninstance program_counter_i, port pc_load: input is not connected, and no output or net is named pc_load\ninstance program_counter_i, port pc_value: input is not connected, and no output or net is named pc_value\ninstance instruction_register_i, port instr_in: input is not connected, and no output or net is named instr_in\ninstance register_file_i, port rf_wr: input is not connected, and no output or net is named rf_wr\ninstance register_file_i, port rf_addr: input is not connected, and no output or net is named rf_addr\ninstance register_file_i, port rf_data_in: input is not connected, and no output or net is named rf_data_in\ninstance alu_i, port op: input is not connected, and no output or net is named op\ninstance alu_i, port a: input is not connected, and no output or net is named a\ninstance alu_i, port b: input is not connected, and no output or net is named b\ninstance io_controller_i, port io_set: input is not connected, and no output or net is named io_set\ninstance io_controller_i, port io_oe: input is not connected, and no output or net is named io_oe\ninstance io_controller_i, port io_pull: input is not connected, and no output or net is named io_pull\ninstance io_controller_i, port io_wait: input is not connected, and no output or net is named io_wait\ninstance io_controller_i, port io_wait_level: input is not connected, and no output or net is named io_wait_level\ninstance host_link_i, port ui_in: port is 3 bits but ui_in is 8\ninstance host_link_i, port uo_out: port is 1 bits but uo_out is 8\ninstance host_link_i, port push_data: input is not connected, and no output or net is named push_data\ninstance host_link_i, port push_valid: input is not connected, and no output or net is named push_valid\ninstance host_link_i, port pull_ready: input is not connected, and no output or net is named pull_ready\ninstance host_link_i, port status_req: input is not connected, and no output or net is named status_req\ninstance fifo_i, port push_data: input is not connected, and no output or net is named push_data\ninstance fifo_i, port push_valid: input is not connected, and no output or net is named push_valid\ninstance fifo_i, port pull_ready: input is not connected, and no output or net is named pull_ready\nnet push_ready: bits [0] have more than one driver\nnet pull_data: bits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] have more than one driver\nnet pull_valid: bits [0] have more than one driver",
+    "id": "blocks0",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"count_en\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Counts up from 0 to 255 when count_en is high, resetting on rst_n low. The count value changes on the rising edge of clk.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"program_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_inc\", \"dir\": \"input\"},\n        {\"name\": \"pc_load\", \"dir\": \"input\"},\n        {\"name\": \"pc_value\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pc_out\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the current instruction address, increments when pc_inc is high, and loads a new value from pc_value when pc_load is high. Resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"instruction_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"instr_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores the current instruction fetched from program memory. Loads a new value from instr_in on the rising edge of clk when rst_n is high.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"rf_wr\", \"dir\": \"input\"},\n        {\"name\": \"rf_addr\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"rf_data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"rf_data_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"A 16x16 register file that writes to the specified address when rf_wr is high. Reads from the specified address continuously.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"op\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"a\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"b\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"result\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs arithmetic and logical operations based on the op code. Outputs the result of the operation.\",\n      \"area_budget_um2\": 2000\n    },\n    {\n      \"name\": \"io_controller\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uio_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"io_set\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"io_oe\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"io_pull\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"io_in_value\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"io_wait\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"io_wait_level\", \"dir\": \"input\", \"width\": 1},\n        {\"name\": \"io_wait_done\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Controls the input/output pins based on io_set, io_oe, and io_pull. Reads pin values into io_in_value and waits for a pin to match io_wait_level when io_wait is high.\",\n      \"area_budget_um2\": 15000\n    },\n    {\n      \"name\": \"host_link\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"push_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"push_valid\", \"dir\": \"input\"},\n        {\"name\": \"push_ready\", \"dir\": \"output\"},\n        {\"name\": \"pull_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"pull_valid\", \"dir\": \"output\"},\n        {\"name\": \"pull_ready\", \"dir\": \"input\"},\n        {\"name\": \"status_req\", \"dir\": \"input\"},\n        {\"name\": \"status_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"status_valid\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Handles SPI communication with the host. Manages push and pull data flows and responds to status requests.\",\n      \"area_budget_um2\": 20000\n    },\n    {\n      \"name\": \"fifo\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"push_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"push_valid\", \"dir\": \"input\"},\n        {\"name\": \"push_ready\", \"dir\": \"output\"},\n        {\"name\": \"pull_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"pull_valid\", \"dir\": \"output\"},\n        {\"name\": \"pull_ready\", \"dir\": \"input\"},\n        {\"name\": \"status\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Stores 16-bit words, allowing data to be pushed in and pulled out. Provides status on the number of entries waiting and free spaces.\",\n      \"area_budget_um2\": 15000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"mem_addr\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "count_en",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Counts up by 1 on each clock cycle if count_en is high. Resets to 0 on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "program_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pc_en",
+         "dir": "input"
+        },
+        {
+         "name": "pc",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the current program address. Loads pc_in on rising clk if pc_en is high. Resets to 0 on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "instruction_fetch",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "instr_word",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "instr_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Fetches the instruction word from program memory at the address pc. Outputs the instruction word on rising clk.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "reg_addr",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "reg_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_en",
+         "dir": "input"
+        },
+        {
+         "name": "reg_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Holds 16 registers. Writes reg_in to the register at reg_addr on rising clk if reg_en is high. Reads the register at reg_addr.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "op",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "op_a",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "op_b",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "alu_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs the operation specified by op on op_a and op_b. Outputs the result on rising clk.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "deadline_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "deadline_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "deadline_en",
+         "dir": "input"
+        },
+        {
+         "name": "deadline",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the deadline value. Loads deadline_in on rising clk if deadline_en is high. Resets to 0 on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "pin_control",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uio_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "set_pin",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "oe_pin",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Controls the output and tri-state enable of pins based on set_pin and oe_pin. Reads ui_in and uio_in.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "host_interface",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "data_out",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "data_in_en",
+         "dir": "input"
+        },
+        {
+         "name": "data_out_en",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_full",
+         "dir": "output"
+        },
+        {
+         "name": "fifo_empty",
+         "dir": "output"
+        },
+        {
+         "name": "running",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Handles SPI communication with the host. Manages input and output FIFOs. Indicates FIFO status and running state.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "control_unit",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "pc_in",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "pc_en",
+         "dir": "output"
+        },
+        {
+         "name": "reg_addr",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "reg_in",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "reg_en",
+         "dir": "output"
+        },
+        {
+         "name": "op",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "op_a",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "op_b",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "alu_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "set_pin",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "oe_pin",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "deadline_in",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "deadline_en",
+         "dir": "output"
+        },
+        {
+         "name": "count_en",
+         "dir": "output"
+        },
+        {
+         "name": "wait_pin",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "wait_level",
+         "dir": "output"
+        },
+        {
+         "name": "pull_en",
+         "dir": "output"
+        },
+        {
+         "name": "push_en",
+         "dir": "output"
+        },
+        {
+         "name": "push_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "data_in_en",
+         "dir": "output"
+        },
+        {
+         "name": "data_out_en",
+         "dir": "output"
+        },
+        {
+         "name": "running",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Decodes instructions and controls the execution flow. Generates control signals for other modules.",
+       "area_budget_um2": 5000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "mem_addr",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      }
+     ]
+    },
+    "cost": 1000006.0,
+    "ok": false,
+    "feedback": "instance program_memory, port we: 'load_we' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port addr: 'mem_addr' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port wdata: 'load_data' is not a declared net, a slice of one or a sized constant\ninstance host_interface_i, port uo_out: port is 1 bits but uo_out is 8\ninstance host_interface_i, port data_in: input is not connected, and no output or net is named data_in\ninstance control_unit_i, port data_in: input is not connected, and no output or net is named data_in",
+    "id": "blocks1",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"count_en\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Counts up by 1 on each clock cycle if count_en is high. Resets to 0 on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"program_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pc_en\", \"dir\": \"input\"},\n        {\"name\": \"pc\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the current program address. Loads pc_in on rising clk if pc_en is high. Resets to 0 on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"instruction_fetch\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"instr_word\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"instr_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Fetches the instruction word from program memory at the address pc. Outputs the instruction word on rising clk.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"reg_addr\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"reg_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_en\", \"dir\": \"input\"},\n        {\"name\": \"reg_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Holds 16 registers. Writes reg_in to the register at reg_addr on rising clk if reg_en is high. Reads the register at reg_addr.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"op\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"op_a\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"op_b\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"alu_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs the operation specified by op on op_a and op_b. Outputs the result on rising clk.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"deadline_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"deadline_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"deadline_en\", \"dir\": \"input\"},\n        {\"name\": \"deadline\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the deadline value. Loads deadline_in on rising clk if deadline_en is high. Resets to 0 on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"pin_control\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uio_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"set_pin\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"oe_pin\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Controls the output and tri-state enable of pins based on set_pin and oe_pin. Reads ui_in and uio_in.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"host_interface\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"data_out\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"data_in_en\", \"dir\": \"input\"},\n        {\"name\": \"data_out_en\", \"dir\": \"input\"},\n        {\"name\": \"fifo_full\", \"dir\": \"output\"},\n        {\"name\": \"fifo_empty\", \"dir\": \"output\"},\n        {\"name\": \"running\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Handles SPI communication with the host. Manages input and output FIFOs. Indicates FIFO status and running state.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"control_unit\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"pc_in\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"pc_en\", \"dir\": \"output\"},\n        {\"name\": \"reg_addr\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"reg_in\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"reg_en\", \"dir\": \"output\"},\n        {\"name\": \"op\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"op_a\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"op_b\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"alu_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"set_pin\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"oe_pin\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"deadline_in\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"deadline_en\", \"dir\": \"output\"},\n        {\"name\": \"count_en\", \"dir\": \"output\"},\n        {\"name\": \"wait_pin\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"wait_level\", \"dir\": \"output\"},\n        {\"name\": \"pull_en\", \"dir\": \"output\"},\n        {\"name\": \"push_en\", \"dir\": \"output\"},\n        {\"name\": \"push_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"data_in_en\", \"dir\": \"output\"},\n        {\"name\": \"data_out_en\", \"dir\": \"output\"},\n        {\"name\": \"running\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Decodes instructions and controls the execution flow. Generates control signals for other modules.\",\n      \"area_budget_um2\": 5000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"mem_addr\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "count_en",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Counts clock cycles when count_en is high, resets to 0 on rst_n low. Output is count.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "program_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_en",
+         "dir": "input"
+        },
+        {
+         "name": "pc_inc",
+         "dir": "input"
+        },
+        {
+         "name": "jump_addr",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "jump",
+         "dir": "input"
+        },
+        {
+         "name": "pc",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the program counter value, increments on pc_inc or sets to jump_addr on jump, resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "reg_addr",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "reg_write",
+         "dir": "input"
+        },
+        {
+         "name": "reg_data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores 16-bit values in 16 registers, writes on reg_write, reads from reg_addr.",
+       "area_budget_um2": 15000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "op",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "a",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "b",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "result",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs arithmetic and logical operations on a and b based on op, outputs result.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "instruction_decoder",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr_word",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "decoded_op",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "decoded_operand1",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "decoded_operand2",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "decoded_operand3",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Decodes 16-bit instruction word into opcode and operands.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "pin_control",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "set_pin",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "oe_pin",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Controls output enable and sets pin values, reads ui_in, drives uo_out, uio_out, uio_oe.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "host_spi_interface",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "sck",
+         "dir": "input"
+        },
+        {
+         "name": "cs_n",
+         "dir": "input"
+        },
+        {
+         "name": "mosi",
+         "dir": "input"
+        },
+        {
+         "name": "miso",
+         "dir": "output"
+        },
+        {
+         "name": "command",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "channel",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "data_in",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "data_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "data_out_valid",
+         "dir": "output"
+        },
+        {
+         "name": "data_in_ready",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Handles SPI communication with the host, decodes commands, manages data FIFOs.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "fifo_input",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "data_in_valid",
+         "dir": "input"
+        },
+        {
+         "name": "data_out",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "data_out_ready",
+         "dir": "output"
+        },
+        {
+         "name": "full",
+         "dir": "output"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 4
+        }
+       ],
+       "behavior": "Stores incoming data in a FIFO, signals when full and provides data count.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "fifo_output",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "data_in_ready",
+         "dir": "output"
+        },
+        {
+         "name": "data_out",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "data_out_valid",
+         "dir": "input"
+        },
+        {
+         "name": "empty",
+         "dir": "output"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 4
+        }
+       ],
+       "behavior": "Buffers outgoing data in a FIFO, signals when empty and provides data count.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "status_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "running",
+         "dir": "input"
+        },
+        {
+         "name": "output_count",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "input_free",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "status",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Holds status information, including running state and FIFO counts, outputs 16-bit status.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "control_unit",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "decoded_op",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "decoded_operand1",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "decoded_operand2",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "decoded_operand3",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "pc_en",
+         "dir": "output"
+        },
+        {
+         "name": "pc_inc",
+         "dir": "output"
+        },
+        {
+         "name": "jump_addr",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "jump",
+         "dir": "output"
+        },
+        {
+         "name": "set_pin",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "oe_pin",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "reg_addr",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "reg_write",
+         "dir": "output"
+        },
+        {
+         "name": "alu_op",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "alu_a",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "alu_b",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "count_en",
+         "dir": "output"
+        },
+        {
+         "name": "wait_en",
+         "dir": "output"
+        },
+        {
+         "name": "wait_pin",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "wait_level",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "pull_en",
+         "dir": "output"
+        },
+        {
+         "name": "push_en",
+         "dir": "output"
+        },
+        {
+         "name": "push_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "data_in_ready",
+         "dir": "input"
+        },
+        {
+         "name": "data_out_valid",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_in_full",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_out_empty",
+         "dir": "input"
+        },
+        {
+         "name": "wait_met",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Generates control signals based on decoded instructions and current state, manages program flow and I/O.",
+       "area_budget_um2": 10000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "mem_addr",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      }
+     ]
+    },
+    "cost": 1000025.0,
+    "ok": false,
+    "feedback": "module instruction_decoder: behavior is too short to build or test from\ninstance program_memory, port we: 'load_we' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port addr: 'mem_addr' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port wdata: 'load_data' is not a declared net, a slice of one or a sized constant\ninstance register_file_i, port reg_data_in: input is not connected, and no output or net is named reg_data_in\ninstance alu_i, port op: input is not connected, and no output or net is named op\ninstance alu_i, port a: input is not connected, and no output or net is named a\ninstance alu_i, port b: input is not connected, and no output or net is named b\ninstance host_spi_interface_i, port sck: input is not connected, and no output or net is named sck\ninstance host_spi_interface_i, port cs_n: input is not connected, and no output or net is named cs_n\ninstance host_spi_interface_i, port mosi: input is not connected, and no output or net is named mosi\ninstance fifo_input_i, port data_in_valid: input is not connected, and no output or net is named data_in_valid\ninstance fifo_input_i, port count: port is 4 bits but count is 8\ninstance fifo_output_i, port count: port is 4 bits but count is 8\ninstance status_register_i, port running: input is not connected, and no output or net is named running\ninstance status_register_i, port output_count: input is not connected, and no output or net is named output_count\ninstance status_register_i, port input_free: input is not connected, and no output or net is named input_free\ninstance control_unit_i, port decoded_op: input is not connected, and no output or net is named decoded_op\ninstance control_unit_i, port decoded_operand1: input is not connected, and no output or net is named decoded_operand1\ninstance control_unit_i, port decoded_operand2: input is not connected, and no output or net is named decoded_operand2\ninstance control_unit_i, port decoded_operand3: input is not connected, and no output or net is named decoded_operand3\ninstance control_unit_i, port fifo_in_full: input is not connected, and no output or net is named fifo_in_full\ninstance control_unit_i, port fifo_out_empty: input is not connected, and no output or net is named fifo_out_empty\ninstance control_unit_i, port wait_met: input is not connected, and no output or net is named wait_met\nnet data_out: bits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] have more than one driver",
+    "id": "blocks2",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"count_en\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Counts clock cycles when count_en is high, resets to 0 on rst_n low. Output is count.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"program_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_en\", \"dir\": \"input\"},\n        {\"name\": \"pc_inc\", \"dir\": \"input\"},\n        {\"name\": \"jump_addr\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"jump\", \"dir\": \"input\"},\n        {\"name\": \"pc\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the program counter value, increments on pc_inc or sets to jump_addr on jump, resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"reg_addr\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"reg_write\", \"dir\": \"input\"},\n        {\"name\": \"reg_data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_data_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores 16-bit values in 16 registers, writes on reg_write, reads from reg_addr.\",\n      \"area_budget_um2\": 15000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"op\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"a\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"b\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"result\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs arithmetic and logical operations on a and b based on op, outputs result.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"instruction_decoder\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr_word\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"decoded_op\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"decoded_operand1\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"decoded_operand2\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"decoded_operand3\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Decodes 16-bit instruction word into opcode and operands.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"pin_control\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"set_pin\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"oe_pin\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Controls output enable and sets pin values, reads ui_in, drives uo_out, uio_out, uio_oe.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"host_spi_interface\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"sck\", \"dir\": \"input\"},\n        {\"name\": \"cs_n\", \"dir\": \"input\"},\n        {\"name\": \"mosi\", \"dir\": \"input\"},\n        {\"name\": \"miso\", \"dir\": \"output\"},\n        {\"name\": \"command\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"channel\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"data_in\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"data_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"data_out_valid\", \"dir\": \"output\"},\n        {\"name\": \"data_in_ready\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Handles SPI communication with the host, decodes commands, manages data FIFOs.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"fifo_input\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"data_in_valid\", \"dir\": \"input\"},\n        {\"name\": \"data_out\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"data_out_ready\", \"dir\": \"output\"},\n        {\"name\": \"full\", \"dir\": \"output\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 4}\n      ],\n      \"behavior\": \"Stores incoming data in a FIFO, signals when full and provides data count.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"fifo_output\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"data_in_ready\", \"dir\": \"output\"},\n        {\"name\": \"data_out\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"data_out_valid\", \"dir\": \"input\"},\n        {\"name\": \"empty\", \"dir\": \"output\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 4}\n      ],\n      \"behavior\": \"Buffers outgoing data in a FIFO, signals when empty and provides data count.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"status_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"running\", \"dir\": \"input\"},\n        {\"name\": \"output_count\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"input_free\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"status\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Holds status information, including running state and FIFO counts, outputs 16-bit status.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"control_unit\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"decoded_op\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"decoded_operand1\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"decoded_operand2\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"decoded_operand3\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"pc_en\", \"dir\": \"output\"},\n        {\"name\": \"pc_inc\", \"dir\": \"output\"},\n        {\"name\": \"jump_addr\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"jump\", \"dir\": \"output\"},\n        {\"name\": \"set_pin\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"oe_pin\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"reg_addr\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"reg_write\", \"dir\": \"output\"},\n        {\"name\": \"alu_op\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"alu_a\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"alu_b\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"count_en\", \"dir\": \"output\"},\n        {\"name\": \"wait_en\", \"dir\": \"output\"},\n        {\"name\": \"wait_pin\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"wait_level\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"pull_en\", \"dir\": \"output\"},\n        {\"name\": \"push_en\", \"dir\": \"output\"},\n        {\"name\": \"push_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"data_in_ready\", \"dir\": \"input\"},\n        {\"name\": \"data_out_valid\", \"dir\": \"input\"},\n        {\"name\": \"fifo_in_full\", \"dir\": \"input\"},\n        {\"name\": \"fifo_out_empty\", \"dir\": \"input\"},\n        {\"name\": \"wait_met\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Generates control signals based on decoded instructions and current state, manages program flow and I/O.\",\n      \"area_budget_um2\": 10000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"mem_addr\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "count_en",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Counts clock cycles when count_en is high. Resets to 0 on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "instruction_decoder",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr_word",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "decoded_instr",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Decodes 16-bit instruction words into control signals for the execution unit.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "write_en",
+         "dir": "input"
+        },
+        {
+         "name": "write_addr",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "write_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "read_addr",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "read_data",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores 16 16-bit registers. Reads and writes are based on provided addresses.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "op",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "operand1",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "operand2",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "result",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs arithmetic and logic operations based on the op code.",
+       "area_budget_um2": 2000
+      },
+      {
+       "name": "instruction_executor",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "decoded_instr",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "alu_result",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "read_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "write_en",
+         "dir": "output"
+        },
+        {
+         "name": "write_addr",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "write_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "read_addr",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "op",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "operand1",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "operand2",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "count_en",
+         "dir": "output"
+        },
+        {
+         "name": "wait_en",
+         "dir": "output"
+        },
+        {
+         "name": "wait_pin",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "wait_level",
+         "dir": "output"
+        },
+        {
+         "name": "pull_en",
+         "dir": "output"
+        },
+        {
+         "name": "push_en",
+         "dir": "output"
+        },
+        {
+         "name": "push_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "done",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Executes decoded instructions, managing register file, ALU, and I/O operations.",
+       "area_budget_um2": 15000
+      },
+      {
+       "name": "wait_module",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "wait_en",
+         "dir": "input"
+        },
+        {
+         "name": "wait_pin",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "wait_level",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "done",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Waits until a specified pin reaches the desired level, then signals completion.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "host_link",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "load_we",
+         "dir": "output"
+        },
+        {
+         "name": "load_addr",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "load_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "pop_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "pop_ready",
+         "dir": "output"
+        },
+        {
+         "name": "push_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "push_valid",
+         "dir": "input"
+        },
+        {
+         "name": "push_done",
+         "dir": "output"
+        },
+        {
+         "name": "status",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Handles SPI communication with the host for loading programs, pushing data, and reporting status.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "fifo",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "push_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "push_valid",
+         "dir": "input"
+        },
+        {
+         "name": "push_ready",
+         "dir": "output"
+        },
+        {
+         "name": "pop_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "pop_valid",
+         "dir": "output"
+        },
+        {
+         "name": "pop_ready",
+         "dir": "input"
+        },
+        {
+         "name": "status",
+         "dir": "output",
+         "width": 4
+        }
+       ],
+       "behavior": "Manages input and output FIFOs for data communication with the host.",
+       "area_budget_um2": 10000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "load_addr",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      },
+      {
+       "name": "input_fifo",
+       "module": "fifo",
+       "connect": {
+        "push_data": "push_data",
+        "push_valid": "push_en",
+        "pop_data": "read_data",
+        "pop_ready": "pull_en",
+        "status": "status_in"
+       }
+      },
+      {
+       "name": "output_fifo",
+       "module": "fifo",
+       "connect": {
+        "push_data": "push_data",
+        "push_valid": "push_en",
+        "pop_data": "pop_data",
+        "pop_ready": "pop_ready",
+        "status": "status_out"
+       }
+      }
+     ]
+    },
+    "cost": 1000008.0,
+    "ok": false,
+    "feedback": "instance instruction_executor_i, port alu_result: input is not connected, and no output or net is named alu_result\ninstance host_link_i, port uo_out: port is 1 bits but uo_out is 8\ninstance host_link_i, port push_valid: input is not connected, and no output or net is named push_valid\nnet uio_out: bits [0, 1, 2, 3, 4, 5, 6, 7] are used but nothing drives them\nnet push_ready: bits [0] have more than one driver\nnet read_data: bits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] have more than one driver\nnet pop_valid: bits [0] have more than one driver\nnet done: bits [0] have more than one driver",
+    "id": "blocks3",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"count_en\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Counts clock cycles when count_en is high. Resets to 0 on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"instruction_decoder\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr_word\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"decoded_instr\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Decodes 16-bit instruction words into control signals for the execution unit.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"write_en\", \"dir\": \"input\"},\n        {\"name\": \"write_addr\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"write_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"read_addr\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"read_data\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores 16 16-bit registers. Reads and writes are based on provided addresses.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"op\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"operand1\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"operand2\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"result\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs arithmetic and logic operations based on the op code.\",\n      \"area_budget_um2\": 2000\n    },\n    {\n      \"name\": \"instruction_executor\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"decoded_instr\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"alu_result\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"read_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"write_en\", \"dir\": \"output\"},\n        {\"name\": \"write_addr\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"write_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"read_addr\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"op\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"operand1\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"operand2\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"count_en\", \"dir\": \"output\"},\n        {\"name\": \"wait_en\", \"dir\": \"output\"},\n        {\"name\": \"wait_pin\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"wait_level\", \"dir\": \"output\"},\n        {\"name\": \"pull_en\", \"dir\": \"output\"},\n        {\"name\": \"push_en\", \"dir\": \"output\"},\n        {\"name\": \"push_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"done\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Executes decoded instructions, managing register file, ALU, and I/O operations.\",\n      \"area_budget_um2\": 15000\n    },\n    {\n      \"name\": \"wait_module\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"wait_en\", \"dir\": \"input\"},\n        {\"name\": \"wait_pin\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"wait_level\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"done\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Waits until a specified pin reaches the desired level, then signals completion.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"host_link\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"load_we\", \"dir\": \"output\"},\n        {\"name\": \"load_addr\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"load_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"pop_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"pop_ready\", \"dir\": \"output\"},\n        {\"name\": \"push_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"push_valid\", \"dir\": \"input\"},\n        {\"name\": \"push_done\", \"dir\": \"output\"},\n        {\"name\": \"status\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Handles SPI communication with the host for loading programs, pushing data, and reporting status.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"fifo\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"push_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"push_valid\", \"dir\": \"input\"},\n        {\"name\": \"push_ready\", \"dir\": \"output\"},\n        {\"name\": \"pop_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"pop_valid\", \"dir\": \"output\"},\n        {\"name\": \"pop_ready\", \"dir\": \"input\"},\n        {\"name\": \"status\", \"dir\": \"output\", \"width\": 4}\n      ],\n      \"behavior\": \"Manages input and output FIFOs for data communication with the host.\",\n      \"area_budget_um2\": 10000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"load_addr\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    },\n    {\n      \"name\": \"input_fifo\",\n      \"module\": \"fifo\",\n      \"connect\": {\n        \"push_data\": \"push_data\",\n        \"push_valid\": \"push_en\",\n        \"pop_data\": \"read_data\",\n        \"pop_ready\": \"pull_en\",\n        \"status\": \"status_in\"\n      }\n    },\n    {\n      \"name\": \"output_fifo\",\n      \"module\": \"fifo\",\n      \"connect\": {\n        \"push_data\": \"push_data\",\n        \"push_valid\": \"push_en\",\n        \"pop_data\": \"pop_data\",\n        \"pop_ready\": \"pop_ready\",\n        \"status\": \"status_out\"\n      }\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "program_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_en",
+         "dir": "input"
+        },
+        {
+         "name": "pc_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pc_out",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the current program counter value. Increments on rising edge of clk if pc_en is high. Loads pc_in on reset or when specified.",
+       "area_budget_um2": 1500
+      },
+      {
+       "name": "instruction_fetch",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_out",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "instr_word",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "decoded_instr",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Fetches the instruction word from the SRAM based on the program counter value. Outputs the decoded instruction.",
+       "area_budget_um2": 1000
+      },
+      {
+       "name": "instruction_decoder",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "decoded_instr",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "control_signals",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Decodes the fetched instruction into control signals for the ALU, register file, and other components.",
+       "area_budget_um2": 1500
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "control_signals",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "alu_result",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Holds the 16-bit register values. Reads and writes based on the control signals and ALU result.",
+       "area_budget_um2": 2000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "control_signals",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "alu_result",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs arithmetic and logical operations based on the control signals and register data.",
+       "area_budget_um2": 2500
+      },
+      {
+       "name": "io_control",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "control_signals",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uio_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Controls the input/output pins based on the control signals and register data.",
+       "area_budget_um2": 2000
+      },
+      {
+       "name": "deadline_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "control_signals",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "deadline_met",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Counts down to the deadline and signals when the deadline is met based on the control signals and register data.",
+       "area_budget_um2": 1500
+      },
+      {
+       "name": "host_interface",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "fifo_in_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "fifo_out_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "fifo_in_full",
+         "dir": "output"
+        },
+        {
+         "name": "fifo_out_empty",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Handles SPI communication with the host, manages input and output FIFOs, and provides status.",
+       "area_budget_um2": 3000
+      },
+      {
+       "name": "fifo_in",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_in_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "fifo_in_full",
+         "dir": "output"
+        },
+        {
+         "name": "fifo_in_pop",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_in_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores incoming data from the host. Provides data upon request and indicates when full.",
+       "area_budget_um2": 2000
+      },
+      {
+       "name": "fifo_out",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_out_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "fifo_out_empty",
+         "dir": "output"
+        },
+        {
+         "name": "fifo_out_push",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_out_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores outgoing data for the host. Provides data for transmission and indicates when empty.",
+       "area_budget_um2": 2000
+      },
+      {
+       "name": "custom_instructions",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "control_signals",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "custom_result",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Implements custom instructions like out_lsb and adv_out_lsb_fixed, providing their results.",
+       "area_budget_um2": 2000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "pc_out",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      }
+     ]
+    },
+    "cost": 1000011.0,
+    "ok": false,
+    "feedback": "instance program_memory, port we: 'load_we' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port wdata: 'load_data' is not a declared net, a slice of one or a sized constant\ninstance program_counter_i, port pc_en: input is not connected, and no output or net is named pc_en\ninstance program_counter_i, port pc_in: input is not connected, and no output or net is named pc_in\ninstance host_interface_i, port fifo_in_data: input is not connected, and no output or net is named fifo_in_data\ninstance fifo_in_i, port fifo_in_data: input is not connected, and no output or net is named fifo_in_data\ninstance fifo_in_i, port fifo_in_pop: input is not connected, and no output or net is named fifo_in_pop\ninstance fifo_out_i, port fifo_out_push: input is not connected, and no output or net is named fifo_out_push\nnet uo_out: bits [0, 1, 2, 3, 4, 5, 6, 7] have more than one driver\nnet fifo_in_full: bits [0] have more than one driver\nnet fifo_out_empty: bits [0] have more than one driver",
+    "id": "blocks4",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"program_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_en\", \"dir\": \"input\"},\n        {\"name\": \"pc_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pc_out\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the current program counter value. Increments on rising edge of clk if pc_en is high. Loads pc_in on reset or when specified.\",\n      \"area_budget_um2\": 1500\n    },\n    {\n      \"name\": \"instruction_fetch\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_out\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"instr_word\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"decoded_instr\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Fetches the instruction word from the SRAM based on the program counter value. Outputs the decoded instruction.\",\n      \"area_budget_um2\": 1000\n    },\n    {\n      \"name\": \"instruction_decoder\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"decoded_instr\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"control_signals\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Decodes the fetched instruction into control signals for the ALU, register file, and other components.\",\n      \"area_budget_um2\": 1500\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"control_signals\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"alu_result\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_data_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Holds the 16-bit register values. Reads and writes based on the control signals and ALU result.\",\n      \"area_budget_um2\": 2000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"control_signals\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_data_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"alu_result\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs arithmetic and logical operations based on the control signals and register data.\",\n      \"area_budget_um2\": 2500\n    },\n    {\n      \"name\": \"io_control\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"control_signals\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_data_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uio_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Controls the input/output pins based on the control signals and register data.\",\n      \"area_budget_um2\": 2000\n    },\n    {\n      \"name\": \"deadline_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"control_signals\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_data_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"deadline_met\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Counts down to the deadline and signals when the deadline is met based on the control signals and register data.\",\n      \"area_budget_um2\": 1500\n    },\n    {\n      \"name\": \"host_interface\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"fifo_in_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"fifo_out_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"fifo_in_full\", \"dir\": \"output\"},\n        {\"name\": \"fifo_out_empty\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Handles SPI communication with the host, manages input and output FIFOs, and provides status.\",\n      \"area_budget_um2\": 3000\n    },\n    {\n      \"name\": \"fifo_in\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"fifo_in_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"fifo_in_full\", \"dir\": \"output\"},\n        {\"name\": \"fifo_in_pop\", \"dir\": \"input\"},\n        {\"name\": \"fifo_in_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores incoming data from the host. Provides data upon request and indicates when full.\",\n      \"area_budget_um2\": 2000\n    },\n    {\n      \"name\": \"fifo_out\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"fifo_out_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"fifo_out_empty\", \"dir\": \"output\"},\n        {\"name\": \"fifo_out_push\", \"dir\": \"input\"},\n        {\"name\": \"fifo_out_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores outgoing data for the host. Provides data for transmission and indicates when empty.\",\n      \"area_budget_um2\": 2000\n    },\n    {\n      \"name\": \"custom_instructions\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"control_signals\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_data_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"custom_result\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Implements custom instructions like out_lsb and adv_out_lsb_fixed, providing their results.\",\n      \"area_budget_um2\": 2000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"pc_out\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "count_en",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Counts up on each clk rising edge when count_en is high. Resets to 0 on rst_n low. Outputs the count.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "program_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_inc",
+         "dir": "input"
+        },
+        {
+         "name": "pc_load",
+         "dir": "input"
+        },
+        {
+         "name": "pc_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pc_out",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the current program counter value. Increments on pc_inc and loads a new value on pc_load. Resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "instruction_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ir_load",
+         "dir": "input"
+        },
+        {
+         "name": "ir_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "ir_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores an instruction. Loads a new instruction on ir_load. Resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "rf_we",
+         "dir": "input"
+        },
+        {
+         "name": "rf_addr",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "rf_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "rf_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Holds 16 16-bit registers. Writes a new value to a register on rf_we. Reads from the selected register.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "alu_op",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "alu_in1",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "alu_in2",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "alu_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs arithmetic and logic operations on two inputs. Outputs the result.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "decoder",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "control_signals",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Decodes an instruction into control signals for other modules.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "input_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ir_load",
+         "dir": "input"
+        },
+        {
+         "name": "ir_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "ir_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores an input value. Loads a new value on ir_load. Resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "output_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "or_load",
+         "dir": "input"
+        },
+        {
+         "name": "or_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "or_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Holds an output value. Loads a new value on or_load. Resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "fifo",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_wr",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_rd",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "fifo_out",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "fifo_full",
+         "dir": "output"
+        },
+        {
+         "name": "fifo_empty",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Implements a FIFO buffer. Writes data on fifo_wr and reads on fifo_rd. Indicates full and empty states.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "host_interface",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "host_data_in",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "host_data_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "host_data_valid",
+         "dir": "output"
+        },
+        {
+         "name": "host_ready",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Handles SPI communication with the host. Manages data transfer and synchronization.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "control_unit",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "control_signals",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "pc_inc",
+         "dir": "output"
+        },
+        {
+         "name": "pc_load",
+         "dir": "output"
+        },
+        {
+         "name": "pc_in",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "ir_load",
+         "dir": "output"
+        },
+        {
+         "name": "rf_we",
+         "dir": "output"
+        },
+        {
+         "name": "rf_addr",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "alu_op",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "host_data_valid",
+         "dir": "output"
+        },
+        {
+         "name": "host_ready",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Generates control signals based on decoded instructions. Manages program flow and data operations.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "state_machine",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "state_in",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "state_out",
+         "dir": "output",
+         "width": 4
+        },
+        {
+         "name": "control_signals",
+         "dir": "input",
+         "width": 16
+        }
+       ],
+       "behavior": "Manages the state of the processor based on control signals and current state.",
+       "area_budget_um2": 5000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "mem_addr",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      },
+      {
+       "name": "rf_0",
+       "module": "register_file",
+       "connect": {
+        "clk": "clk",
+        "rst_n": "rst_n",
+        "rf_we": "rf_we_0",
+        "rf_addr": "rf_addr_0",
+        "rf_in": "rf_in_0",
+        "rf_out": "rf_out_0"
+       }
+      },
+      {
+       "name": "rf_1",
+       "module": "register_file",
+       "connect": {
+        "clk": "clk",
+        "rst_n": "rst_n",
+        "rf_we": "rf_we_1",
+        "rf_addr": "rf_addr_1",
+        "rf_in": "rf_in_1",
+        "rf_out": "rf_out_1"
+       }
+      },
+      {
+       "name": "fifo_in_0",
+       "module": "fifo",
+       "connect": {
+        "clk": "clk",
+        "rst_n": "rst_n",
+        "fifo_wr": "fifo_wr_in_0",
+        "fifo_rd": "fifo_rd_in_0",
+        "fifo_in": "fifo_in_data_0",
+        "fifo_out": "fifo_out_data_0",
+        "fifo_full": "fifo_full_in_0",
+        "fifo_empty": "fifo_empty_in_0"
+       }
+      },
+      {
+       "name": "fifo_out_0",
+       "module": "fifo",
+       "connect": {
+        "clk": "clk",
+        "rst_n": "rst_n",
+        "fifo_wr": "fifo_wr_out_0",
+        "fifo_rd": "fifo_rd_out_0",
+        "fifo_in": "fifo_in_data_0",
+        "fifo_out": "fifo_out_data_0",
+        "fifo_full": "fifo_full_out_0",
+        "fifo_empty": "fifo_empty_out_0"
+       }
+      }
+     ]
+    },
+    "cost": 1000030.0,
+    "ok": false,
+    "feedback": "instance program_memory, port we: 'load_we' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port addr: 'mem_addr' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port wdata: 'load_data' is not a declared net, a slice of one or a sized constant\ninstance rf_0, port rf_we: 'rf_we_0' is not a declared net, a slice of one or a sized constant\ninstance rf_0, port rf_addr: 'rf_addr_0' is not a declared net, a slice of one or a sized constant\ninstance rf_0, port rf_in: 'rf_in_0' is not a declared net, a slice of one or a sized constant\ninstance rf_1, port rf_we: 'rf_we_1' is not a declared net, a slice of one or a sized constant\ninstance rf_1, port rf_addr: 'rf_addr_1' is not a declared net, a slice of one or a sized constant\ninstance rf_1, port rf_in: 'rf_in_1' is not a declared net, a slice of one or a sized constant\ninstance fifo_in_0, port fifo_wr: 'fifo_wr_in_0' is not a declared net, a slice of one or a sized constant\ninstance fifo_in_0, port fifo_rd: 'fifo_rd_in_0' is not a declared net, a slice of one or a sized constant\ninstance fifo_in_0, port fifo_in: 'fifo_in_data_0' is not a declared net, a slice of one or a sized constant\ninstance fifo_out_0, port fifo_wr: 'fifo_wr_out_0' is not a declared net, a slice of one or a sized constant\ninstance fifo_out_0, port fifo_rd: 'fifo_rd_out_0' is not a declared net, a slice of one or a sized constant\ninstance fifo_out_0, port fifo_in: 'fifo_in_data_0' is not a declared net, a slice of one or a sized constant\ninstance counter_i, port count_en: input is not connected, and no output or net is named count_en\ninstance instruction_register_i, port ir_in: input is not connected, and no output or net is named ir_in\ninstance alu_i, port alu_in1: input is not connected, and no output or net is named alu_in1\ninstance alu_i, port alu_in2: input is not connected, and no output or net is named alu_in2\ninstance decoder_i, port instr: input is not connected, and no output or net is named instr\ninstance input_register_i, port ir_in: input is not connected, and no output or net is named ir_in\ninstance output_register_i, port or_load: input is not connected, and no output or net is named or_load\ninstance output_register_i, port or_in: input is not connected, and no output or net is named or_in\ninstance host_interface_i, port host_data_out: input is not connected, and no output or net is named host_data_out\ninstance host_interface_i, port host_ready: input is not connected, and no output or net is named host_ready\ninstance control_unit_i, port host_ready: input is not connected, and no output or net is named host_ready\ninstance state_machine_i, port state_in: input is not connected, and no output or net is named state_in\nnet fifo_out_data_0: bits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] have more than one driver\nnet ir_out: bits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] have more than one driver\nnet host_data_valid: bits [0] have more than one driver",
+    "id": "blocks5",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"count_en\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Counts up on each clk rising edge when count_en is high. Resets to 0 on rst_n low. Outputs the count.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"program_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_inc\", \"dir\": \"input\"},\n        {\"name\": \"pc_load\", \"dir\": \"input\"},\n        {\"name\": \"pc_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pc_out\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the current program counter value. Increments on pc_inc and loads a new value on pc_load. Resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"instruction_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ir_load\", \"dir\": \"input\"},\n        {\"name\": \"ir_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"ir_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores an instruction. Loads a new instruction on ir_load. Resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"rf_we\", \"dir\": \"input\"},\n        {\"name\": \"rf_addr\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"rf_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"rf_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Holds 16 16-bit registers. Writes a new value to a register on rf_we. Reads from the selected register.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"alu_op\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"alu_in1\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"alu_in2\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"alu_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs arithmetic and logic operations on two inputs. Outputs the result.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"decoder\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"control_signals\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Decodes an instruction into control signals for other modules.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"input_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ir_load\", \"dir\": \"input\"},\n        {\"name\": \"ir_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"ir_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores an input value. Loads a new value on ir_load. Resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"output_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"or_load\", \"dir\": \"input\"},\n        {\"name\": \"or_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"or_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Holds an output value. Loads a new value on or_load. Resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"fifo\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"fifo_wr\", \"dir\": \"input\"},\n        {\"name\": \"fifo_rd\", \"dir\": \"input\"},\n        {\"name\": \"fifo_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"fifo_out\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"fifo_full\", \"dir\": \"output\"},\n        {\"name\": \"fifo_empty\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Implements a FIFO buffer. Writes data on fifo_wr and reads on fifo_rd. Indicates full and empty states.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"host_interface\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"host_data_in\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"host_data_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"host_data_valid\", \"dir\": \"output\"},\n        {\"name\": \"host_ready\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Handles SPI communication with the host. Manages data transfer and synchronization.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"control_unit\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"control_signals\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"pc_inc\", \"dir\": \"output\"},\n        {\"name\": \"pc_load\", \"dir\": \"output\"},\n        {\"name\": \"pc_in\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"ir_load\", \"dir\": \"output\"},\n        {\"name\": \"rf_we\", \"dir\": \"output\"},\n        {\"name\": \"rf_addr\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"alu_op\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"host_data_valid\", \"dir\": \"output\"},\n        {\"name\": \"host_ready\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Generates control signals based on decoded instructions. Manages program flow and data operations.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"state_machine\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"state_in\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"state_out\", \"dir\": \"output\", \"width\": 4},\n        {\"name\": \"control_signals\", \"dir\": \"input\", \"width\": 16}\n      ],\n      \"behavior\": \"Manages the state of the processor based on control signals and current state.\",\n      \"area_budget_um2\": 5000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"mem_addr\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    },\n    {\n      \"name\": \"rf_0\",\n      \"module\": \"register_file\",\n      \"connect\": {\n        \"clk\": \"clk\",\n        \"rst_n\": \"rst_n\",\n        \"rf_we\": \"rf_we_0\",\n        \"rf_addr\": \"rf_addr_0\",\n        \"rf_in\": \"rf_in_0\",\n        \"rf_out\": \"rf_out_0\"\n      }\n    },\n    {\n      \"name\": \"rf_1\",\n      \"module\": \"register_file\",\n      \"connect\": {\n        \"clk\": \"clk\",\n        \"rst_n\": \"rst_n\",\n        \"rf_we\": \"rf_we_1\",\n        \"rf_addr\": \"rf_addr_1\",\n        \"rf_in\": \"rf_in_1\",\n        \"rf_out\": \"rf_out_1\"\n      }\n    },\n    {\n      \"name\": \"fifo_in_0\",\n      \"module\": \"fifo\",\n      \"connect\": {\n        \"clk\": \"clk\",\n        \"rst_n\": \"rst_n\",\n        \"fifo_wr\": \"fifo_wr_in_0\",\n        \"fifo_rd\": \"fifo_rd_in_0\",\n        \"fifo_in\": \"fifo_in_data_0\",\n        \"fifo_out\": \"fifo_out_data_0\",\n        \"fifo_full\": \"fifo_full_in_0\",\n        \"fifo_empty\": \"fifo_empty_in_0\"\n      }\n    },\n    {\n      \"name\": \"fifo_out_0\",\n      \"module\": \"fifo\",\n      \"connect\": {\n        \"clk\": \"clk\",\n        \"rst_n\": \"rst_n\",\n        \"fifo_wr\": \"fifo_wr_out_0\",\n        \"fifo_rd\": \"fifo_rd_out_0\",\n        \"fifo_in\": \"fifo_in_data_0\",\n        \"fifo_out\": \"fifo_out_data_0\",\n        \"fifo_full\": \"fifo_full_out_0\",\n        \"fifo_empty\": \"fifo_empty_out_0\"\n      }\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "count_en",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Counts clock cycles when count_en is high, resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "program_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pc_out",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the current instruction address, updates on clock rising edge, resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "instruction_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "instr_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Stores the current instruction, updates on clock rising edge, resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "reg_addr",
+         "dir": "input",
+         "width": 4
+        },
+        {
+         "name": "reg_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_write",
+         "dir": "input"
+        },
+        {
+         "name": "reg_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Holds 16-bit values for 16 registers, writes to selected register when reg_write high.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "a",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "b",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "op",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "result",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs arithmetic and logical operations on inputs a and b based on op code.",
+       "area_budget_um2": 7800
+      },
+      {
+       "name": "deadline_register",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "deadline_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "deadline_out",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Stores the current deadline, updates on clock rising edge, resets on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "pin_driver",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pin_addr",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "pin_data",
+         "dir": "input",
+         "width": 1
+        },
+        {
+         "name": "pin_oe",
+         "dir": "input",
+         "width": 1
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Drives or releases pins based on pin_data and pin_oe, outputs to uo_out and uio_oe.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "pin_monitor",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pin_addr",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pin_data",
+         "dir": "output",
+         "width": 1
+        }
+       ],
+       "behavior": "Monitors the state of the input pins, outputs pin_data for the selected pin.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "fifo",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "push_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "push_en",
+         "dir": "input"
+        },
+        {
+         "name": "pop_en",
+         "dir": "input"
+        },
+        {
+         "name": "pop_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "empty",
+         "dir": "output"
+        },
+        {
+         "name": "full",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Handles data storage and retrieval, supports push and pop operations with status flags.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "host_interface",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "push_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "push_en",
+         "dir": "output"
+        },
+        {
+         "name": "pop_en",
+         "dir": "output"
+        },
+        {
+         "name": "pop_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "empty",
+         "dir": "input"
+        },
+        {
+         "name": "full",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Handles communication with the host over SPI, manages push and pop operations.",
+       "area_budget_um2": 10000
+      },
+      {
+       "name": "control_unit",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "pc_in",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "pc_out",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "count_en",
+         "dir": "output"
+        },
+        {
+         "name": "count",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "deadline_in",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "deadline_out",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "push_en",
+         "dir": "output"
+        },
+        {
+         "name": "pop_en",
+         "dir": "output"
+        },
+        {
+         "name": "pin_addr",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "pin_data",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "pin_oe",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "pin_mon",
+         "dir": "input",
+         "width": 1
+        },
+        {
+         "name": "empty",
+         "dir": "input"
+        },
+        {
+         "name": "full",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Decodes instructions and generates control signals for other modules.",
+       "area_budget_um2": 10000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "mem_addr",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      }
+     ]
+    },
+    "cost": 1000017.0,
+    "ok": false,
+    "feedback": "instance program_memory, port we: 'load_we' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port addr: 'mem_addr' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port wdata: 'load_data' is not a declared net, a slice of one or a sized constant\ninstance instruction_register_i, port instr_in: input is not connected, and no output or net is named instr_in\ninstance register_file_i, port reg_addr: input is not connected, and no output or net is named reg_addr\ninstance register_file_i, port reg_in: input is not connected, and no output or net is named reg_in\ninstance register_file_i, port reg_write: input is not connected, and no output or net is named reg_write\ninstance alu_i, port a: input is not connected, and no output or net is named a\ninstance alu_i, port b: input is not connected, and no output or net is named b\ninstance alu_i, port op: input is not connected, and no output or net is named op\ninstance host_interface_i, port uo_out: port is 1 bits but uo_out is 8\ninstance control_unit_i, port instr: input is not connected, and no output or net is named instr\ninstance control_unit_i, port pin_mon: input is not connected, and no output or net is named pin_mon\nnet uio_out: bits [0, 1, 2, 3, 4, 5, 6, 7] are used but nothing drives them\nnet pin_data: bits [0] have more than one driver\nnet push_en: bits [0] have more than one driver\nnet pop_en: bits [0] have more than one driver",
+    "id": "blocks6",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"count_en\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Counts clock cycles when count_en is high, resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"program_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pc_out\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the current instruction address, updates on clock rising edge, resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"instruction_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"instr_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Stores the current instruction, updates on clock rising edge, resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"reg_addr\", \"dir\": \"input\", \"width\": 4},\n        {\"name\": \"reg_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_write\", \"dir\": \"input\"},\n        {\"name\": \"reg_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Holds 16-bit values for 16 registers, writes to selected register when reg_write high.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"a\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"b\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"op\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"result\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs arithmetic and logical operations on inputs a and b based on op code.\",\n      \"area_budget_um2\": 7800\n    },\n    {\n      \"name\": \"deadline_register\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"deadline_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"deadline_out\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Stores the current deadline, updates on clock rising edge, resets on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"pin_driver\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pin_addr\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"pin_data\", \"dir\": \"input\", \"width\": 1},\n        {\"name\": \"pin_oe\", \"dir\": \"input\", \"width\": 1},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Drives or releases pins based on pin_data and pin_oe, outputs to uo_out and uio_oe.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"pin_monitor\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pin_addr\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pin_data\", \"dir\": \"output\", \"width\": 1}\n      ],\n      \"behavior\": \"Monitors the state of the input pins, outputs pin_data for the selected pin.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"fifo\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"push_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"push_en\", \"dir\": \"input\"},\n        {\"name\": \"pop_en\", \"dir\": \"input\"},\n        {\"name\": \"pop_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"empty\", \"dir\": \"output\"},\n        {\"name\": \"full\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Handles data storage and retrieval, supports push and pop operations with status flags.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"host_interface\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"push_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"push_en\", \"dir\": \"output\"},\n        {\"name\": \"pop_en\", \"dir\": \"output\"},\n        {\"name\": \"pop_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"empty\", \"dir\": \"input\"},\n        {\"name\": \"full\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Handles communication with the host over SPI, manages push and pop operations.\",\n      \"area_budget_um2\": 10000\n    },\n    {\n      \"name\": \"control_unit\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"pc_in\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"pc_out\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"count_en\", \"dir\": \"output\"},\n        {\"name\": \"count\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"deadline_in\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"deadline_out\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"push_en\", \"dir\": \"output\"},\n        {\"name\": \"pop_en\", \"dir\": \"output\"},\n        {\"name\": \"pin_addr\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"pin_data\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"pin_oe\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"pin_mon\", \"dir\": \"input\", \"width\": 1},\n        {\"name\": \"empty\", \"dir\": \"input\"},\n        {\"name\": \"full\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Decodes instructions and generates control signals for other modules.\",\n      \"area_budget_um2\": 10000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"mem_addr\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 2,
+    "spec": {
+     "modules": [
+      {
+       "name": "counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "count_en",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Counts up on every rising edge of clk if count_en is high, resets on rst_n low. Outputs an 8-bit count.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "program_counter",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pc_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pc_inc",
+         "dir": "input"
+        },
+        {
+         "name": "pc_out",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Holds the current instruction address. Increments on rising edge of clk if pc_inc is high, loads pc_in on rst_n low.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "instruction_decoder",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "instr_word",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "decoded_instr",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "pc_inc",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Decodes the 16-bit instruction word into a control signal for execution. Sets pc_inc based on the instruction.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "register_file",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "reg_addr",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "reg_data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_write",
+         "dir": "input"
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Holds 8 16-bit registers. Writes reg_data_in to reg_addr on rising edge of clk if reg_write is high, outputs the data from reg_addr.",
+       "area_budget_um2": 7000
+      },
+      {
+       "name": "alu",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "op",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "operand1",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "operand2",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "alu_out",
+         "dir": "output",
+         "width": 16
+        }
+       ],
+       "behavior": "Performs arithmetic and logical operations based on op. Outputs the result of the operation.",
+       "area_budget_um2": 7800
+      },
+      {
+       "name": "pin_driver",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pin_select",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "drive_data",
+         "dir": "input",
+         "width": 1
+        },
+        {
+         "name": "output_enable",
+         "dir": "input",
+         "width": 1
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_out",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "uio_oe",
+         "dir": "output",
+         "width": 8
+        }
+       ],
+       "behavior": "Drives the selected pin with drive_data if output_enable is high. Controls the bidirectional pins.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "pin_reader",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "pin_select",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "uio_in",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pin_data",
+         "dir": "output",
+         "width": 1
+        }
+       ],
+       "behavior": "Reads the selected pin from ui_in or uio_in based on pin_select. Outputs the pin's data.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "fifo",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "data_in",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "push",
+         "dir": "input"
+        },
+        {
+         "name": "pop",
+         "dir": "input"
+        },
+        {
+         "name": "data_out",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "fifo_empty",
+         "dir": "output"
+        },
+        {
+         "name": "fifo_full",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Holds data in a FIFO. Accepts data on push, outputs data on pop. Indicates if the FIFO is empty or full.",
+       "area_budget_um2": 5000
+      },
+      {
+       "name": "host_interface",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "ui_in",
+         "dir": "input",
+         "width": 3
+        },
+        {
+         "name": "uo_out",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "push_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "push_valid",
+         "dir": "output"
+        },
+        {
+         "name": "pop_ready",
+         "dir": "output"
+        },
+        {
+         "name": "pop_data",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "pop_valid",
+         "dir": "input"
+        }
+       ],
+       "behavior": "Handles SPI communication with the host. Parses commands and updates FIFOs accordingly.",
+       "area_budget_um2": 7000
+      },
+      {
+       "name": "control_logic",
+       "ports": [
+        {
+         "name": "clk",
+         "dir": "input"
+        },
+        {
+         "name": "rst_n",
+         "dir": "input"
+        },
+        {
+         "name": "decoded_instr",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "reg_data_out",
+         "dir": "input",
+         "width": 16
+        },
+        {
+         "name": "pin_data",
+         "dir": "input",
+         "width": 1
+        },
+        {
+         "name": "fifo_empty",
+         "dir": "input"
+        },
+        {
+         "name": "fifo_full",
+         "dir": "input"
+        },
+        {
+         "name": "count",
+         "dir": "input",
+         "width": 8
+        },
+        {
+         "name": "pc_in",
+         "dir": "output",
+         "width": 8
+        },
+        {
+         "name": "pc_inc",
+         "dir": "output"
+        },
+        {
+         "name": "reg_addr",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "reg_data_in",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "reg_write",
+         "dir": "output"
+        },
+        {
+         "name": "alu_op",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "alu_operand1",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "alu_operand2",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "pin_select",
+         "dir": "output",
+         "width": 3
+        },
+        {
+         "name": "drive_data",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "output_enable",
+         "dir": "output",
+         "width": 1
+        },
+        {
+         "name": "push_data",
+         "dir": "output",
+         "width": 16
+        },
+        {
+         "name": "push_valid",
+         "dir": "output"
+        },
+        {
+         "name": "pop_ready",
+         "dir": "output"
+        }
+       ],
+       "behavior": "Controls the execution flow based on decoded instructions. Manages register file, ALU, pin driver, and FIFO operations.",
+       "area_budget_um2": 10000
+      }
+     ],
+     "instances": [
+      {
+       "name": "program_memory",
+       "module": "sram_256x16",
+       "connect": {
+        "en": "1'b1",
+        "we": "load_we",
+        "addr": "mem_addr",
+        "wdata": "load_data",
+        "rdata": "instr_word"
+       }
+      }
+     ]
+    },
+    "cost": 1000018.0,
+    "ok": false,
+    "feedback": "instance program_memory, port we: 'load_we' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port addr: 'mem_addr' is not a declared net, a slice of one or a sized constant\ninstance program_memory, port wdata: 'load_data' is not a declared net, a slice of one or a sized constant\ninstance counter_i, port count_en: input is not connected, and no output or net is named count_en\ninstance alu_i, port op: input is not connected, and no output or net is named op\ninstance alu_i, port operand1: input is not connected, and no output or net is named operand1\ninstance alu_i, port operand2: input is not connected, and no output or net is named operand2\ninstance fifo_i, port data_in: input is not connected, and no output or net is named data_in\ninstance fifo_i, port push: input is not connected, and no output or net is named push\ninstance fifo_i, port pop: input is not connected, and no output or net is named pop\ninstance host_interface_i, port ui_in: port is 3 bits but ui_in is 8\ninstance host_interface_i, port uo_out: port is 1 bits but uo_out is 8\ninstance host_interface_i, port pop_data: input is not connected, and no output or net is named pop_data\ninstance host_interface_i, port pop_valid: input is not connected, and no output or net is named pop_valid\nnet pc_inc: bits [0] have more than one driver\nnet push_data: bits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] have more than one driver\nnet push_valid: bits [0] have more than one driver\nnet pop_ready: bits [0] have more than one driver",
+    "id": "blocks7",
+    "text": "```json\n{\n  \"modules\": [\n    {\n      \"name\": \"counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"count_en\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Counts up on every rising edge of clk if count_en is high, resets on rst_n low. Outputs an 8-bit count.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"program_counter\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pc_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pc_inc\", \"dir\": \"input\"},\n        {\"name\": \"pc_out\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Holds the current instruction address. Increments on rising edge of clk if pc_inc is high, loads pc_in on rst_n low.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"instruction_decoder\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"instr_word\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"decoded_instr\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"pc_inc\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Decodes the 16-bit instruction word into a control signal for execution. Sets pc_inc based on the instruction.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"register_file\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"reg_addr\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"reg_data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_write\", \"dir\": \"input\"},\n        {\"name\": \"reg_data_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Holds 8 16-bit registers. Writes reg_data_in to reg_addr on rising edge of clk if reg_write is high, outputs the data from reg_addr.\",\n      \"area_budget_um2\": 7000\n    },\n    {\n      \"name\": \"alu\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"op\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"operand1\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"operand2\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"alu_out\", \"dir\": \"output\", \"width\": 16}\n      ],\n      \"behavior\": \"Performs arithmetic and logical operations based on op. Outputs the result of the operation.\",\n      \"area_budget_um2\": 7800\n    },\n    {\n      \"name\": \"pin_driver\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pin_select\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"drive_data\", \"dir\": \"input\", \"width\": 1},\n        {\"name\": \"output_enable\", \"dir\": \"input\", \"width\": 1},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_out\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"uio_oe\", \"dir\": \"output\", \"width\": 8}\n      ],\n      \"behavior\": \"Drives the selected pin with drive_data if output_enable is high. Controls the bidirectional pins.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"pin_reader\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"pin_select\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"uio_in\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pin_data\", \"dir\": \"output\", \"width\": 1}\n      ],\n      \"behavior\": \"Reads the selected pin from ui_in or uio_in based on pin_select. Outputs the pin's data.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"fifo\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"data_in\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"push\", \"dir\": \"input\"},\n        {\"name\": \"pop\", \"dir\": \"input\"},\n        {\"name\": \"data_out\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"fifo_empty\", \"dir\": \"output\"},\n        {\"name\": \"fifo_full\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Holds data in a FIFO. Accepts data on push, outputs data on pop. Indicates if the FIFO is empty or full.\",\n      \"area_budget_um2\": 5000\n    },\n    {\n      \"name\": \"host_interface\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"ui_in\", \"dir\": \"input\", \"width\": 3},\n        {\"name\": \"uo_out\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"push_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"push_valid\", \"dir\": \"output\"},\n        {\"name\": \"pop_ready\", \"dir\": \"output\"},\n        {\"name\": \"pop_data\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"pop_valid\", \"dir\": \"input\"}\n      ],\n      \"behavior\": \"Handles SPI communication with the host. Parses commands and updates FIFOs accordingly.\",\n      \"area_budget_um2\": 7000\n    },\n    {\n      \"name\": \"control_logic\",\n      \"ports\": [\n        {\"name\": \"clk\", \"dir\": \"input\"},\n        {\"name\": \"rst_n\", \"dir\": \"input\"},\n        {\"name\": \"decoded_instr\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"reg_data_out\", \"dir\": \"input\", \"width\": 16},\n        {\"name\": \"pin_data\", \"dir\": \"input\", \"width\": 1},\n        {\"name\": \"fifo_empty\", \"dir\": \"input\"},\n        {\"name\": \"fifo_full\", \"dir\": \"input\"},\n        {\"name\": \"count\", \"dir\": \"input\", \"width\": 8},\n        {\"name\": \"pc_in\", \"dir\": \"output\", \"width\": 8},\n        {\"name\": \"pc_inc\", \"dir\": \"output\"},\n        {\"name\": \"reg_addr\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"reg_data_in\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"reg_write\", \"dir\": \"output\"},\n        {\"name\": \"alu_op\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"alu_operand1\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"alu_operand2\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"pin_select\", \"dir\": \"output\", \"width\": 3},\n        {\"name\": \"drive_data\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"output_enable\", \"dir\": \"output\", \"width\": 1},\n        {\"name\": \"push_data\", \"dir\": \"output\", \"width\": 16},\n        {\"name\": \"push_valid\", \"dir\": \"output\"},\n        {\"name\": \"pop_ready\", \"dir\": \"output\"}\n      ],\n      \"behavior\": \"Controls the execution flow based on decoded instructions. Manages register file, ALU, pin driver, and FIFO operations.\",\n      \"area_budget_um2\": 10000\n    }\n  ],\n  \"instances\": [\n    {\n      \"name\": \"program_memory\",\n      \"module\": \"sram_256x16\",\n      \"connect\": {\n        \"en\": \"1'b1\",\n        \"we\": \"load_we\",\n        \"addr\": \"mem_addr\",\n        \"wdata\": \"load_data\",\n        \"rdata\": \"instr_word\"\n      }\n    }\n  ]\n}\n```"
+   }
+  ],
   "BLOCKS_first_format": [
    {
     "parent": "new",
