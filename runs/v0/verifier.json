@@ -4,10 +4,7 @@
  "rounds": 3,
  "parents": 4,
  "round": 2,
- "job": {
-  "id": "v0-r2",
-  "ref": "asicgen-verifier"
- },
+ "job": null,
  "jobs": [
   {
    "id": "v0-r0",
@@ -22325,5 +22322,6 @@
     "m21"
    ]
   }
- }
+ },
+ "note": "Stopped before round 2 was graded. Its acceptance rule let 4 of 10 votes win and its FIFO suite is wrong. Replaced by v1."
 }
