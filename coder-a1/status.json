@@ -29,11 +29,13 @@
   "2026-12-25T06:28:27Z   generated 48 of 56",
   "2026-12-25T06:29:19Z   generated 56 of 56",
   "2026-12-25T06:29:30Z before: {\"held_out\": 40, \"held_out_answered\": 40, \"held_out_correct\": 14, \"modules\": {\"sync_fifo\": {\"tries\": 8, \"compile\": 4, \"correct\": 0, \"mean_correctness\": 0.102, \"best\": 0.636}, \"uart_tx\": {\"tries\": 8, \"compile\": 7, \"correct\": 0, \"mean_correctness\": 0.029, \"best\": 0.077}}}",
-  "2026-12-25T06:29:31Z baseline test finished in 176 s"
+  "2026-12-25T06:29:31Z baseline test finished in 176 s",
+  "2026-12-25T06:30:19Z 6164 of 7334 examples fit in 4096 tokens",
+  "2026-12-25T06:31:37Z speed 2545 tokens/s, so 6160 examples fit in 2.32 h"
  ],
  "gpu": "A100-80",
  "units_budget": 20,
- "updated": "2026-12-25T06:29:33Z",
+ "updated": "2026-12-25T06:31:37Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
