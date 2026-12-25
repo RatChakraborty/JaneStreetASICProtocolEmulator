@@ -1,6 +1,6 @@
 [
- {"name": "density-36", "changes": {"density": 36}},
- {"name": "density-42", "changes": {"density": 42}},
- {"name": "density-42-20ns", "changes": {"density": 42, "clock_ns": 20.0}},
- {"name": "density-42-delay", "changes": {"density": 42, "config": {"SYNTH_STRATEGY": "DELAY 1"}}}
+ {"name": "16ns-after-routing", "changes": {"clock_ns": 16.0, "config": {"RUN_POST_GRT_DESIGN_REPAIR": true, "RUN_POST_GRT_RESIZER_TIMING": true}}},
+ {"name": "16ns-margin", "changes": {"clock_ns": 16.0, "config": {"PL_RESIZER_SETUP_SLACK_MARGIN": 3.0}}},
+ {"name": "16ns-both", "changes": {"clock_ns": 16.0, "config": {"RUN_POST_GRT_DESIGN_REPAIR": true, "RUN_POST_GRT_RESIZER_TIMING": true, "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0, "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.5}}},
+ {"name": "16ns-repair-margin", "changes": {"clock_ns": 16.0, "config": {"RUN_POST_GRT_DESIGN_REPAIR": true, "DESIGN_REPAIR_MAX_SLEW_PCT": 40, "DESIGN_REPAIR_MAX_CAP_PCT": 40, "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0}}}
 ]

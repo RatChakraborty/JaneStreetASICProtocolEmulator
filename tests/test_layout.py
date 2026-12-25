@@ -24,7 +24,7 @@ def test_only_the_supply_columns_are_opened():
 
 def test_changes_replace_settings_and_unknown_ones_are_refused(tmp_path):
     d = ROOT / "designs" / "four_lane"
-    a.assemble(d, tmp_path, {"density": 42, "config": {"SYNTH_STRATEGY": "DELAY 1"}})
+    a.assemble(d, tmp_path, {"density": 42, "clock_ns": 16.0, "config": {"SYNTH_STRATEGY": "DELAY 1"}})
     c = json.loads((tmp_path / "src" / "config.json").read_text())
     assert c["PL_TARGET_DENSITY_PCT"] == 42 and c["SYNTH_STRATEGY"] == "DELAY 1" and c["CLOCK_PERIOD"] == 16.0
     assert (tmp_path / "src" / f"{a.MACRO}.lef").exists()
