@@ -314,6 +314,10 @@ Baseline: the plain 32B model repairs 86 of 120 (72%), and 48 of the 60 modules 
 five rounds, so inserted bugs are much easier than its own mistakes. This data set leaves little to learn, and the adapter
 is not trained on it alone. The next set has to come from modules that a model wrote itself and got wrong.
 
+**Design agent** (`designer.py`). A model proposes whole tables. Every proposal becomes a chip, and its programs, area and delay go
+back to the model. CAN, SWD and infrared are not shown and count only in the final choice. The model is not told what the
+instruction search found, so the two can be compared.
+
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
 both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They
