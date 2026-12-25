@@ -121,6 +121,57 @@ def test_train_and_publish_with_a_tiny_model(tmp_path):
     assert [x[1].split("name=")[-1] for x in g.sent if x[0] == "POST"][-2:] == list(files)
 
 
+def test_a_checkpoint_continues_on_a_smaller_gpu(tmp_path, monkeypatch):
+    """Smaller passes, and one failure for lack of memory, but the same examples in the same order."""
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("peft")
+    import shutil
+
+    from transformers import Qwen2Config, Qwen2ForCausalLM
+
+    from asicgen.train import run
+
+    rows = [dict(input_ids=[1 + (k * 7 + j) % 90 for j in range(20 + k)], labels=[1] * (20 + k)) for k in range(32)]
+    monkeypatch.setattr(run.data, "encode", lambda tok, r, n: r)
+    monkeypatch.setattr(run, "measure_speed", lambda *a: 1e-6)
+    cfg = Qwen2Config(vocab_size=96, hidden_size=32, intermediate_size=64, num_hidden_layers=1,
+                      num_attention_heads=2, num_key_value_heads=1)
+    seen, limit = [], [99]
+    pad = run.Pad.__call__
+
+    def padded(self, batch):
+        seen.append([len(r["input_ids"]) for r in batch])
+        return pad(self, batch)
+    monkeypatch.setattr(run.Pad, "__call__", padded)
+
+    def go(batch):
+        gpu = hardware.Gpu("test", 0, None, False, "float32", batch, 8 // batch, 4)
+        torch.manual_seed(0)
+        model = run.add_lora(Qwen2ForCausalLM(cfg), gpu, rank=4)
+        forward = model.forward
+
+        def limited(**kw):
+            if len(kw["input_ids"]) > limit[0]:
+                raise torch.OutOfMemoryError("full")
+            return forward(**kw)
+        model.forward = limited
+        rep = report.Reporter("t", None)
+        run.train(model, NS(pad_token_id=0), gpu, rows, tmp_path / "out", rep, seconds=600)
+        return rep
+
+    arguments = run._arguments
+    monkeypatch.setattr(run, "_arguments", lambda gpu, out, **kw: arguments(gpu, out, **{**kw, "save_steps": 3}))
+    go(8)
+    order = [n for b in seen for n in b]
+    shutil.rmtree(tmp_path / "out" / "checkpoint-4")
+    seen.clear()
+    limit[0] = 2
+    rep = go(4)
+    assert rep.status["final_step"] == 4
+    assert any("out of memory, continuing with 2 sequences" in x for x in rep.status["log"])
+    assert max(map(len, seen[-4:])) == 2 and [n for b in seen[-4:] for n in b] == order[24:]
+
+
 def test_out_of_memory_halves_the_batch(monkeypatch):
     torch = pytest.importorskip("torch")
     pytest.importorskip("transformers")

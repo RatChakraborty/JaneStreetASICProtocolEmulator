@@ -4,6 +4,7 @@ The notebook in notebooks/train_coder.ipynb calls these steps in order. Everythi
 also runs on a CPU with a tiny model, which is how the tests cover it.
 """
 import dataclasses
+import gc
 import json
 import random
 import time
@@ -169,6 +170,13 @@ def measure_speed(model, tok, gpu, rows, out):
     return go(2) / (2 * sum(len(r["input_ids"]) for r in long))
 
 
+def free_memory(model):
+    model.zero_grad(set_to_none=True)
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def fit_batch(model, tok, gpu, rows, out, rep):
     """(settings, seconds per token), with the batch halved until the longest examples fit."""
     while True:
@@ -178,9 +186,7 @@ def fit_batch(model, tok, gpu, rows, out, rep):
             if gpu.batch == 1:
                 raise
         gpu = dataclasses.replace(gpu, batch=gpu.batch // 2, accumulate=gpu.accumulate * 2)
-        model.zero_grad(set_to_none=True)
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+        free_memory(model)
         rep.say(f"out of memory, continuing with {gpu.batch} sequences per pass")
 
 
@@ -210,7 +216,11 @@ def train(model, tok, gpu, rows, out, rep, seconds, max_examples=None):
     plan = out / "plan.json"
     if plan.exists():  # a continued run must see the same examples
         p = json.loads(plan.read_text())
-        count, gpu = p["examples"], dataclasses.replace(gpu, batch=p["batch"], accumulate=p["accumulate"])
+        # The checkpoint may come from a larger GPU. Smaller passes with the same number of sequences per
+        # step keep the example order and the schedule unchanged.
+        count, step = p["examples"], p["batch"] * p["accumulate"]
+        batch = min(p["batch"], gpu.batch)
+        gpu = dataclasses.replace(gpu, batch=batch, accumulate=step // batch)
     else:
         gpu, speed = fit_batch(model, tok, gpu, enc, out, rep)
         budget, count = (seconds - (time.time() - start)) * 0.9 / speed, 0
@@ -225,14 +235,25 @@ def train(model, tok, gpu, rows, out, rep, seconds, max_examples=None):
         rep.say(f"speed {1 / speed:.0f} tokens/s, so {count} examples fit in {seconds / 3600:.2f} h", force=True)
     enc = enc[:count]
     steps = max(1, len(enc) // (gpu.batch * gpu.accumulate))
-    args = _arguments(gpu, out, num_train_epochs=1, warmup_steps=max(1, steps // 30), save_strategy="steps",
-                      save_steps=max(1, min(50, steps // 4)), save_total_limit=2)
-    t = Trainer(model=model, args=args, train_dataset=enc, data_collator=Pad(tok.pad_token_id),
-                callbacks=[Watch(rep, start + seconds)])
-    last = get_last_checkpoint(str(out))
-    if last:
-        rep.say(f"continuing from {Path(last).name}")
-    t.train(resume_from_checkpoint=last)
+    while True:
+        args = _arguments(gpu, out, num_train_epochs=1, warmup_steps=max(1, steps // 30), save_strategy="steps",
+                          save_steps=max(1, min(50, steps // 4)), save_total_limit=2)
+        t = Trainer(model=model, args=args, train_dataset=enc, data_collator=Pad(tok.pad_token_id),
+                    callbacks=[Watch(rep, start + seconds)])
+        last = get_last_checkpoint(str(out))
+        if last:
+            rep.say(f"continuing from {Path(last).name}, {gpu.batch} sequences per pass")
+        try:
+            t.train(resume_from_checkpoint=last)
+            break
+        except torch.OutOfMemoryError:
+            # Without a checkpoint the adapter has already moved, so starting over would not be the same run.
+            if gpu.batch == 1 or not last:
+                raise
+        gpu = dataclasses.replace(gpu, batch=gpu.batch // 2, accumulate=gpu.accumulate * 2)
+        del t
+        free_memory(model)
+        rep.say(f"out of memory, continuing with {gpu.batch} sequences per pass", force=True)
     rep.update(force=True, trained_examples=len(enc), final_step=t.state.global_step)
     return model
 
