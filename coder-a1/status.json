@@ -19,17 +19,28 @@
    "ok": true
   }
  ],
- "losses": [],
+ "losses": [
+  [
+   355,
+   0.672
+  ],
+  [
+   360,
+   0.6338
+  ]
+ ],
  "log": [
   "2026-12-25T07:58:48Z Using NVIDIA L4 with 22 GB (1.71 units/hour), 4-bit base model.",
   "2026-12-25T08:00:25Z setup finished in 74 s",
   "2026-12-25T08:02:07Z 7334 training examples, 40 held-out problems, dropped {\"not verified\": 10104, \"not exactly one module\": 1534, \"breaks our RTL rules\": 110, \"duplicate\": 130, \"evaluation module\": 1, \"name used in held-out set\": 900}",
   "2026-12-25T08:02:07Z data finished in 100 s",
-  "2026-12-25T08:03:17Z baseline test finished in 69 s"
+  "2026-12-25T08:03:17Z baseline test finished in 69 s",
+  "2026-12-25T08:04:04Z 6164 of 7334 examples fit in 4096 tokens",
+  "2026-12-25T08:04:05Z continuing from checkpoint-350, 1 sequences per pass"
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T08:03:18Z",
+ "updated": "2026-12-25T08:17:48Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
@@ -51,5 +62,8 @@
    }
   },
   "seconds": 119.69706726074219
- }
+ },
+ "step": 360,
+ "steps": 385,
+ "minutes_left": 1
 }
