@@ -52,12 +52,15 @@ def _ref(text, nets, where):
     return m[1], lo, hi - lo + 1
 
 
-def check(d):
-    """Return (ChipSpec or None, list of problems). Reports many problems at once."""
-    bad = []
-    if not isinstance(d, dict) or any(not isinstance(d.get(k), t) for k, t in
-                                      (("modules", list), ("nets", dict), ("instances", list))):
-        return None, ["the spec needs a modules list, a nets object and an instances list"]
+def check(d, min_behavior=80):
+    """Return (ChipSpec or None, list of problems). Reports many problems at once.
+
+    Wiring is by name where nothing else is said: a port connects to the net of the same name,
+    an output creates its net, and a module that no instance mentions gets one instance."""
+    bad, broken = [], set()
+    if not isinstance(d, dict) or not isinstance(d.get("modules"), list) \
+            or not isinstance(d.get("nets", {}), dict) or not isinstance(d.get("instances", []), list):
+        return None, ["the spec needs a modules list, and nets and instances may only be an object and a list"]
     contracts = {SRAM_BLOCK: contract.parse(SRAM)}
     for m in d["modules"]:
         label = m.get("name", "?") if isinstance(m, dict) else "?"
@@ -65,7 +68,7 @@ def check(d):
             c = contract.parse({"clock_ns": 16, **m})
             if c.name in contracts or c.name == TOP:
                 raise ValueError("name already used")
-            if len(c.behavior) < 80:
+            if len(c.behavior) < min_behavior:
                 raise ValueError("behavior is too short to build or test from")
             if c.area_budget_um2 <= 0:
                 raise ValueError("area_budget_um2 must be positive")
@@ -73,25 +76,40 @@ def check(d):
                 raise ValueError("no outputs")
             contracts[c.name] = c
         except (ValueError, KeyError, TypeError, AttributeError) as e:
+            broken.add(str(label))
             bad.append(f"module {label}: {type(e).__name__ if isinstance(e, KeyError) else ''} {e}".replace(":  ", ": "))
     nets = {**PINS_IN, **PINS_OUT}
-    for n, w in d["nets"].items():
+    for n, w in d.get("nets", {}).items():
+        if nets.get(n) == w and type(w) is int:
+            continue                       # repeats a pin of the chip, which changes nothing
         if n in nets or not re.fullmatch(NAME, n) or not isinstance(w, int) or not 1 <= w <= 256:
             bad.append(f"net {n}: needs a new lower-case name and a width from 1 to 256")
         else:
             nets[n] = w
+    listed = list(d.get("instances", []))
+    used = {i.get("module") for i in listed if isinstance(i, dict) and isinstance(i.get("module"), str)}
+    listed += [{"name": f"{m}_i", "module": m} for m in contracts if m != SRAM_BLOCK and m not in used]
+    for i in listed:
+        c = contracts.get(i.get("module")) if isinstance(i, dict) and isinstance(i.get("module"), str) else None
+        conn = i.get("connect", {}) if c else {}
+        for p in c.outputs if c and isinstance(conn, dict) else ():
+            n = conn.get(p.name, p.name)
+            if isinstance(n, str) and re.fullmatch(NAME, n):
+                nets.setdefault(n, p.width)
     drivers = {n: [1 if n in PINS_IN else 0] * w for n, w in nets.items()}
     readers, seen, insts = set(PINS_OUT), set(), []
-    for i in d["instances"]:
+    for i in listed:
         name, mod = (i.get("name"), i.get("module")) if isinstance(i, dict) else (None, None)
         if not isinstance(name, str) or not re.fullmatch(NAME, name) or name in seen or name in nets:
             bad.append(f"instance {name!r}: needs a new lower-case name")
             continue
         seen.add(name)
-        if mod not in contracts:
+        if not isinstance(mod, str) or mod not in contracts:
+            if str(mod) in broken:
+                continue                   # its own problem is already reported
             bad.append(f"instance {name}: module {mod!r} is not defined")
             continue
-        conn = i.get("connect")
+        conn = i.get("connect", {})
         if not isinstance(conn, dict):
             bad.append(f"instance {name}: connect must be an object")
             continue
@@ -101,10 +119,10 @@ def check(d):
             bad.append(f"instance {name}: module {mod} has no port {x}")
         for p in ports.values():
             where = f"instance {name}, port {p.name}"
-            if p.name not in conn:
-                if p.dir == "input":
-                    bad.append(f"{where}: input is not connected")
+            if p.name not in conn and p.dir == "input" and p.name not in nets:
+                bad.append(f"{where}: input is not connected, and no output or net is named {p.name}")
                 continue
+            conn.setdefault(p.name, p.name)
             try:
                 net, lo, w = _ref(str(conn[p.name]), nets, where)
             except ValueError as e:
@@ -122,13 +140,10 @@ def check(d):
         insts.append((name, mod, conn))
     for n, ds in drivers.items():
         none, many = [b for b, k in enumerate(ds) if k == 0], [b for b, k in enumerate(ds) if k > 1]
-        if none and (n in readers):
+        if none and n in readers and not broken:   # a rejected module may be the missing driver
             bad.append(f"net {n}: bits {none} are used but nothing drives them")
         if many:
             bad.append(f"net {n}: bits {many} have more than one driver")
-    for m in contracts:
-        if m != SRAM_BLOCK and not any(x[1] == m for x in insts):
-            bad.append(f"module {m}: never instantiated")
     area = sum(contracts[m].area_budget_um2 for _, m, _ in insts)
     if area > FILL * TILE_UM2:
         bad.append(f"planned area {area:.0f} um^2 exceeds the {FILL * TILE_UM2:.0f} um^2 allowed")

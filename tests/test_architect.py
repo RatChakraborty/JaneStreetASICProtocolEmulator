@@ -62,14 +62,14 @@ def test_good_chip_passes_and_top_is_generated():
     (lambda d: d["instances"][0]["connect"].update(q="word"), "port is 8 bits but word is 16"),
     (lambda d: d["instances"][2]["connect"].update(q="mid"), "more than one driver"),
     (lambda d: d["instances"].pop(4), "uio_oe: bits [0, 1, 2, 3, 4, 5, 6, 7] are used but nothing drives"),
-    (lambda d: d["instances"][0]["connect"].pop("d"), "input is not connected"),
+    (lambda d: d["instances"][0]["connect"].pop("d"), "input is not connected, and no output"),
     (lambda d: d["instances"][0]["connect"].update(d="nope"), "not a declared net"),
     (lambda d: d["instances"][2]["connect"].update(d="word[16:9]"), "outside word"),
     (lambda d: d["modules"][0].update(area_budget_um2=200000), "exceeds"),
     (lambda d: d["modules"][0].update(behavior="Registers."), "too short"),
     (lambda d: d["modules"][0]["ports"].pop(0), "clk"),
     (lambda d: d["instances"][0].update(module="ghost"), "not defined"),
-    (lambda d: d["nets"].update(ui_in=8), "net ui_in"),
+    (lambda d: d["nets"].update(ui_in=9), "net ui_in"),
     (lambda d: d["instances"][0]["connect"].update(z="mid"), "no port z"),
 ])
 def test_chip_limits_are_enforced(edit, message):
@@ -77,6 +77,23 @@ def test_chip_limits_are_enforced(edit, message):
     edit(d)
     spec, bad = chip.check(d)
     assert spec is None and any(message in b for b in bad), bad
+
+
+def test_wiring_by_name_needs_no_nets_or_instances():
+    clk = [{"name": "clk", "dir": "input"}, {"name": "rst_n", "dir": "input"}]
+    mod = lambda name, *ports: {"name": name, "area_budget_um2": 2000, "behavior": BEHAVIOR, "ports": clk + [
+        {"name": n, "dir": d, "width": w} for n, d, w in ports]}
+    d = {"modules": [mod("a", ("ui_in", "input", 8), ("addr", "output", 8)),
+                     mod("b", ("rdata", "input", 16), ("uo_out", "output", 8), ("uio_out", "output", 8),
+                         ("uio_oe", "output", 8))],
+         "instances": [{"name": "m", "module": "sram_256x16", "connect": {
+             "en": "1'b1", "we": "1'b0", "wdata": "16'd0"}}]}
+    spec, bad = chip.check(d)
+    assert not bad and sorted(i[1] for i in spec.instances) == ["a", "b", "sram_256x16"]
+    d["modules"][0]["ports"][-1]["name"] = "address"
+    assert any("no output or net is named addr" in b for b in chip.check(d)[1])
+    d["modules"][0]["behavior"] = "Counts."                 # only the cause is reported
+    assert not any("module 'a'" in b for b in chip.check(d)[1])
 
 
 class Fake:
@@ -99,7 +116,8 @@ def js(d):
 def test_architect_goes_from_isa_to_blocks_with_feedback(tmp_path):
     broken = copy.deepcopy(GOOD_CHIP)
     broken["instances"].pop(4)
-    f = Fake(["no json", js({"fast_loops": 1, "instructions": []}), js(GOOD_ISA)], [js(broken)], [js(GOOD_CHIP)])
+    f = Fake(["no json", js({"fast_loops": 1, "instructions": []}), js(GOOD_ISA)], [js(broken)], [js(GOOD_CHIP)],
+             [js({"behavior": BEHAVIOR})], [js({"behavior": BEHAVIOR * 5}), "no json"])
     a = Architect("t", f, tmp_path)
     a.start(samples=3, rounds=1)
     a.s["rounds"] = 1
@@ -109,7 +127,12 @@ def test_architect_goes_from_isa_to_blocks_with_feedback(tmp_path):
     a.s["rounds"] = 2
     a.step()
     assert "nothing drives" in f.sent[2][-1]["messages"][-1]["content"]
-    assert a.step() == "DONE"
+    a.step()
+    assert a.s["stage"] == "DETAIL" and [r["id"] for r in f.sent[3]] == ["stage"]
+    assert "module stage for an engineer" in f.sent[3][0]["messages"][-1]["content"]
+    a.step()                                              # the first behavior is too short, so it is asked again
+    assert a.s["stage"] == "DETAIL"
+    assert a.step() == "DONE" and a.spec()["modules"][0]["behavior"] == BEHAVIOR * 5
 
 
 def test_prompts_hide_held_out_protocols_and_the_other_track(tmp_path):

@@ -406,8 +406,8 @@ def main():
     if a.action == "start":
         ds = [json.loads((ROOT / "contracts" / n / "contract.json").read_text()) for n in a.modules]
         if a.architect:
-            arch = json.loads((ROOT / "runs" / a.architect / "architect.json").read_text())
-            ds += [{"clock_ns": 16, **m} for m in arch["blocks"]["spec"]["modules"]]
+            from .architect import Architect
+            ds += [{"clock_ns": 16, **m} for m in Architect(a.architect).spec()["modules"]]
         v.start(ds, samples=a.samples, rounds=a.rounds)
     if a.action in ("start", "step"):
         print(v.step())

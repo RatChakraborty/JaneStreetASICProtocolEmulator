@@ -66,23 +66,48 @@ Base instructions: {base}
 
 {host}
 
-Split the chip into modules for separate engineers who see only their own module's text. Each needs an
-exact cycle-level behavior: reset state, what happens on each rising edge, priorities and latency. Prefer
+Split the chip into modules for separate engineers. This step fixes only the modules, their ports and the
+wiring. Give each a behavior of two or three sentences, with what it stores, what makes it act and when its
+outputs change. The full text of each module is written in the next step. Prefer
 6 to 12 modules under 25000 um^2 each. A flip-flop is about 49 um^2 and a 16-bit adder about {adder:.0f}.
 The planned total, including {sram:.0f} um^2 per SRAM, must stay under {total:.0f} um^2.
 
 Format, as one ```json block:
-{{"modules": [{{"name": "...", "ports": [{{"name": "clk", "dir": "input"}}, {{"name": "rst_n", "dir": "input"}},
-{{"name": "x", "dir": "output", "width": 8}}], "behavior": "...", "area_budget_um2": 5000}}],
-"nets": {{"net_name": width}}, "instances": [{{"name": "...", "module": "...", "connect": {{"x": "net_name"}}}}]}}
+{{"modules": [{{"name": "counter", "ports": [{{"name": "clk", "dir": "input"}}, {{"name": "rst_n", "dir": "input"}},
+{{"name": "count_en", "dir": "input"}}, {{"name": "count", "dir": "output", "width": 8}}], "behavior": "...",
+"area_budget_um2": 5000}}],
+"instances": [{{"name": "program_memory", "module": "sram_256x16", "connect": {{"en": "1'b1", "we": "load_we",
+"addr": "mem_addr", "wdata": "load_data", "rdata": "instr_word"}}}}]}}
 
-- Names are lower case. Every module has clk and rst_n, which connect automatically.
-- connect values are a net, a slice such as bus[7:0], or a sized constant such as 4'd0. Widths must match.
-- Every used bit has exactly one driver. Every input is connected. Unused outputs may be left out.
-- These nets already exist: ui_in[8], uio_in[8], ena are inputs of the chip; uo_out[8], uio_out[8] and
-  uio_oe[8] are its outputs and all their bits must be driven. Do not declare them again.
+- Names are lower case. Every module lists clk and rst_n as inputs.
+- Wiring is by port name. An output named count drives the net count, and every input named count reads it, so
+  use the same name and width on both sides, and never give two modules an output of the same name.
+- Every input must be the output of another module or a pin of the chip.
+- The chip's pins are the nets ui_in[8], uio_in[8] and ena (inputs) and uo_out[8], uio_out[8] and uio_oe[8]
+  (outputs). A module drives uo_out by having an 8-bit output named uo_out. All three outputs must be driven.
+- Each module is used once automatically. List under instances only memories and modules used several times,
+  with connect giving a net, a slice such as bus[7:0] or a sized constant such as 4'd0 for each port whose net
+  has another name.
 - The module sram_256x16 already exists, with ports en, we, addr[8], wdata[16] (inputs) and rdata[16]
-  (output, valid the cycle after en). Instantiate it but do not define it."""
+  (output, valid the cycle after en). Use it for programs, but do not define it."""
+
+DETAIL_TASK = """The instruction set:
+{isa}
+
+Base instructions: {base}
+
+{host}
+
+The chip is split into these modules, wired by port name:
+{plan}
+
+Write the full behavior of the module {name} for an engineer who sees only this text and the port list. State
+the reset value of every output and stored value, what happens on each rising edge of clk, which condition wins
+when several hold, how many clocks each response takes, and the exact encoding of every field it reads or
+drives. It must agree with the modules around it. Do not write RTL.
+
+Reply with one ```json block: {{"behavior": "..."}}"""
+DETAIL_MIN = 400                          # characters, below which a behavior cannot be exact
 
 ASK_FIX = ("Improve the proposal using these measurements. Reply with a short analysis of what to change, then "
            "the complete corrected ```json block.")
@@ -132,10 +157,26 @@ class Architect:
                 base=mine.objective(rows, 0))
             return f"{LANGUAGE}\n\n{text}"
         best = self.s["chosen"]
+        if self.s["stage"] == "DETAIL":
+            raise RuntimeError("DETAIL has one task per module")
         return LANGUAGE + "\n\n" + BLOCKS_TASK.format(
             host=hostlink.TEXT,
             isa=json.dumps(best["spec"], indent=1), base="; ".join(mine.show(p) for p in mine.BASE.values()),
             adder=780, sram=chip.SRAM_UM2, total=chip.FILL * chip.TILE_UM2)
+
+    def detail_task(self, name):
+        plan = self.s["blocks"]["spec"]
+        rows = [f"- {m['name']}: " + ", ".join(
+            f"{p['dir']} {p['name']}[{p.get('width', 1)}]" for p in m["ports"] if p["name"] not in ("clk", "rst_n"))
+            + f". {m['behavior']}" for m in plan["modules"]]
+        rows += [f"- instance {json.dumps(i)}" for i in plan.get("instances", [])]
+        return LANGUAGE + "\n\n" + DETAIL_TASK.format(
+            isa=json.dumps(self.s["chosen"]["spec"], indent=1), base="; ".join(mine.show(p) for p in mine.BASE.values()),
+            host=hostlink.TEXT, plan="\n".join(rows), name=name)
+
+    def missing(self):
+        """Modules of the plan that still lack an exact behavior."""
+        return [m["name"] for m in self.s["blocks"]["spec"]["modules"] if m["name"] not in self.s["details"]]
 
     def grade_isa(self, d):
         m = isa.measure(isa.parse_isa(d), self.visible, self.area)
@@ -152,7 +193,7 @@ class Architect:
                     held_out={n: dict(words=r["words"], late=r["late"]) for n, r in held.items()})
 
     def grade_blocks(self, d):
-        spec, bad = chip.check(d)
+        spec, bad = chip.check(d, min_behavior=60)
         if bad:
             return dict(cost=1e6 + len(bad), ok=False, feedback="\n".join(bad[:40]))
         return dict(cost=spec.area_um2, ok=True, feedback=f"All checks pass. Planned area {spec.area_um2:.0f} um^2.")
@@ -170,7 +211,11 @@ class Architect:
     # ---- loop
 
     def requests(self):
-        s, first = self.s, [{"role": "system", "content": RULES}, {"role": "user", "content": self.task()}]
+        s, first = self.s, [{"role": "system", "content": RULES}]
+        if s["stage"] == "DETAIL":
+            return [kaggle.request(n, [first[0], {"role": "user", "content": self.detail_task(n)}], n=2, temperature=0.4,
+                                   max_tokens=2500) for n in self.missing()]
+        first.append({"role": "user", "content": self.task()})
         limit = 3500 if s["stage"] == "ISA" else 9000
         parents, seen = [], set()
         for c in sorted(s["pool"][s["stage"]], key=lambda c: c["cost"]):
@@ -194,14 +239,24 @@ class Architect:
             return s["stage"]
         if s["job"]:
             d = self.backend.wait(s["job"]["ref"], s["job"]["id"])
-            pool = s["pool"][s["stage"]]
+            detail = s["stage"] == "DETAIL"
+            pool = [] if detail else s["pool"][s["stage"]]
             for parent, texts in d["texts"].items():
                 for t in texts:
+                    if detail:
+                        b = (extract_json(t) or {}).get("behavior")
+                        # The longer of the two answers leaves less to guess.
+                        if isinstance(b, str) and len(b) >= max(DETAIL_MIN, len(s["details"].get(parent, "")) + 1):
+                            s["details"][parent] = b
+                        continue
                     pool.append(dict(self.grade(t, parent), id=f"{s['stage'].lower()}{len(pool)}", text=t))
             s["jobs"].append(dict(id=s["job"]["id"], log=d["log"]))
             s["job"], s["round"] = None, s["round"] + 1
             good = [c for c in pool if c["ok"]]
-            if s["round"] >= s["rounds"] or s["stage"] == "BLOCKS" and good:
+            if detail:
+                s["stage"] = "DETAIL" if self.missing() and s["round"] < s["rounds"] else (
+                    "FAILED" if self.missing() else "DONE")
+            elif s["round"] >= s["rounds"] or s["stage"] == "BLOCKS" and good:
                 if not good:
                     s["stage"] = "FAILED"
                 elif s["stage"] == "ISA":
@@ -209,7 +264,7 @@ class Architect:
                     s["stage"], s["round"] = "BLOCKS", 0
                 else:
                     s["blocks"] = min(good, key=lambda c: c["cost"])
-                    s["stage"] = "DONE"
+                    s["stage"], s["round"], s["details"] = "DETAIL", 0, {}
             self.save()
             if s["stage"] in ("DONE", "FAILED"):
                 return s["stage"]
@@ -219,6 +274,13 @@ class Architect:
                                                         kernel=KERNEL))
         self.save()
         return f"submitted {jid} with {sum(r['n'] for r in reqs)} samples"
+
+    def spec(self):
+        """The finished block plan, with every module's full behavior."""
+        d = json.loads(json.dumps(self.s["blocks"]["spec"]))
+        for m in d["modules"]:
+            m["behavior"] = self.s["details"][m["name"]]
+        return d
 
     def show(self):
         print("stage", self.s["stage"], "round", self.s["round"])
