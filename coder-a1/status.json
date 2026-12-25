@@ -7,14 +7,21 @@
    "name": "setup",
    "seconds": 81,
    "ok": true
+  },
+  {
+   "name": "data",
+   "seconds": 104,
+   "ok": true
   }
  ],
  "losses": [],
  "log": [
   "2026-12-25T06:21:48Z Using NVIDIA A100-SXM4-80GB with 80 GB (7.52 units/hour), full precision base model.",
-  "2026-12-25T06:24:48Z setup finished in 81 s"
+  "2026-12-25T06:24:48Z setup finished in 81 s",
+  "2026-12-25T06:26:34Z 7334 training examples, 40 held-out problems, dropped {\"not verified\": 10104, \"not exactly one module\": 1534, \"breaks our RTL rules\": 110, \"duplicate\": 130, \"evaluation module\": 1, \"name used in held-out set\": 900}",
+  "2026-12-25T06:26:34Z data finished in 104 s"
  ],
  "gpu": "A100-80",
  "units_budget": 20,
- "updated": "2026-12-25T06:24:50Z"
+ "updated": "2026-12-25T06:26:34Z"
 }
