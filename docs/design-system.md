@@ -335,15 +335,15 @@ model answers nine times what that one value has to be, and two thirds have to a
 and the next disagreement follows. The same checks of test strength apply before a suite is accepted. This was designed on the
 FIFO and UART, so the practice modules, whose right behavior is known, have to confirm it.
 
-Result for Qwen4-35B-A3B, with 4-bit weights on the same two T4s (`runs/new-qwen4`):
+Result for Qwen4-35B-A3B, with 4-bit weights on the same two T4s (`runs/new-qwen4`), and for Qwen3.8-27B (`runs/new-qwen38`):
 
-| Test | Qwen2.5-Coder-32B | Qwen4-35B-A3B |
-|---|---|---|
-| Held-out repairs, 2 tries each | 86 of 120 | 111 of 120 |
-| FIFO from its contract, first tries | 2 of 16 | 8 of 8 |
-| UART from its contract | 0 correct in five rounds | 8 of 8 first tries |
+| Test | Qwen2.5-Coder-32B | Qwen4-35B-A3B | Qwen3.8-27B |
+|---|---|---|---|
+| Held-out repairs, 2 tries each | 86 of 120 | 111 of 120 | 107 of 120 |
+| FIFO from its contract, first tries | 2 of 16 | 8 of 8 | 6 of 8 |
+| UART from its contract | 0 correct in five rounds | 8 of 8 first tries | 6 of 8 first tries |
 
-It needs about 90 s per answer at 8 answers in parallel. FIFOs and UARTs are common on the web, so the practice modules
+Qwen4 writes 90 tokens per second and Qwen3.8 writes 30, so Qwen4 is the base for further work. FIFOs and UARTs are common on the web, so the practice modules
 are the fairer comparison and come next. The new model runs on the hardware that the old one was chosen for. A trained old model is
 therefore only useful if it comes close to the new one.
 
