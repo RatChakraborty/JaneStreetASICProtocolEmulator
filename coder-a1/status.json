@@ -1,6 +1,6 @@
 {
  "run": "coder-a1",
- "stage": "data",
+ "stage": "baseline test",
  "started": "2026-12-25T07:47:37Z",
  "stages": [
   {
@@ -23,5 +23,5 @@
  ],
  "gpu": "A100",
  "units_budget": 20,
- "updated": "2026-12-25T07:50:45Z"
+ "updated": "2026-12-25T07:50:46Z"
 }
