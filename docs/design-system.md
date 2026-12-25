@@ -1,0 +1,117 @@
+# Design system architecture
+
+Status: proposal. Nothing described here is implemented yet.
+
+The goal is a system of agents that designs a protocol emulator ASIC for the
+[Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
+(IHP CMOS5L, 8x4 tiles, submissions close January 18, 2027). Its output is compared
+with a directly designed four-lane chip under one frozen evaluator.
+
+| Run | Design source | Question answered |
+|---|---|---|
+| A0 | Pipeline with an untuned coder | Baseline |
+| A1 | Pipeline with our tuned coder | Did training help? |
+| B | Directly designed four-lane engine | Does the pipeline beat a direct design? |
+
+## 1. ISA mining (starting point for the architect)
+
+Protocols are written in a small timed-I/O language (drive, sample, wait for edge,
+wait until deadline, shift, count, branch). Common patterns are mined from that corpus
+with e-graph anti-unification, as in [babble](https://arxiv.org/abs/2212.04596) and
+[ISAMORE](https://uv-xiao.github.io/projects/isamore), and become candidate instructions.
+
+An instruction set $I$ is chosen by a description-length objective over training
+protocols $D$:
+
+$$\min_I \; \lambda \sum_{i \in I} \text{area}(i) + \sum_{p \in D} \text{bits}(p \mid I)
+\quad \text{s.t. every } p \in D \text{ meets its timing}$$
+
+Generalization is measured by leaving one protocol family out of $D$, then checking
+whether it can be expressed, at what size, and whether it meets timing.
+
+The final hidden protocols never enter $D$. Results are compared with an instruction set
+proposed by the architect model alone.
+
+## 2. Agents
+
+| Agent | Input | Output |
+|---|---|---|
+| Architect | Competition rules, mined instructions | Specification $S = (I, P, M, G)$ |
+| Coder | Module contract and ports | RTL candidates, then patches |
+| Verifier | Module contract, never the RTL | Tests and a Python reference model |
+| Layout optimizer | Netlist and flow reports | Flow configuration |
+| Controller | All tool results | Next action. Ordinary code, no model |
+
+$I$ is the instruction set, $P$ the pin map, $M$ the modules and $G$ the acyclic
+dependency graph. Each module carries ports, a behavioral contract, an area budget and
+a timing budget. The controller rejects $S$ unless ports match and
+$\sum_m a_m + A_{\text{SRAM}} \le \eta A_{\text{tile}}$, with $\eta \approx 0.6$ initially.
+
+Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
+`ESCALATE` to a larger coder and then to the architect.
+
+## 3. Test validation
+
+Weak tests make a misleading reward, so tests are validated before they score anything:
+
+1. **RTL-scenario matrix**, from [CorrectBench](https://arxiv.org/abs/2411.08510).
+   Many RTL samples run against every test scenario. A scenario that at least 70% of
+   samples fail is suspect, unless more than 25% of samples pass every scenario.
+2. **Injected bugs.** The kill rate is measured per module. The pass threshold is
+   calibrated on known-good modules: [CodeV-R1](https://arxiv.org/abs/2505.24183)
+   reports 65% detection on sequential circuits, so a fixed 80% may be unrealistic.
+3. **Reset and clock scenarios** are enumerated explicitly.
+
+Samples are also clustered by simulated behavior, as in
+[VRank](https://arxiv.org/abs/2502.00028). VRank uses clusters to choose a candidate.
+Here, several large clusters that disagree also flag an ambiguous contract, which goes
+back to the architect with the input that separates them.
+
+## 4. Search
+
+- **Correctness phase:** tree search over candidates and repairs.
+- **Optimization phase:** the model proposes an idea first, then implements it.
+  [EvolVE](https://arxiv.org/abs/2601.18067) found tree search better for correctness
+  and idea-guided refinement better for optimization.
+- **Selection:** Pareto sorting over correctness, area and delay, following
+  [COEVO](https://arxiv.org/abs/2604.15001). A candidate stays in the pool in round $t$
+  of $T$ if its test score is at least
+
+$$\theta_t = \theta_{\min} + (1 - \theta_{\min})(t/T)^{\alpha}$$
+
+  so partly correct designs with good structure survive early and only fully correct
+  ones survive at the end.
+- **Repair:** trace the first wrong signal, slice the RTL to the logic that drives it,
+  and allow edits only there, following [Veri-Sure](https://arxiv.org/abs/2601.19747).
+
+## 5. Learning
+
+- **Coder:** supervised tuning on passing code and successful repairs, then preference
+  pairs. Full reinforcement learning is out of budget: CodeV-R1-7B took about 2,656
+  A100 GPU-hours.
+- **Per-design training (experiment):** [Alpha-RTL](https://arxiv.org/abs/2606.05253)
+  updates the model while it optimizes one design. Its ablation runs took about 36
+  A800 GPU-hours each. We try a much smaller version on one area-critical module and
+  compare it with a frozen model given the same sample budget.
+- **Layout:** Bayesian optimization, with starting points suggested by a model reading
+  the flow reports. [ORFS-agent](https://arxiv.org/abs/2506.08332) reports 1.0 to 2.7%
+  gains over a standard tuner with 40% fewer iterations, so a small gain is expected.
+
+## 6. Evaluation
+
+The evaluator and hidden protocols are frozen before either track has a design. Each
+design supplies RTL, an assembler and an instruction set document. One programming
+agent, with the same budget for each design, then implements the hidden protocols.
+We report protocols passed, area, clock speed, precheck result and cost.
+
+## 7. Build order
+
+1. Evaluator and submission format
+2. Timed-I/O language, protocol corpus and ISA mining
+3. Controller, contracts and agent interfaces
+4. A0 on a FIFO and a UART, then a full chip
+5. Coder tuning and A1, with Track B in parallel
+6. Around January 8, choose one design for layout and the write-up
+
+If mining has not produced a usable instruction set by December 31, the architect
+proposes one directly and mining becomes a side comparison.
