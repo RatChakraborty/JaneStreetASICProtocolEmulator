@@ -1,6 +1,6 @@
 {
  "run": "coder-a1",
- "stage": "final test",
+ "stage": "done",
  "started": "2026-12-25T07:58:47Z",
  "stages": [
   {
@@ -86,7 +86,7 @@
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T09:04:57Z",
+ "updated": "2026-12-25T09:04:59Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
@@ -265,5 +265,6 @@
    "correctness": 0.0,
    "area_um2": 0
   }
- ]
+ ],
+ "hours": 1.1
 }
