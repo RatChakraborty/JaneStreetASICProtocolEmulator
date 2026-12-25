@@ -1,0 +1,101 @@
+{
+ "model": "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1",
+ "samples": 12,
+ "rounds": 3,
+ "parents": 4,
+ "round": 0,
+ "job": null,
+ "jobs": [],
+ "modules": {
+  "sync_fifo": {
+   "contract": {
+    "name": "sync_fifo",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input"
+     },
+     {
+      "name": "rst_n",
+      "dir": "input"
+     },
+     {
+      "name": "push",
+      "dir": "input"
+     },
+     {
+      "name": "wdata",
+      "dir": "input",
+      "width": 8
+     },
+     {
+      "name": "pop",
+      "dir": "input"
+     },
+     {
+      "name": "rdata",
+      "dir": "output",
+      "width": 8
+     },
+     {
+      "name": "full",
+      "dir": "output"
+     },
+     {
+      "name": "empty",
+      "dir": "output"
+     }
+    ],
+    "behavior": "8-entry, 8-bit synchronous FIFO. rst_n is an active-low synchronous or asynchronous reset that empties the FIFO. empty and full reflect the current occupancy. While not empty, rdata shows the oldest entry with no read latency; while empty, rdata is unspecified. On a rising clock edge a push while not full stores wdata, and a pop while not empty removes the oldest entry. A push while full is ignored even if pop is high in the same cycle. A pop while empty is ignored even if push is high in the same cycle.",
+    "area_budget_um2": 7000,
+    "clock_ns": 16
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "uart_tx": {
+   "contract": {
+    "name": "uart_tx",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input"
+     },
+     {
+      "name": "rst_n",
+      "dir": "input"
+     },
+     {
+      "name": "start",
+      "dir": "input"
+     },
+     {
+      "name": "data",
+      "dir": "input",
+      "width": 8
+     },
+     {
+      "name": "divisor",
+      "dir": "input",
+      "width": 8
+     },
+     {
+      "name": "tx",
+      "dir": "output"
+     },
+     {
+      "name": "busy",
+      "dir": "output"
+     }
+    ],
+    "behavior": "8N1 UART transmitter. rst_n is an active-low synchronous or asynchronous reset. When idle, tx is 1 and busy is 0. If start is 1 at a rising clock edge while busy is 0, data is captured, and from the next cycle busy is 1 and tx carries a start bit (0), then the 8 data bits least significant first, then a stop bit (1). Each bit lasts divisor+1 clock cycles. divisor is stable while busy. busy falls in the cycle after the last cycle of the stop bit, and a new start is accepted in that cycle. start is ignored while busy is 1.",
+    "area_budget_um2": 2200,
+    "clock_ns": 16
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  }
+ }
+}
