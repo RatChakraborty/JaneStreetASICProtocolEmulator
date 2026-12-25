@@ -8,27 +8,57 @@ permissions:
   contents: read
 
 jobs:
-  gds:
+  # layout/variants.json lists changes to layout.json that are tried side by side.
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      variants: ${{ steps.read.outputs.variants }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: read
+        run: echo "variants=$(python3 -c 'import json; print(json.dumps(json.load(open("layout/variants.json"))))')" >> "$GITHUB_OUTPUT"
+
+  # The unchanged example, to tell problems of our design from those of the flow.
+  example:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - name: Assemble the project in the repository root, where the flow expects it
-        run: python3 -m layout.assemble designs/four_lane .
+        with:
+          repository: TinyTapeout/ttihp-cmos5l-sram-example
+          ref: 15ac9bc8560384d1ca7b24e5df0b7b82357d98db
+      - uses: actions/checkout@v6
+        with:
+          path: ours
       - uses: TinyTapeout/tt-gds-action@ttihp27a
-        timeout-minutes: 150              # leaves time to report which step was slow
+        with:
+          pdk: ihp-sg13cmos5l
+      - name: Report
+        if: always()
+        run: PYTHONPATH=ours python3 -m layout.report runs/wokwi
+      - name: Metal4 shapes in the memory's abstract
+        if: always()
+        run: |
+          f=$(find ~/.ciel -name RM_IHPSG13_1P_256x16_c2_bm_bist.lef | head -1)
+          awk '/^ *(PIN|OBS)/{n=$0; l=""} /LAYER/{l=$2} /RECT/&&l=="Metal4"{print n, $0}' "$f" | grep -E "VDD|VSS|OBS" | head -150
+
+  gds:
+    needs: list
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJson(needs.list.outputs.variants) }}
+    name: gds ${{ matrix.variant.name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Assemble the project in the repository root, where the flow expects it
+        env:
+          CHANGES: ${{ toJson(matrix.variant.changes) }}
+        run: python3 -m layout.assemble designs/four_lane . "$CHANGES"
+      - uses: TinyTapeout/tt-gds-action@ttihp27a
+        timeout-minutes: 200              # leaves time to report which step was slow
         with:
           pdk: ihp-sg13cmos5l
       - name: Report
         if: always()
         run: python3 -m layout.report runs/wokwi
-      - name: Steps and the end of the last logs
-        if: always()
-        run: |
-          for d in $(ls -d runs/wokwi/*/ | sort -V); do echo "STEP $d $(cat $d/runtime.txt 2>/dev/null || echo unfinished)"; done
-          d=$(ls -d runs/wokwi/*/ | sort -V | tail -1); tail -n 60 $d*.log
-
-  precheck:
-    needs: gds
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a

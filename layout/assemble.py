@@ -1,4 +1,7 @@
-"""Write a Tiny Tapeout project for one design: python -m layout.assemble DESIGN_DIR OUT_DIR"""
+"""Write a Tiny Tapeout project for one design: python -m layout.assemble DESIGN_DIR OUT_DIR [CHANGES]
+
+CHANGES is a JSON object that replaces entries of layout.json, for example '{"density": 40}'.
+Its "config" entry is added to the design's own."""
 import json
 import shutil
 import sys
@@ -21,9 +24,15 @@ def config(spec):
     return c
 
 
-def assemble(design, out):
+def assemble(design, out, changes=None):
     design, out = Path(design), Path(out)
     spec = json.loads((design / "layout.json").read_text())
+    changes = dict(changes or {})
+    unknown = set(changes) - {"config", "clock_ns", "density", "memories"}
+    if unknown:
+        raise ValueError(f"cannot change {sorted(unknown)}")
+    extra = {**spec.get("config", {}), **changes.pop("config", {})}
+    spec = {**spec, **changes, "config": extra}
     (out / "src").mkdir(parents=True, exist_ok=True)
     (out / "docs").mkdir(exist_ok=True)
     rtl = sorted(p.name for p in design.iterdir() if p.suffix in (".v", ".sv"))
@@ -47,4 +56,4 @@ def assemble(design, out):
 
 
 if __name__ == "__main__":
-    assemble(*sys.argv[1:3])
+    assemble(*sys.argv[1:3], json.loads(sys.argv[3]) if len(sys.argv) > 3 else None)

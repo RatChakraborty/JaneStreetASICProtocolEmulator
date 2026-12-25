@@ -16,6 +16,12 @@ if __name__ == "__main__":
     for k in sorted(metrics):
         if any(k == x or k.startswith(x + "__corner") for x in KEYS):
             print("METRIC", k, metrics[k])
+    for s in steps:
+        t = s / "runtime.txt"
+        print("STEP", s.name, t.read_text().strip() if t.exists() else "unfinished")
+    for s in steps:                        # the example's guide asks for "all shapes connected" here
+        for rpt in s.glob("irdrop.rpt") if "irdrop" in s.name else ():
+            print(rpt.read_text()[-3000:])
     if steps and not (steps[-1] / "state_out.json").exists():
         for log in steps[-1].glob("*.log"):
             print("LOG", log.name)
