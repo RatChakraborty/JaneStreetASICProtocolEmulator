@@ -1,14 +1,19 @@
 name: layout variants
+run-name: ${{ inputs.tag || 'layout variants' }}
 on:
   push:
     paths: ["layout/variants.json"]
-  workflow_dispatch:
+  workflow_dispatch:                      # asicgen/optimizer.py starts its batches this way
+    inputs:
+      tag: {type: string, default: ""}
+      design: {type: string, default: designs/four_lane}
+      variants: {type: string, default: ""}
 
 permissions:
   contents: read
 
 jobs:
-  # layout/variants.json lists changes to layout.json that are tried side by side.
+  # The variants are changes to layout.json that are tried side by side, from the input or layout/variants.json.
   list:
     runs-on: ubuntu-24.04
     outputs:
@@ -16,7 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - id: read
-        run: echo "variants=$(python3 -c 'import json; print(json.dumps(json.load(open("layout/variants.json"))))')" >> "$GITHUB_OUTPUT"
+        env:
+          GIVEN: ${{ inputs.variants }}
+        run: |
+          [ -n "$GIVEN" ] || GIVEN=$(cat layout/variants.json)
+          echo "variants=$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1])))' "$GIVEN")" >> "$GITHUB_OUTPUT"
 
   gds:
     needs: list
@@ -31,7 +40,8 @@ jobs:
       - name: Assemble the project in the repository root, where the flow expects it
         env:
           CHANGES: ${{ toJson(matrix.variant.changes) }}
-        run: python3 -m layout.assemble designs/four_lane . "$CHANGES"
+          DESIGN: ${{ inputs.design || 'designs/four_lane' }}
+        run: python3 -m layout.assemble "$DESIGN" . "$CHANGES"
       - uses: TinyTapeout/tt-gds-action@ttihp27a
         continue-on-error: true           # variants share one artifact name, so only the first can upload
         timeout-minutes: 200              # leaves time to report which step was slow

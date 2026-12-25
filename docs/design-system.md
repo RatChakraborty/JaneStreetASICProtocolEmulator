@@ -14,7 +14,8 @@ Status: in progress. See the README for setup.
 | Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The untuned 32B model wrote 2 correct FIFOs in 16 tries and no correct UART in 48 |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
-| Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist (`layout/gates.py`). No automatic optimizer yet |
+| Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist (`layout/gates.py`) |
+| Layout optimizer | Written (`asicgen/optimizer.py`), first run `opt-1` on the four-lane design in progress |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -212,6 +213,15 @@ $$\theta_t = \theta_{\min} + (1 - \theta_{\min})(t/T)^{\alpha}$$
 - **Layout:** Bayesian optimization, with starting points suggested by a model reading
   the flow reports. [ORFS-agent](https://arxiv.org/abs/2506.08332) reports 1.0 to 2.7%
   gains over a standard tuner with 40% fewer iterations, so a small gain is expected.
+
+  `asicgen/optimizer.py` searches eight settings: target clock, density, two timing margins, repair margin,
+  synthesis script, a second optimization after routing, and timing-driven placement. Each measurement is a full
+  build on GitHub Actions, six at a time. The cost is the shortest clock period at which the slowest corner has no slack
+  left, plus penalties for routing errors, antenna errors and too little hold slack, and a small term for area. A
+  Gaussian process learns the cost, and the batch takes the points with the largest expected improvement. The first run
+  starts from 10 builds made by hand. Only builds without errors can win, and the checks themselves are not searched.
+  The target clock can be shorter than the clock in the specification, so a winner still has to be built again and
+  pass the whole flow, precheck and netlist test at 60 MHz. Starting points from a model are not built yet.
 
 ## 6. Evaluation
 

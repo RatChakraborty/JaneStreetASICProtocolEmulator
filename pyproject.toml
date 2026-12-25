@@ -7,6 +7,7 @@ dependencies = ["yowasp-yosys>=0.72", "kaggle>=2.0"]
 [project.optional-dependencies]
 test = ["pytest", "pytest-xdist"]
 bench = ["cocotb>=2.1"]
+layout = ["numpy>=2"]
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
