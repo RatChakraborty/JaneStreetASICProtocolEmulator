@@ -1,1 +1,13 @@
-{}
+{
+ "run": "coder-a1",
+ "stage": "starting",
+ "started": "2026-12-25T07:58:47Z",
+ "stages": [],
+ "losses": [],
+ "log": [
+  "2026-12-25T07:58:48Z Using NVIDIA L4 with 22 GB (1.71 units/hour), 4-bit base model."
+ ],
+ "gpu": "L4",
+ "units_budget": 20,
+ "updated": "2026-12-25T07:58:48Z"
+}
