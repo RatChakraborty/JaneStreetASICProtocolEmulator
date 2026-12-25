@@ -73,11 +73,13 @@
   "2026-12-25T08:39:54Z   generated 12 of 56",
   "2026-12-25T08:46:40Z   generated 24 of 56",
   "2026-12-25T08:53:29Z   generated 36 of 56",
-  "2026-12-25T08:58:03Z   generated 48 of 56"
+  "2026-12-25T08:58:03Z   generated 48 of 56",
+  "2026-12-25T09:04:50Z   generated 56 of 56",
+  "2026-12-25T09:04:56Z after: {\"held_out\": 40, \"held_out_answered\": 38, \"held_out_correct\": 27, \"modules\": {\"sync_fifo\": {\"tries\": 8, \"compile\": 0, \"correct\": 0, \"mean_correctness\": 0.0, \"best\": 0.0}, \"uart_tx\": {\"tries\": 8, \"compile\": 0, \"correct\": 0, \"mean_correctness\": 0.0, \"best\": 0.0}}}"
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T08:58:03Z",
+ "updated": "2026-12-25T09:04:56Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
@@ -105,5 +107,156 @@
  "minutes_left": 0,
  "trained_examples": 6160,
  "final_step": 385,
- "adapter": "https://github.com/RatChakraborty/JaneStreetASICProtocolEmulator/releases/tag/coder-a1"
+ "adapter": "https://github.com/RatChakraborty/JaneStreetASICProtocolEmulator/releases/tag/coder-a1",
+ "after": {
+  "held_out": 40,
+  "held_out_answered": 38,
+  "held_out_correct": 27,
+  "modules": {
+   "sync_fifo": {
+    "tries": 8,
+    "compile": 0,
+    "correct": 0,
+    "mean_correctness": 0.0,
+    "best": 0.0
+   },
+   "uart_tx": {
+    "tries": 8,
+    "compile": 0,
+    "correct": 0,
+    "mean_correctness": 0.0,
+    "best": 0.0
+   }
+  }
+ },
+ "after_samples": [
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "sync_fifo",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  },
+  {
+   "module": "uart_tx",
+   "rtl": null,
+   "compiles": false,
+   "synthesizes": false,
+   "correctness": 0.0,
+   "area_um2": 0
+  }
+ ]
 }
