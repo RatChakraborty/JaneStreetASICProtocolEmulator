@@ -11,7 +11,8 @@ Status: in progress. See the README for setup.
 | Chip-level evaluator and hidden protocols | Not started |
 | Architect agent | Written, first live run in progress |
 | Verifier agent | Written and tested on handwritten models, no live run yet |
-| Coder training, layout, Track B | Not started |
+| Coder training | Notebook written and tested with a tiny model, not run on a GPU yet |
+| Layout, Track B | Not started |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -170,7 +171,14 @@ $$\theta_t = \theta_{\min} + (1 - \theta_{\min})(t/T)^{\alpha}$$
 
 ## 5. Learning
 
-- **Coder:** supervised tuning on passing code and successful repairs, then preference
+- **Coder, first round:** LoRA on Qwen2.5-Coder-7B with
+  [VeriThoughts](https://huggingface.co/datasets/wilyub/VeriThoughtsTrainSet) (MIT licence). Its answers
+  were written by DeepSeek-R1, and only those marked formally equivalent to the original design are
+  used. Clocked designs come first. The same test runs before and after training: held-out designs
+  checked for equivalence with a SAT solver over 16 steps, and the FIFO and UART contracts under the
+  project's evaluator. Modules with those two names are removed from training, though similar FIFOs
+  and UARTs under other names can remain.
+- **Coder, later rounds:** supervised tuning on passing code and successful repairs, then preference
   pairs. Full reinforcement learning is out of budget: CodeV-R1-7B took about 2,656
   A100 GPU-hours.
 - **Per-design training (experiment):** [Alpha-RTL](https://arxiv.org/abs/2606.05253)

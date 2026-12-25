@@ -50,6 +50,13 @@ python -m asicgen.verifier my-tests start --modules sync_fifo uart_tx
 python -m asicgen.controller my-run start --modules sync_fifo uart_tx --suites my-tests
 ```
 
+Coder training runs in Colab from `notebooks/train_coder.ipynb`, which explains its setup. It publishes
+progress to the `training-results` branch and the adapter as a release. To read a run:
+
+```bash
+python -m asicgen.train.watch coder-a1
+```
+
 ## Layout
 
 | Path | Contents |
@@ -60,5 +67,6 @@ python -m asicgen.controller my-run start --modules sync_fifo uart_tx --suites m
 | `asicgen/coder.py`, `controller.py` | RTL coder prompts and the generate, grade, repair loop |
 | `asicgen/architect.py`, `isa.py`, `chip.py` | Architect agent and the checks on its instruction sets and chip specs |
 | `asicgen/verifier.py`, `suite.py`, `sandbox.py` | Verification agent, frozen test suites and the sandbox for generated models |
+| `asicgen/train/`, `notebooks/` | Coder training, hardware settings, result reporting and the Colab notebook |
 | `runs/` | State and results of each run |
 | `contracts/` | Module contracts with reference models and test scenarios |
