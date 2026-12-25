@@ -50,15 +50,20 @@ def sh(cmd):
 
 
 def encode(tok, row):
-    """Token ids, and labels that leave out the prompt. The model learns its reasoning together with the answer."""
+    """Token ids, and labels that leave out the prompt. The model learns its reasoning together with the answer.
+
+    The model's own chat template writes both parts, so the text has exactly the form that it produces itself.
+    """
     kw = dict(tokenize=False, **JOB["template"])
     head = tok.apply_chat_template(row["messages"], add_generation_prompt=True, **kw)
-    text = head + (row["reasoning"].strip() + "\n</think>\n\n" if row.get("reasoning") else "\n</think>\n\n") + row["answer"].strip()
+    reply = dict(role="assistant", content=row["answer"].strip(), reasoning_content=row.get("reasoning", "").strip())
+    text = tok.apply_chat_template([*row["messages"], reply], add_generation_prompt=False, preserve_thinking=True, **kw).rstrip()
+    if not text.startswith(head) or not text.endswith("<|im_end|>"):
+        raise ValueError("unexpected chat template: " + repr(text[-300:]))
     a = tok(head, add_special_tokens=False)["input_ids"]
-    b = tok(text, add_special_tokens=False)["input_ids"] + [tok.convert_tokens_to_ids("<|im_end|>")]
-    if b[:len(a)] != a:
-        raise ValueError("the prompt's tokens change when the answer follows")
-    return b, [-100] * len(a) + b[len(a):]
+    # Encoded apart, as in use, where the prompt ends before the model starts to write.
+    b = tok(text[len(head):], add_special_tokens=False)["input_ids"]
+    return a + b, [-100] * len(a) + b
 
 
 def load_rows():
@@ -125,9 +130,13 @@ def train(model, tok, params, rows, limit):
     import torch
     rows = [encode(tok, r) for r in rows]
     used = [r for r in rows if len(r[0]) <= JOB["length"]]
+    note("a training text starts with " + repr(tok.decode(rows[0][0][:60])) + " and the learned part with "
+         + repr(tok.decode([i for i in rows[0][1] if i != -100][:60])))
     log = dict(rows=len(rows), used=len(used), tokens=sorted(len(r[0]) for r in used), losses=[], steps=[])
     if JOB.get("trial"):
-        used = [(r[0][:n], r[1][:n]) for r in used[:1] for n in JOB["trial"]]
+        used = [(r[0][:n], r[1][:n]) for r in rows[:1] for n in JOB["trial"]]
+    if not used:
+        raise ValueError("no training row fits the length limit")
     decay = torch.optim.AdamW(params.values(), lr=JOB["lr"], weight_decay=0.0)
     scaler = torch.amp.GradScaler("cuda", init_scale=2048)      # larger scales overflow on this model in float16
     rng, order, seen = random.Random(0), [], 0

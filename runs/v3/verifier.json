@@ -1,0 +1,360 @@
+{
+ "model": "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1",
+ "samples": 12,
+ "rounds": 3,
+ "parents": 4,
+ "round": 0,
+ "job": null,
+ "jobs": [],
+ "modules": {
+  "pulse_train": {
+   "contract": {
+    "name": "pulse_train",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "go",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "count",
+      "dir": "input",
+      "width": 5
+     },
+     {
+      "name": "width",
+      "dir": "input",
+      "width": 3
+     },
+     {
+      "name": "pulse",
+      "dir": "output",
+      "width": 1
+     },
+     {
+      "name": "active",
+      "dir": "output",
+      "width": 1
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. Pulse generator. When idle, pulse is 1 and active is 0. If go is 1 at a rising clock edge while idle, count and width are captured, and from the next cycle the module sends count pulses. Each pulse is 0 for width+1 cycles and then 1 for width+1 cycles. active is 1 from the first cycle of the first pulse to the last cycle of the 1 part of the last pulse. With count 0 nothing is sent and active stays 0. go is ignored while active is 1.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "sampler": {
+   "contract": {
+    "name": "sampler",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "trig",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "line",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "busy",
+      "dir": "output",
+      "width": 1
+     },
+     {
+      "name": "valid",
+      "dir": "output",
+      "width": 1
+     },
+     {
+      "name": "result",
+      "dir": "output",
+      "width": 7
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. Timed sampler. When a rising clock edge sees trig at 1 while busy is 0, call it edge 0. busy is 1 from the next cycle. The module samples line at edge 2 and then every 1 edge, 7 samples in all. The first sample is the most significant bit of the result. In the cycle after the edge of the last sample, busy is 0, valid is 1 for one cycle, and result holds the new value. result keeps it until the next result is complete and is 0 after reset. trig is ignored while busy is 1, and is accepted in the cycle where valid is 1.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "tick_generator": {
+   "contract": {
+    "name": "tick_generator",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "en",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "sync",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "period",
+      "dir": "input",
+      "width": 4
+     },
+     {
+      "name": "tick",
+      "dir": "output",
+      "width": 1
+     },
+     {
+      "name": "phase",
+      "dir": "output",
+      "width": 4
+     },
+     {
+      "name": "half",
+      "dir": "output",
+      "width": 1
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. Tick generator with a 4-bit counter, which is shown on phase and is 0 after reset. At a rising clock edge: if sync is 1, the counter becomes 0. Otherwise, if en is 1, the counter becomes 0 when it is greater than or equal to period, and goes up by 1 when it is less. Otherwise it keeps its value. tick is a register: it is 1 in a cycle exactly when the edge before that cycle returned the counter to 0 because of period, not because of sync. half is a register that is 0 after reset and inverts at each edge that sets tick.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "glitch_filter": {
+   "contract": {
+    "name": "glitch_filter",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "raw",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "clean",
+      "dir": "output",
+      "width": 1
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. Glitch filter. clean is a register that is 0 after reset. It takes a new level only after raw has differed from clean at 2 rising clock edges in a row: clean changes at the 2nd of these edges, so the new level is visible in the next cycle. An edge where raw equals clean starts the count again from zero.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "watchdog": {
+   "contract": {
+    "name": "watchdog",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "kick",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "limit",
+      "dir": "input",
+      "width": 2
+     },
+     {
+      "name": "running",
+      "dir": "output",
+      "width": 1
+     },
+     {
+      "name": "expired",
+      "dir": "output",
+      "width": 1
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. Watchdog timer. After reset it is stopped: running is 0 and expired is 0. If kick is 1 at a rising clock edge, limit is captured, and from the next cycle running is 1 and expired is 0; this also restarts a running timer. If no other kick comes, running stays 1 for limit+1 cycles. In the cycle after them, running is 0 and expired is 1. expired is 1 for only one cycle. A kick at the edge that would end the last running cycle restarts the timer, so it does not expire.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "pwm_buffered": {
+   "contract": {
+    "name": "pwm_buffered",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "set",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "duty",
+      "dir": "input",
+      "width": 3
+     },
+     {
+      "name": "pwm",
+      "dir": "output",
+      "width": 1
+     },
+     {
+      "name": "first",
+      "dir": "output",
+      "width": 1
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. PWM output with a buffered duty value. A counter starts at 0 after reset, goes up by 1 at every rising clock edge and returns to 0 after 5. pwm is 1 in the cycles where the counter is less than the duty value in use. If set is 1 at an edge, duty is stored in a buffer. The value in use only changes at the edge where the counter returns to 0: it then takes the buffer, or duty itself if set is 1 at that same edge. The buffer and the value in use are 0 after reset. first is 1 in the cycles where the counter is 0.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "edge_counter": {
+   "contract": {
+    "name": "edge_counter",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "sig",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "snap",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "count",
+      "dir": "output",
+      "width": 3
+     },
+     {
+      "name": "held",
+      "dir": "output",
+      "width": 3
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. Edge counter. The module compares sig at each rising clock edge with sig at the clock edge before, which counts as 0 for the first edge after reset. A change in either direction is an event. count is a 3-bit register, 0 after reset, that goes up by 1 for an event and stays at 7 once it gets there. If snap is 1 at an edge, held takes the value that count has before this edge, and count becomes 1 if there is an event at this edge and 0 if not. held is 0 after reset and otherwise keeps its value.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  },
+  "arbiter": {
+   "contract": {
+    "name": "arbiter",
+    "ports": [
+     {
+      "name": "clk",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "rst_n",
+      "dir": "input",
+      "width": 1
+     },
+     {
+      "name": "req",
+      "dir": "input",
+      "width": 2
+     },
+     {
+      "name": "grant",
+      "dir": "output",
+      "width": 2
+     },
+     {
+      "name": "busy",
+      "dir": "output",
+      "width": 1
+     }
+    ],
+    "behavior": "rst_n is an active-low synchronous or asynchronous reset. Round-robin arbiter for 2 requesters. grant is a register with at most one bit at 1, and is 0 after reset. At every rising clock edge the current grant stays if its requester still has its req bit at 1. Otherwise a new grant is chosen from the req bits at that edge. The search starts at the requester after the one granted last, goes up in number and returns from 1 to 0, so the one granted last comes last. The first requester found with req at 1 gets the grant. If req is 0, grant becomes 0 and the one granted last is remembered. After reset the search starts at requester 0. busy is 1 exactly when grant is not 0.",
+    "area_budget_um2": 5000,
+    "clock_ns": 16.6
+   },
+   "state": "WRITE",
+   "pool": [],
+   "history": []
+  }
+ }
+}

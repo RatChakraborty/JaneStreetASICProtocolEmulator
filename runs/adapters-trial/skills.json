@@ -1,4 +1,20 @@
 {
  "kind": "trial",
- "job": "asicgen-adapters"
+ "job": "asicgen-adapters",
+ "log": {
+  "seconds": {
+   "begin": 0,
+   "installed": 58,
+   "downloaded": 215,
+   "loaded": 389,
+   "done": 395
+  },
+  "notes": [
+   "Python 3.13.16\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           1          26           0           4          30\nSwap:              0           0           0\nFilesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  148K   20G   1% /kaggle/working\n",
+   "bitsandbytes                          0.51.0\ngguf                                  0.19.0\npeft                                  0.21.2\ntorch                                 2.11.0+cu130\ntransformers                          5.27.1\ntriton                                3.6.0\ntrl                                   1.20.0\nunsloth                               2026.12.16\n",
+   "{'trainable': 14254080, 'tensors': 260, 'memory': {'gpu': [10.72], 'ram': '17'}}"
+  ],
+  "adapters": {},
+  "error": "Traceback (most recent call last):\n  File \"/kaggle/src/script.py\", line 170, in <module>\n    main()\n    ~~~~^^\n  File \"/kaggle/src/script.py\", line 110, in main\n    LOG[\"adapters\"][name] = train(model, tok, params, [data[i] for i in a[\"rows\"]], a[\"steps\"])\n                            ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/kaggle/src/script.py\", line 147, in train\n    ids, labels = used[order.pop(0)]\n                       ~~~~~~~~~^^^\nIndexError: pop from empty list\n"
+ }
 }

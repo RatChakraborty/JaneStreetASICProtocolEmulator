@@ -335,6 +335,10 @@ model answers nine times what that one value has to be, and two thirds have to a
 and the next disagreement follows. The same checks of test strength apply before a suite is accepted. This was designed on the
 FIFO and UART, so the practice modules, whose right behavior is known, have to confirm it.
 
+Live result with the 32B's own rulings (`runs/v2`): the FIFO suite was accepted. Its model agrees with the trusted one, it catches all 16
+planted bugs and it raises no false alarm. The UART failed. The model ruled that the output stays high in the cycle after a start,
+which left no candidate. One wrong ruling is enough for that, so the reading of contracts is the weakest step.
+
 Result for Qwen4-35B-A3B, with 4-bit weights on the same two T4s (`runs/new-qwen4`), and for Qwen3.8-27B (`runs/new-qwen38`):
 
 | Test | Qwen2.5-Coder-32B | Qwen4-35B-A3B | Qwen3.8-27B |
