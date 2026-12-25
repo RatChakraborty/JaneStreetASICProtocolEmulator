@@ -11,6 +11,7 @@ CODER_7B = "qwen-lm/qwen2.5-coder/transformers/7b-instruct/1"
 CODER_32B = "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1"
 WORKER = Path(__file__).parent / "worker" / "main.py"
 KERNEL = "asicgen-worker"
+OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
 
 
 def request(id, messages, n=1, temperature=0.8, max_tokens=2500):
@@ -37,8 +38,12 @@ def owner():
     """Account name, from KAGGLE_OWNER or the account's own kernels."""
     if os.environ.get("KAGGLE_OWNER"):
         return os.environ["KAGGLE_OWNER"]
+    if OWNER.exists():  # one request less per step, since Kaggle limits their rate
+        return OWNER.read_text().strip()
     for line in _cli("kernels", "list", "--mine", "--csv").splitlines():
         if "/" in line.split(",")[0]:
+            OWNER.parent.mkdir(exist_ok=True)
+            OWNER.write_text(line.split("/")[0])
             return line.split("/")[0]
     raise RuntimeError("set KAGGLE_OWNER")
 
@@ -93,7 +98,7 @@ def fetch(ref, job_id):
     return d
 
 
-def wait(ref, job_id, poll_s=60, limit_s=7200):
+def wait(ref, job_id, poll_s=120, limit_s=7200):
     """Poll until the job ends. The job keeps running if this process stops."""
     end, misses = time.time() + limit_s, 0
     while time.time() < end:
