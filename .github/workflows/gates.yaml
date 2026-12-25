@@ -1,0 +1,34 @@
+name: gate level
+on:
+  push:
+    paths: [".github/workflows/gates.yaml", "layout/gates.py"]
+permissions:
+  contents: read
+  actions: read
+env:
+  RUN: 51815523678                        # the layout run whose netlist is tested
+  PDK: e73adb4045731ddec21634146d536380057f6a26
+jobs:
+  programs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          path: build
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -qqy iverilog
+          pip install -q "ciel>=3.3,<4" "cocotb==2.1.0"
+          ciel enable --pdk-family ihp-sg13 $PDK
+      - run: |
+          find build -type f | head -30
+          net=$(find build -name "*.v" | head -1); wc -l $net; grep -cE "VPWR|VDD" $net || true
+          cells=$(find -L ~/.ciel/ciel/ihp-sg13/versions/$PDK/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog -name "*.v"); echo "$cells"
+          python -m layout.gates designs/four_lane $net $cells

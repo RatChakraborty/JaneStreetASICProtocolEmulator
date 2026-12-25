@@ -83,3 +83,12 @@ def test_tuned_run_uses_the_adapter_and_its_training_prompt(tmp_path):
     assert f.sent[0][0]["messages"] == want and f.sent[0][0]["max_tokens"] == 8000
     run.step()
     assert f.sent[1][0]["messages"][:2] == want and "tx expected 0" in f.sent[1][0]["messages"][-1]["content"]
+
+
+def test_a_working_design_with_one_synthesis_error_is_repaired_first(tmp_path):
+    r = controller.Run("s", None, tmp_path)
+    r.start(["sync_fifo"], "m")
+    r.s["round"] = 1
+    a = dict(id="a", rtl="x", synth=True, correctness=0.1, match=0.9, reward=0.25, area_um2=9, feedback="f")
+    b = dict(id="b", rtl="y", synth=False, correctness=0.85, match=0.99, reward=0.1, area_um2=0, feedback="latch")
+    assert [c["id"] for c in r.select([a, b])][0] == "b"

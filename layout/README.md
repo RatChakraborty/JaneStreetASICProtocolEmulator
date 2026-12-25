@@ -21,3 +21,20 @@ change, to separate problems of the flow from problems of our design.
 
 `layout-variants.yaml` builds every entry of `variants.json`, each a set of changes to the design's `layout.json`, and
 prints area, timing, routing errors and the time of each step.
+
+## Results
+
+Four-lane design, 42% placement density, worst case at 1.08 V and 125 °C. All builds have 0 routing errors and match
+the circuit.
+
+| Clock | Changes | Setup slack, worst case |
+|---|---|---|
+| 16 ns | none | -5.5 ns |
+| 22 ns | none | -5.5 ns |
+| 16 ns | more margin before routing | -2.8 ns |
+| 16 ns | measured wire values | -4.3 ns |
+| 16 ns | measured wire values, second optimization after global routing | -0.5 ns |
+| 16.6 ns | the same with 0.5 and 0.8 ns of extra margin | +0.3 ns, hold +0.1 ns, precheck passes |
+
+The optimizer stops when its own estimate meets the clock, so a slower clock alone did not help. `gates.yaml` runs the
+design's programs on the netlist of a finished build.

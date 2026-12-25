@@ -9,12 +9,12 @@ Status: in progress. See the README for setup.
 | ISA mining (section 1) | Working, with the limits noted there |
 | Kaggle worker, coder agent and controller | Working. Untuned 7B coder: 0 of 96 samples correct for a FIFO and a UART after two repair rounds |
 | Chip-level evaluator and hidden protocols | Working |
-| Architect agent | Instruction set done after three rounds, at cost 92,288 (120k without new instructions, 52k mined). Block plan being redone in a new format, because none of the first 8 plans was valid |
+| Architect agent | Instruction set done after three rounds, at cost 92,288 (120k without new instructions, 52k mined). First valid block plan in the sixth round, planned area 51,627 µm². Detailed module contracts are being written |
 | Verifier agent | First live run accepted a wrong FIFO model and found no agreement on the UART. Rule and prompt fixed, second run next |
 | Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The untuned 32B model wrote 2 correct FIFOs in 16 tries and no correct UART in 48 |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
-| Layout | The four-lane design routes with 0 errors, passes the power check and matches its circuit. Worst-case timing fails so far, because the flow underestimated wires. Variants run side by side on GitHub Actions (`layout/`) |
+| Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. The netlist is being tested with the design's programs (`layout/gates.py`). No automatic optimizer yet |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -121,7 +121,8 @@ The untuned 32B model (`e0-32b`) wrote 2 correct FIFOs in its first 16 answers a
 repair round. Its UARTs were often near misses that changed state one clock late, which the feedback hid because
 it showed only the first wrong clock. Since then the feedback gives each wrong output over the whole scenario, the
 search ranks near misses by their share of right samples, and the coder prompt has a rule about registered outputs.
-Runs from `e1-32b` on use this, so A0 and A1 have to be repeated with it before they are compared.
+In `e1-32b` the best first answer passed 11 of 13 tests but had a latch, and the search ranked it below designs that pass
+1 test, so it was never repaired. Tests passed now count before synthesis. Runs from `e1-32b` on use this, so A0 and A1 have to be repeated with it before they are compared.
 
 Module states: `SPEC -> TESTS -> GENERATE -> REPAIR -> PASS`, with
 `ESCALATE` to a larger coder and then to the architect.
