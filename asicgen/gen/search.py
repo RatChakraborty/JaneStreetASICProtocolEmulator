@@ -12,7 +12,6 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from .. import isa
-from ..bench import chipbench
 from ..tio import mine
 from ..tio.corpus import PROGRAMS
 from . import compiler, measure, table
@@ -22,14 +21,8 @@ FAMILIES_MIN = 2
 
 def words(d):
     """{program: words}, with a full memory for a program that does not compile."""
-    t, out = table.Table(d), {}
-    kinds = chipbench.tasks_of("visible")
-    for n, p in PROGRAMS.items():
-        try:
-            out[n] = compiler.compile(t, [p["prog"]], kinds[n]["pins"])["words"]
-        except compiler.CompileError:
-            out[n] = compiler.BANK
-    return out
+    jobs, bad = measure.programs(table.Table(d), {n: [p["prog"]] for n, p in PROGRAMS.items()}, "visible")
+    return {n: compiler.BANK if n in bad else jobs[n]["words"] for n in PROGRAMS}
 
 
 def pattern_text(pat):
