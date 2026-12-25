@@ -1,0 +1,30 @@
+{
+ "model": "qwen-lm/qwen2.5-coder/transformers/7b-instruct/1",
+ "samples": 16,
+ "rounds": 3,
+ "parents": 4,
+ "round": 0,
+ "job": {
+  "id": "a1-smoke-r0",
+  "ref": "asicgen-tuned"
+ },
+ "suites": null,
+ "adapter": {
+  "url": "https://github.com/RatChakraborty/JaneStreetASICProtocolEmulator/releases/download/coder-a1",
+  "sha256": {
+   "adapter_model.safetensors": "7345008d8233417bc8816528a8c057caff8730b82e79476431f069be18d2eab8",
+   "adapter_config.json": "2caf90664b57bde0ecec5312faf5febe7d985633ef214015a58e116b110519fa"
+  }
+ },
+ "jobs": [],
+ "modules": {
+  "sync_fifo": {
+   "state": "GENERATE",
+   "pool": []
+  },
+  "uart_tx": {
+   "state": "GENERATE",
+   "pool": []
+  }
+ }
+}

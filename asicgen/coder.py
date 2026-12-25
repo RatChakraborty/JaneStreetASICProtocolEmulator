@@ -1,6 +1,8 @@
 """Prompts for the RTL coder and extraction of its answer."""
 import re
 
+from .train import data
+
 SYSTEM = ("You are an RTL engineer. You write synthesizable SystemVerilog for a 130 nm ASIC. "
           "Rules: one module only. No initial blocks, delays, system tasks, latches or compiler "
           "directives. Use only the ports given. Every register is reset by rst_n. "
@@ -20,6 +22,18 @@ def repair(contract, rtl, feedback):
             {"role": "user", "content": "The tools reported these problems. Values are binary, and x means "
              f"unknown.\n{feedback[:3000]}\n\nExplain the cause in one or two sentences, then give the "
              "corrected full module. Change only what the fix needs."}]
+
+
+def generate_tuned(contract):
+    """The prompt form that the tuned coder was trained on."""
+    return data.contract_prompt(contract)
+
+
+def repair_tuned(contract, rtl, feedback):
+    return [*generate_tuned(contract),
+            {"role": "assistant", "content": f"```systemverilog\n{rtl}\n```"},
+            {"role": "user", "content": "The tools reported these problems. Values are binary, and x means "
+             f"unknown.\n{feedback[:3000]}\n\nReason about the cause, then give the corrected full module."}]
 
 
 def extract(text, name):

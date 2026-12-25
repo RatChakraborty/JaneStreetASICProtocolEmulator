@@ -20,8 +20,9 @@ class Fake:
     def __init__(self, *rounds):
         self.rounds, self.sent = list(rounds), []
 
-    def submit(self, jid, model, reqs, seed=0):
+    def submit(self, jid, model, reqs, seed=0, **extra):
         self.sent.append(reqs)
+        self.extra = extra
         return "ref"
 
     def wait(self, ref, jid):
@@ -69,3 +70,16 @@ def test_worker_script_is_valid_after_substitution():
     src = kaggle.WORKER.read_text().replace("__JOB__", job)
     lit = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Constant) and "requests" in str(n.value))
     assert json.loads(lit.value) == json.loads(job)
+
+
+def test_tuned_run_uses_the_adapter_and_its_training_prompt(tmp_path):
+    from asicgen.train import data
+    f, a = Fake([fence(BAD)], [fence(GOOD)]), {"url": "https://x", "sha256": {}}
+    run = Run("t", f, tmp_path)
+    run.start(["uart_tx"], "m", samples=1, adapter=a)
+    run.step()
+    assert f.extra["adapter"] == a and f.extra["kernel"] != kaggle.KERNEL
+    want = data.contract_prompt(contract.load("uart_tx")[0])
+    assert f.sent[0][0]["messages"] == want and f.sent[0][0]["max_tokens"] == 8000
+    run.step()
+    assert f.sent[1][0]["messages"][:2] == want and "tx expected 0" in f.sent[1][0]["messages"][-1]["content"]

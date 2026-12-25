@@ -3,6 +3,7 @@
     python -m asicgen.controller RUN step    grade finished work and submit the next job
     python -m asicgen.controller RUN show
 
+With --adapter TAG, the coder uses the tuned model published as that release.
 With --suites VERIFIER_RUN, modules are graded by the suites that run produced instead of
 the handwritten ones in contracts/.
 
@@ -23,11 +24,11 @@ class Run:
         self.path = self.dir / "state.json"
         self.s = json.loads(self.path.read_text()) if self.path.exists() else None
 
-    def start(self, modules, model, samples=16, rounds=3, parents=4, suites=None):
+    def start(self, modules, model, samples=16, rounds=3, parents=4, suites=None, adapter=None):
         if self.s:
             raise RuntimeError("run exists")
         self.s = dict(model=model, samples=samples, rounds=rounds, parents=parents, round=0, job=None, suites=suites,
-                      jobs=[], modules={m: dict(state="GENERATE", pool=[]) for m in modules})
+                      adapter=adapter, jobs=[], modules={m: dict(state="GENERATE", pool=[]) for m in modules})
         self.save()
 
     def save(self):
@@ -53,17 +54,20 @@ class Run:
         return out[:self.s["parents"]]
 
     def requests(self):
-        reqs, k = [], self.s["samples"]
+        reqs, k, tuned = [], self.s["samples"], self.s.get("adapter")
+        first, again = (coder.generate_tuned, coder.repair_tuned) if tuned else (coder.generate, coder.repair)
+        # The tuned model reasons at length before it writes.
+        opts = dict(temperature=0.6, max_tokens=8000) if tuned else {}
         for name, m in self.s["modules"].items():
             c = self.spec(name)[0]
             if m["state"] == "GENERATE":
-                reqs.append(kaggle.request(f"{name}/new", coder.generate(c), n=k))
+                reqs.append(kaggle.request(f"{name}/new", first(c), n=k, **opts))
             elif m["state"] == "REPAIR":
                 ps = self.select(m["pool"])
                 if not ps:
-                    reqs.append(kaggle.request(f"{name}/new", coder.generate(c), n=k))
-                reqs += [kaggle.request(f"{name}/{p['id']}", coder.repair(c, p["rtl"], p["feedback"]),
-                                        n=max(1, k // len(ps))) for p in ps]
+                    reqs.append(kaggle.request(f"{name}/new", first(c), n=k, **opts))
+                reqs += [kaggle.request(f"{name}/{p['id']}", again(c, p["rtl"], p["feedback"]),
+                                        n=max(1, k // len(ps)), **opts) for p in ps]
         return reqs
 
     def grade(self, texts):
@@ -106,7 +110,9 @@ class Run:
         if not reqs:
             return "finished"
         jid = f"{self.dir.name}-r{s['round']}"
-        s["job"] = dict(id=jid, ref=self.backend.submit(jid, s["model"], reqs, seed=s["round"]))
+        # A tuned run has its own kernel, so it can run next to an untuned one.
+        extra = dict(adapter=s["adapter"], context=13000, kernel="asicgen-tuned") if s.get("adapter") else {}
+        s["job"] = dict(id=jid, ref=self.backend.submit(jid, s["model"], reqs, seed=s["round"], **extra))
         self.save()
         return f"submitted {jid} with {sum(r['n'] for r in reqs)} samples"
 
@@ -130,10 +136,12 @@ def main():
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--suites", help="verifier run whose test suites grade the modules")
+    ap.add_argument("--adapter", help="release that holds a LoRA adapter for the model")
     a = ap.parse_args()
     run = Run(a.run)
     if a.action == "start":
-        run.start(a.modules, a.model, a.samples, a.rounds, suites=a.suites)
+        run.start(a.modules, a.model, a.samples, a.rounds, suites=a.suites,
+                  adapter=kaggle.release_adapter(a.adapter) if a.adapter else None)
         print(run.step())
     elif a.action == "step":
         print(run.step())

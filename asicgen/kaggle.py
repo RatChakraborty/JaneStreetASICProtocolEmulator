@@ -1,10 +1,12 @@
 """Batch inference on Kaggle GPUs through a private script kernel."""
 import functools
+import hashlib
 import json
 import os
 import subprocess
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 
 CODER_7B = "qwen-lm/qwen2.5-coder/transformers/7b-instruct/1"
@@ -52,12 +54,14 @@ def _full(ref):
     return ref if "/" in ref else f"{owner()}/{ref}"
 
 
-def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=KERNEL):
+def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=KERNEL, adapter=None):
     """Start a job. Kaggle stops it after limit_s, which bounds the GPU hours used.
 
     A new job replaces one running in the same kernel, so parallel runs need their own.
+    adapter is {"url": release download address, "sha256": {file name: hash}}.
     """
-    job = json.dumps(dict(id=job_id, model=model, requests=requests, context=context, seed=seed))
+    job = json.dumps(dict(id=job_id, model=model, requests=requests, context=context, seed=seed,
+                          adapter=adapter))
     if "'''" in job:
         raise ValueError("prompt contains a triple quote")
     ref = _full(kernel)
@@ -71,6 +75,13 @@ def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=K
     if "error" in out.lower():
         raise RuntimeError(out)
     return kernel  # without the account name, since run state is committed
+
+
+def release_adapter(tag, repo="RatChakraborty/JaneStreetASICProtocolEmulator"):
+    """Address and hashes of a published adapter, so a run always uses the same weights."""
+    url = f"https://github.com/{repo}/releases/download/{tag}"
+    return dict(url=url, sha256={n: hashlib.sha256(urllib.request.urlopen(f"{url}/{n}", timeout=300).read()).hexdigest()
+                                 for n in ("adapter_model.safetensors", "adapter_config.json")})
 
 
 def status(ref):
