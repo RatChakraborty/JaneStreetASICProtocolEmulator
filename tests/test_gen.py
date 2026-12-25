@@ -59,3 +59,11 @@ def test_two_operands_in_one_register_do_not_hide_a_write():
 @pytest.mark.parametrize("path", TABLES, ids=lambda p: p.stem)
 def test_saved_tables_are_valid(path):
     table.Table(json.loads(path.read_text()))
+
+
+def test_committed_design_matches_its_table():
+    from asicgen.contract import ROOT
+    from asicgen.gen import rtl, table
+    d = ROOT / "designs" / "generated_c1"
+    for name, text in rtl.generate(table.Table(json.loads((d / "table.json").read_text()))).items():
+        assert (d / name).read_text() == text, f"{name} is out of date, run asicgen.gen.design"

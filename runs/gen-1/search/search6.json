@@ -1,0 +1,28 @@
+{
+ "instructions": [
+  {
+   "name": "x0",
+   "semantics": "(set P0 E1) (adv E2)"
+  },
+  {
+   "name": "x1",
+   "semantics": "(set P0 (and|xor E2 1))"
+  },
+  {
+   "name": "x2",
+   "semantics": "(oe P0 0) (adv K1)"
+  },
+  {
+   "name": "x3",
+   "semantics": "(oe P0 1) (adv K1)"
+  },
+  {
+   "name": "x4",
+   "semantics": "(let R0 (or (shl (in P1) 7) (shr R0 1)))"
+  },
+  {
+   "name": "x5",
+   "semantics": "(adv K0)"
+  }
+ ]
+}

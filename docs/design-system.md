@@ -281,6 +281,11 @@ First measurements, one lane, before layout:
 |---|---|---|---|---|
 | Base instructions | 14 of 15 | 459 | 42,804 um^2 | 5.6 ns |
 | With the architect's two instructions | 14 of 15 | 447 | 43,789 um^2 | 5.8 ns |
+| With 12 instructions from the search | 14 of 15 | 368 | 45,199 um^2 | 5.7 ns |
+
+`search.py` finds added instructions by compiling the training programs with each mined pattern and keeping the one that saves
+the most words per area. A pattern has to help two protocol families. `design.py` writes a table as a design for the layout
+flow. `designs/generated_c1` is the 12-instruction table with four lanes.
 
 The Manchester transmitter is one or two clocks too slow between bytes in both. The hidden protocols were compiled once from
 the reference solutions to check the generator, with 8 of 11 passing on both tables. Their results must not guide tables.
@@ -312,6 +317,11 @@ models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (Au
 both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They
 think before they answer and the older model does not, so this compares models as they are meant to be used, not at equal
 cost. Tracks A0 and A1 keep their models.
+
+**Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 18 families of small clocked modules, such as a timed sampler, an
+arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
+protocol, and four families are kept for tests. A model writes each module several times. Its wrong answers, which are real
+mistakes, become repair tasks for Track C, and right answers become training data for Track D.
 
 **Track D, distillation.** A stronger teacher answers design tasks, tools keep only the answers that pass, and the smaller model
 trains on those. A teacher has to build the UART and the FIFO itself first. The better of the two new models is the first

@@ -1,0 +1,230 @@
+[
+ {
+  "added": "(set P0 E1) (adv E2)",
+  "area_um2": 181,
+  "words": 412
+ },
+ {
+  "added": "(set P0 (and|xor E2 1))",
+  "area_um2": 44,
+  "words": 406,
+  "measured": {
+   "ok": true,
+   "passed": 14,
+   "of": 15,
+   "failed": {
+    "manchester_tx": "no mid-bit edge"
+   },
+   "words": {
+    "uart_tx": 14,
+    "uart_rx": 19,
+    "spi_master": 28,
+    "spi_slave": 22,
+    "i2c_write": 47,
+    "i2c_read": 63,
+    "onewire_write": 30,
+    "onewire_read": 19,
+    "ws2812": 17,
+    "manchester_tx": 16,
+    "usb_ls_tx": 33,
+    "can_tx": 32,
+    "nec_ir": 31,
+    "jtag_shift": 27,
+    "swd_request": 32
+   },
+   "total_words": 430,
+   "lane_um2": 43429,
+   "logic_ps": 5562
+  }
+ },
+ {
+  "added": "(oe P0 0) (adv K1)",
+  "area_um2": 172,
+  "words": 398
+ },
+ {
+  "added": "(oe P0 1) (adv K1)",
+  "area_um2": 172,
+  "words": 391,
+  "measured": {
+   "ok": true,
+   "passed": 14,
+   "of": 15,
+   "failed": {
+    "manchester_tx": "no mid-bit edge"
+   },
+   "words": {
+    "uart_tx": 14,
+    "uart_rx": 19,
+    "spi_master": 28,
+    "spi_slave": 22,
+    "i2c_write": 43,
+    "i2c_read": 58,
+    "onewire_write": 26,
+    "onewire_read": 17,
+    "ws2812": 17,
+    "manchester_tx": 16,
+    "usb_ls_tx": 33,
+    "can_tx": 32,
+    "nec_ir": 31,
+    "jtag_shift": 27,
+    "swd_request": 32
+   },
+   "total_words": 415,
+   "lane_um2": 43716,
+   "logic_ps": 5923
+  }
+ },
+ {
+  "added": "(let R0 (or (shl (in P1) 7) (shr R0 1)))",
+  "area_um2": 318,
+  "words": 382
+ },
+ {
+  "added": "(adv K0)",
+  "area_um2": 172,
+  "words": 376,
+  "measured": {
+   "ok": true,
+   "passed": 14,
+   "of": 15,
+   "failed": {
+    "manchester_tx": "no mid-bit edge"
+   },
+   "words": {
+    "uart_tx": 14,
+    "uart_rx": 16,
+    "spi_master": 28,
+    "spi_slave": 22,
+    "i2c_write": 43,
+    "i2c_read": 58,
+    "onewire_write": 26,
+    "onewire_read": 14,
+    "ws2812": 16,
+    "manchester_tx": 14,
+    "usb_ls_tx": 33,
+    "can_tx": 32,
+    "nec_ir": 31,
+    "jtag_shift": 24,
+    "swd_request": 29
+   },
+   "total_words": 400,
+   "lane_um2": 44333,
+   "logic_ps": 5930
+  }
+ },
+ {
+  "added": "(push (in P0)) (adv K1)",
+  "area_um2": 181,
+  "words": 370
+ },
+ {
+  "added": "(let R0 (or (in P1) (shl R0 1)))",
+  "area_um2": 321,
+  "words": 362,
+  "measured": {
+   "ok": true,
+   "passed": 14,
+   "of": 15,
+   "failed": {
+    "manchester_tx": "no mid-bit edge"
+   },
+   "words": {
+    "uart_tx": 14,
+    "uart_rx": 16,
+    "spi_master": 26,
+    "spi_slave": 20,
+    "i2c_write": 41,
+    "i2c_read": 54,
+    "onewire_write": 24,
+    "onewire_read": 14,
+    "ws2812": 16,
+    "manchester_tx": 14,
+    "usb_ls_tx": 33,
+    "can_tx": 32,
+    "nec_ir": 31,
+    "jtag_shift": 24,
+    "swd_request": 27
+   },
+   "total_words": 386,
+   "lane_um2": 44556,
+   "logic_ps": 5814
+  }
+ },
+ {
+  "added": "(oe P0 (xor E1 1))",
+  "area_um2": 24,
+  "words": 359
+ },
+ {
+  "added": "(set P0 (shr R1 7))",
+  "area_um2": 29,
+  "words": 356,
+  "measured": {
+   "ok": true,
+   "passed": 14,
+   "of": 15,
+   "failed": {
+    "manchester_tx": "no mid-bit edge"
+   },
+   "words": {
+    "uart_tx": 14,
+    "uart_rx": 16,
+    "spi_master": 25,
+    "spi_slave": 19,
+    "i2c_write": 40,
+    "i2c_read": 53,
+    "onewire_write": 23,
+    "onewire_read": 14,
+    "ws2812": 15,
+    "manchester_tx": 14,
+    "usb_ls_tx": 33,
+    "can_tx": 32,
+    "nec_ir": 31,
+    "jtag_shift": 24,
+    "swd_request": 27
+   },
+   "total_words": 380,
+   "lane_um2": 44929,
+   "logic_ps": 5907
+  }
+ },
+ {
+  "added": "(set P0 1) (adv K1)",
+  "area_um2": 172,
+  "words": 352
+ },
+ {
+  "added": "(let R0 (shl|shr R0 1)) (adv K2)",
+  "area_um2": 731,
+  "words": 344,
+  "measured": {
+   "ok": true,
+   "passed": 14,
+   "of": 15,
+   "failed": {
+    "manchester_tx": "no mid-bit edge"
+   },
+   "words": {
+    "uart_tx": 14,
+    "uart_rx": 16,
+    "spi_master": 24,
+    "spi_slave": 19,
+    "i2c_write": 39,
+    "i2c_read": 52,
+    "onewire_write": 22,
+    "onewire_read": 14,
+    "ws2812": 13,
+    "manchester_tx": 13,
+    "usb_ls_tx": 32,
+    "can_tx": 32,
+    "nec_ir": 31,
+    "jtag_shift": 24,
+    "swd_request": 23
+   },
+   "total_words": 368,
+   "lane_um2": 45199,
+   "logic_ps": 5692
+  }
+ }
+]

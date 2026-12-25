@@ -1,0 +1,63 @@
+{
+ "title": "Generated protocol emulator with 4 lanes",
+ "author": "RatChakraborty",
+ "description": "Processors with clock-exact pin timing, generated from a table of instructions",
+ "datasheet": "datasheet.md",
+ "tiles": "8x4",
+ "clock_hz": 60000000,
+ "clock_ns": 16.6,
+ "density": 42,
+ "config": {
+  "SYNTH_STRATEGY": "DELAY 1",
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "PL_RESIZER_SETUP_SLACK_MARGIN": 0.5,
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.8,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15
+ },
+ "memories": {
+  "mem0.ram": [
+   3.36,
+   3.78
+  ],
+  "mem1.ram": [
+   363.04,
+   3.78
+  ],
+  "mem2.ram": [
+   722.72,
+   3.78
+  ],
+  "mem3.ram": [
+   1082.4,
+   3.78
+  ]
+ },
+ "pinout": {
+  "ui[0]": "host SPI clock",
+  "ui[1]": "host SPI chip select",
+  "ui[2]": "host SPI data in",
+  "uo[0]": "host SPI data out",
+  "ui[3]": "protocol input",
+  "ui[4]": "protocol input",
+  "ui[5]": "protocol input",
+  "ui[6]": "protocol input",
+  "ui[7]": "protocol input",
+  "uo[1]": "protocol output",
+  "uo[2]": "protocol output",
+  "uo[3]": "protocol output",
+  "uo[4]": "protocol output",
+  "uo[5]": "protocol output",
+  "uo[6]": "protocol output",
+  "uo[7]": "protocol output",
+  "uio[0]": "protocol pin",
+  "uio[1]": "protocol pin",
+  "uio[2]": "protocol pin",
+  "uio[3]": "protocol pin",
+  "uio[4]": "protocol pin",
+  "uio[5]": "protocol pin",
+  "uio[6]": "protocol pin",
+  "uio[7]": "protocol pin"
+ }
+}

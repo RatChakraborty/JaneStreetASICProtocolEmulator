@@ -1,7 +1,7 @@
 name: layout
 on:
   push:
-    paths: ["layout/assemble.py", "layout/sram_macro.v", "layout/vendor/**", "designs/*/*.sv", "designs/*/layout.json",
+    paths: ["layout/assemble.py", "layout/sram_macro.v", "layout/vendor/**", "designs/four_lane/*.sv", "designs/four_lane/layout.json",
             ".github/workflows/layout.yaml"]
   workflow_dispatch:
 

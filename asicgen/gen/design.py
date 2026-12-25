@@ -1,0 +1,55 @@
+"""Write a design directory for the layout flow from a table: python -m asicgen.gen.design TABLE.json DESIGN_DIR [--lanes N]"""
+import argparse
+import json
+from pathlib import Path
+
+from ..contract import ROOT
+from . import measure, table
+
+SPOTS = [[3.36, 3.78], [363.04, 3.78], [722.72, 3.78], [1082.40, 3.78]]   # memories side by side along the bottom edge
+
+
+def design(d, out):
+    t, out = table.Table(d), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    measure.write(t, out)
+    (out / "table.json").write_text(json.dumps(d, indent=1) + "\n")
+    n = t.lanes
+    pins = json.loads((ROOT / "designs" / "four_lane" / "layout.json").read_text())["pinout"]   # pins are set by the rules
+    spec = dict(title=f"Generated protocol emulator with {n} lane{'s' * (n > 1)}", author="RatChakraborty",
+                description="Processors with clock-exact pin timing, generated from a table of instructions",
+                datasheet="datasheet.md", tiles="8x4", clock_hz=60000000, clock_ns=16.6, density=42,
+                config={"SYNTH_STRATEGY": "DELAY 1", "RUN_POST_GRT_DESIGN_REPAIR": True, "RUN_POST_GRT_RESIZER_TIMING": True,
+                        "PL_RESIZER_SETUP_SLACK_MARGIN": 0.5, "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.8,
+                        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2, "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15},
+                memories={f"mem{k}.ram": SPOTS[k] for k in range(n)}, pinout=pins)
+    (out / "layout.json").write_text(json.dumps(spec, indent=1) + "\n")
+    rows = "\n".join(f"| {i['name']} | `{i['semantics']}` |" for i in d["instructions"]) or "| none | |"
+    (out / "datasheet.md").write_text(f"""## How it works
+
+Each of the {n} lanes runs its own program of 16-bit words from a 256-word memory. An instruction takes one clock per word, and
+drives pins at exact clock distances. A host loads programs and exchanges values over SPI. The Verilog is generated from
+`table.json` by `asicgen/gen`, whose compiler also writes the programs. Besides the base instructions the lanes have:
+
+| Name | Meaning |
+|---|---|
+{rows}
+
+## How to test
+
+Load a compiled program over the host link and start its lane.
+
+## External hardware
+
+An SPI host. Open-drain protocols need pull-up resistors.
+""")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("table")
+    ap.add_argument("out")
+    ap.add_argument("--lanes", type=int)
+    a = ap.parse_args()
+    d = json.loads(Path(a.table).read_text())
+    design(dict(d, **({"lanes": a.lanes} if a.lanes else {})), a.out)
