@@ -17,6 +17,7 @@ LOG = {"engine": "llama.cpp", "seconds": {}, "notes": []}
 OUT = {}
 BIN, WORK = "/tmp/llama", "/tmp/models"
 PORT = 8099
+ADAPTERS = JOB.get("adapters") or []
 
 
 def mark(name):
@@ -78,7 +79,8 @@ def start(binary, model):
     for slots in (JOB["slots"], JOB["slots"] // 2, 1):
         log = open("server.log", "w")
         p = subprocess.Popen([binary, "-m", model, "-c", str(slots * JOB["context"]), "-np", str(slots), "--jinja",
-                              "--port", str(PORT), "--seed", str(JOB["seed"])], stdout=log, stderr=subprocess.STDOUT)
+                              "--port", str(PORT), "--seed", str(JOB["seed"]),
+                              *(["--lora", ",".join(lora_files()), "--lora-init-without-apply"] if ADAPTERS else [])], stdout=log, stderr=subprocess.STDOUT)
         end = time.time() + 1500
         while time.time() < end and p.poll() is None:
             try:
@@ -92,6 +94,14 @@ def start(binary, model):
     raise RuntimeError("the model does not start")
 
 
+def lora_files():
+    """The adapters come from the output of the training kernel, which Kaggle mounts under /kaggle/input."""
+    found = {n: sh(f"find /kaggle/input -name '{n}.gguf'").stdout.split() for n in ADAPTERS}
+    if not all(found.values()):
+        raise RuntimeError(f"missing adapters: {found}")
+    return [found[n][0] for n in ADAPTERS]
+
+
 def ask(item):
     """One answer. Nothing is recorded for an answer that the deadline cuts off."""
     r = item
@@ -100,6 +110,8 @@ def ask(item):
         return
     body = dict(messages=r["messages"], temperature=r["temperature"], top_p=0.95, top_k=20, min_p=0.0,
                 max_tokens=r["max_tokens"], chat_template_kwargs=JOB["template"])
+    if ADAPTERS:                          # adapters that are not listed keep scale 0
+        body["lora"] = [dict(id=ADAPTERS.index(r["adapter"]), scale=1.0)] if r.get("adapter") else []
     t = time.time()
     try:
         q = urllib.request.Request(f"http://127.0.0.1:{PORT}/v1/chat/completions", json.dumps(body).encode(),
@@ -112,7 +124,8 @@ def ask(item):
     with LOCK:
         OUT.setdefault(r["id"], []).append(dict(
             text=c["message"].get("content") or "", finish=c["finish_reason"], tokens=d["usage"]["completion_tokens"],
-            thinking=len(c["message"].get("reasoning_content") or ""), seconds=round(time.time() - t)))
+            thinking=len(c["message"].get("reasoning_content") or ""),
+            reasoning=(c["message"].get("reasoning_content") or "") if JOB.get("keep_reasoning") else "", seconds=round(time.time() - t)))
         n = sum(map(len, OUT.values()))
         if n % 5 == 0:
             tokens = sum(x["tokens"] for v in OUT.values() for x in v)

@@ -68,7 +68,7 @@ def start(run, model, held_out, count, samples, fix):
         # One sample of everything first, so that a job that runs out of time has seen every task.
         reqs = [kaggle.request(k, p, temperature=1.0, max_tokens=14000) for _ in range(samples) for k, _, p in items]
         job = kaggle.submit_gguf(run, m["repo"], m["revision"], m["files"], reqs, m["template"], kernel="asicgen-" + model.replace(".", "-"),
-                                 limit_s=21600)
+                                 limit_s=21600, keep_reasoning=True)
     else:
         reqs = [kaggle.request(k, p, n=samples, temperature=0.7, max_tokens=3000) for k, _, p in items]
         job = kaggle.submit(run, model, reqs, context=8192, limit_s=10800, kernel=KERNEL)
@@ -107,6 +107,9 @@ def step(run):
     if "result" not in s:
         d = kaggle.wait(s["job"], run, limit_s=25000)
         graded = grade(d["texts"])
+        for k, rows in graded.items():
+            for x, i in zip(rows, d.get("info", {}).get(k, [])):
+                x.update(reasoning=i.get("reasoning", ""), tokens=i.get("tokens"), finish=i.get("finish"))
         with gzip.open(folder(run) / "graded.json.gz", "wt") as g:
             json.dump(graded, g)
         s.update(result=summary(graded), log=d.get("log"))

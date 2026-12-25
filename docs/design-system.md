@@ -347,6 +347,12 @@ It needs about 90 s per answer at 8 answers in parallel. FIFOs and UARTs are com
 are the fairer comparison and come next. The new model runs on the hardware that the old one was chosen for. A trained old model is
 therefore only useful if it comes close to the new one.
 
+**Several adapters on Qwen4** (`asicgen/train/skills.py`). One adapter each for writing a module, repairing one, and reading a
+contract exactly, plus one adapter trained on all three together. The training data are the model's own answers, with their
+reasoning, that the tools proved right, and items that it sometimes gets wrong come first. No second model writes any of it. The test
+gives every held-out item to the plain model, the skill's own adapter and the joint one in the same job. A separate adapter
+is worth keeping only if it beats both others. Plain Qwen4 already repairs 111 of 120, so repair has little room to improve.
+
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
 protocol, and four families are kept for tests. A model writes each module several times. Its wrong answers, which are real

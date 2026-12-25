@@ -1,5 +1,7 @@
 """Batch inference on Kaggle GPUs through a private script kernel."""
+import base64
 import functools
+import gzip
 import hashlib
 import json
 import os
@@ -61,29 +63,46 @@ def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=K
     A new job replaces one running in the same kernel, so parallel runs need their own.
     adapter is {"url": release download address, "sha256": {file name: hash}}.
     """
-    _push(WORKER, dict(id=job_id, model=model, requests=requests, context=context, seed=seed, adapter=adapter),
+    _push(_script(WORKER, dict(id=job_id, model=model, requests=requests, context=context, seed=seed, adapter=adapter)),
           kernel, limit_s, [model])
     return kernel  # without the account name, since run state is committed
 
 
-def submit_gguf(job_id, repo, revision, files, requests, template, kernel, context=16384, slots=8, seed=0, limit_s=10800):
-    """Like submit, for a GGUF model on Hugging Face at a fixed revision. Requests are answered in order until time is up."""
-    _push(LLAMA, dict(id=job_id, repo=repo, revision=revision, files=files, requests=requests, template=template,
-                      context=context, slots=slots, seed=seed, deadline_s=limit_s - 600), kernel, limit_s, [])
+def submit_gguf(job_id, repo, revision, files, requests, template, kernel, context=16384, slots=8, seed=0, limit_s=10800,
+                keep_reasoning=False, adapters=None):
+    """Like submit, for a GGUF model on Hugging Face at a fixed revision. Requests are answered in order until time is up.
+
+    adapters is {"kernel": name, "names": [...]} for LoRA files NAME.gguf in that kernel's output. A request picks one with
+    its "adapter" field, and one without that field is answered by the plain model.
+    """
+    _push(_script(LLAMA, dict(id=job_id, repo=repo, revision=revision, files=files, requests=requests, template=template,
+                      context=context, slots=slots, seed=seed, deadline_s=limit_s - 600, keep_reasoning=keep_reasoning,
+                      adapters=adapters["names"] if adapters else [])), kernel, limit_s, [],
+          [_full(adapters["kernel"])] if adapters else [])
     return kernel
 
 
-def _push(worker, job, kernel, limit_s, models):
+def push_packed(worker, job, kernel, limit_s):
+    """Start a worker whose job data is too large or too varied for plain text."""
+    data = base64.b64encode(gzip.compress(json.dumps(job).encode())).decode()
+    _push((WORKER.parent / worker).read_text().replace("__JOB64__", data), kernel, limit_s, [])
+
+
+def _script(worker, job):
     job = json.dumps(job)
     if "'''" in job:
         raise ValueError("prompt contains a triple quote")
+    return worker.read_text().replace("__JOB__", job)
+
+
+def _push(script, kernel, limit_s, models, kernels=()):
     ref = _full(kernel)
     with tempfile.TemporaryDirectory() as td:
-        Path(td, "main.py").write_text(worker.read_text().replace("__JOB__", job))
+        Path(td, "main.py").write_text(script)
         Path(td, "kernel-metadata.json").write_text(json.dumps(dict(
             id=ref, title=kernel, code_file="main.py", language="python", kernel_type="script",
             is_private=True, enable_gpu=True, enable_internet=True, model_sources=models,
-            dataset_sources=[], competition_sources=[], kernel_sources=[])))
+            dataset_sources=[], competition_sources=[], kernel_sources=list(kernels))))
         out = _cli("kernels", "push", "-p", td, "-t", str(limit_s), "--accelerator", "NvidiaTeslaT4")
     if "error" in out.lower():
         raise RuntimeError(out)

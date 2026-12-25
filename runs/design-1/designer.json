@@ -1,0 +1,47 @@
+{
+ "model": "qwen4-35b",
+ "samples": 8,
+ "rounds": 5,
+ "parents": 3,
+ "round": 0,
+ "job": null,
+ "jobs": [],
+ "base": {
+  "ok": true,
+  "cost": 61031,
+  "table": {
+   "instructions": []
+  },
+  "feedback": "Cost 61031. One lane 42804 um^2, logic delay 5612 ps, whole chip about 82931 um^2.\nprogram uart_tx: 18 words, passes\nprogram uart_rx: 19 words, passes\nprogram spi_master: 29 words, passes\nprogram spi_slave: 22 words, passes\nprogram i2c_write: 47 words, passes\nprogram i2c_read: 63 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 19 words, passes\nprogram ws2812: 20 words, passes\nprogram manchester_tx: 19 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 29 words, passes",
+  "measured": {
+   "ok": true,
+   "passed": 14,
+   "of": 15,
+   "failed": {
+    "manchester_tx": "no mid-bit edge"
+   },
+   "words": {
+    "uart_tx": 18,
+    "uart_rx": 19,
+    "spi_master": 29,
+    "spi_slave": 22,
+    "i2c_write": 47,
+    "i2c_read": 63,
+    "onewire_write": 30,
+    "onewire_read": 19,
+    "ws2812": 20,
+    "manchester_tx": 19,
+    "usb_ls_tx": 37,
+    "can_tx": 35,
+    "nec_ir": 35,
+    "jtag_shift": 29,
+    "swd_request": 37
+   },
+   "total_words": 459,
+   "lane_um2": 42804,
+   "logic_ps": 5612
+  },
+  "held_out_cost": 46727
+ },
+ "pool": []
+}
