@@ -86,7 +86,7 @@ def test_tuned_run_uses_the_adapter_and_its_training_prompt(tmp_path):
 
 
 def test_a_working_design_with_one_synthesis_error_is_repaired_first(tmp_path):
-    r = controller.Run("s", None, tmp_path)
+    r = Run("s", None, tmp_path)
     r.start(["sync_fifo"], "m")
     r.s["round"] = 1
     a = dict(id="a", rtl="x", synth=True, correctness=0.1, match=0.9, reward=0.25, area_um2=9, feedback="f")
