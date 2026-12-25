@@ -1,0 +1,70 @@
+"""Synthesis to the real SG13CMOS5L cells. Area excludes routing and clock tree."""
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .contract import ROOT
+
+LIB_URL = ("https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/main/ihp-sg13cmos5l/libs.ref/"
+           "sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib")
+LIB_SHA256 = "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad"
+
+# Yosys's default liberty flow, plus sizing and a timing report.
+ABC = ("strash; &get -n; &fraig -x; &put; scorr; dc2; strash; &get -n; &dch -f; &nf -D {d}; &put; "
+       "buffer -c; topo; upsize -D {d}; dnsize -D {d}; stime -p\n")
+RUN = "import sys, yowasp_yosys; sys.exit(yowasp_yosys.run_yosys(sys.argv[1:]))"
+
+
+@dataclass
+class SynthResult:
+    ok: bool
+    area_um2: float = 0.0
+    cells: int = 0
+    delay_ps: float = 0.0  # combinational only, no clock-to-q, setup or wires
+    log: str = ""
+    by_type: dict = field(default_factory=dict)
+
+
+def liberty():
+    path = ROOT / ".cache" / "sg13cmos5l_typ.lib"
+    if not path.exists():
+        path.parent.mkdir(exist_ok=True)
+        data = urllib.request.urlopen(LIB_URL, timeout=60).read()
+        if hashlib.sha256(data).hexdigest() != LIB_SHA256:
+            raise RuntimeError("cell library changed upstream: review it, then update LIB_SHA256")
+        path.write_bytes(data)
+    return path
+
+
+def synthesize(rtl, top, clock_ns=16.0, timeout=120):
+    """Reject latches, combinational loops and multiple drivers, then report area."""
+    lib = liberty()
+    with tempfile.TemporaryDirectory() as td:
+        work = Path(td)
+        (work / "dut.sv").write_text(rtl)
+        shutil.copy(lib, work / "cells.lib")  # the WASI build cannot follow links
+        (work / "abc.script").write_text(ABC.format(d=int(clock_ns * 1000)))
+        script = (f"read_verilog -sv dut.sv; hierarchy -check -top {top}; proc; check -assert; "
+                  "select -assert-none t:$dlatch t:$_DLATCH_*; "
+                  f"synth -flatten -top {top}; dfflibmap -liberty cells.lib; "
+                  "abc -liberty cells.lib -script abc.script; opt_clean; "
+                  "select -assert-none t:$_* t:$dlatch; "
+                  "tee -q -o stat.json stat -liberty cells.lib -json")
+        try:
+            r = subprocess.run([sys.executable, "-c", RUN, "-p", script], cwd=work,
+                               capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return SynthResult(False, log="synthesis timeout")
+        if r.returncode:
+            return SynthResult(False, log=(r.stdout + r.stderr)[-3000:])
+        d = json.loads((work / "stat.json").read_text())["design"]
+        delays = re.findall(r"Delay\s*=\s*([\d.]+)\s*ps", re.sub(r"\x1b\[[\d;]*m", "", r.stdout))
+        return SynthResult(True, float(d["area"]), int(d["num_cells"]),
+                           float(delays[-1]) if delays else 0.0, "", d["num_cells_by_type"])

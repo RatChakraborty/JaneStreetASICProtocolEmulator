@@ -1,0 +1,16 @@
+{
+  "name": "sync_fifo",
+  "ports": [
+    {"name": "clk", "dir": "input"},
+    {"name": "rst_n", "dir": "input"},
+    {"name": "push", "dir": "input"},
+    {"name": "wdata", "dir": "input", "width": 8},
+    {"name": "pop", "dir": "input"},
+    {"name": "rdata", "dir": "output", "width": 8},
+    {"name": "full", "dir": "output"},
+    {"name": "empty", "dir": "output"}
+  ],
+  "behavior": "8-entry, 8-bit synchronous FIFO. rst_n is an active-low synchronous or asynchronous reset that empties the FIFO. empty and full reflect the current occupancy. While not empty, rdata shows the oldest entry with no read latency; while empty, rdata is unspecified. On a rising clock edge a push while not full stores wdata, and a pop while not empty removes the oldest entry. A push while full is ignored even if pop is high in the same cycle. A pop while empty is ignored even if push is high in the same cycle.",
+  "area_budget_um2": 7000,
+  "clock_ns": 16
+}

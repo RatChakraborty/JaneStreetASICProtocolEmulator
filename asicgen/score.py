@@ -1,0 +1,56 @@
+"""Scores for one RTL candidate. No model has any say in these numbers."""
+from dataclasses import dataclass
+
+from . import harness, synth
+
+
+@dataclass
+class Score:
+    lint: bool
+    synth: bool
+    correctness: float
+    area_um2: float
+    delay_ps: float
+    reward: float
+    feedback: str
+
+
+def reward(lint, synth_ok, p, area, budget):
+    """Scalar training reward in [0, 1]. Search uses pareto_front instead."""
+    if not lint:
+        return 0.0
+    if not synth_ok:
+        return 0.1
+    r = 0.2 + 0.5 * p
+    if p == 1:
+        r += 0.3 * min(1.0, max(0.0, 2 - area / budget))
+    return r
+
+
+def score(rtl, contract, model_cls, scenarios):
+    sim = harness.simulate(rtl, contract, model_cls, scenarios)
+    if not sim.compiled:
+        return Score(False, False, 0.0, 0.0, 0.0, 0.0, sim.log)
+    syn = synth.synthesize(rtl, contract.name, contract.clock_ns)
+    p = sim.pass_fraction
+    notes = [f"{s.name}: cycle {s.cycle}, {s.signal or 'simulation'} expected {s.expected} got {s.actual}"
+             for s in sim.scenarios if not s.passed]
+    if not syn.ok:
+        notes.append("synthesis failed: " + syn.log[-1500:])
+    return Score(True, syn.ok, p, syn.area_um2, syn.delay_ps,
+                 reward(True, syn.ok, p, syn.area_um2, contract.area_budget_um2), "\n".join(notes))
+
+
+def gate(t, total, theta_min=0.5, alpha=1.0):
+    """Minimum correctness to stay in the pool at round t of total."""
+    return theta_min + (1 - theta_min) * (t / total) ** alpha
+
+
+def pareto_front(scores):
+    """Indices not dominated on (correctness, area, delay). Only synthesizable designs."""
+    def key(s):
+        return (-s.correctness, s.area_um2, s.delay_ps)
+    ok = [i for i, s in enumerate(scores) if s.synth]
+    return [i for i in ok if not any(
+        all(a <= b for a, b in zip(key(scores[j]), key(scores[i]))) and key(scores[j]) != key(scores[i])
+        for j in ok)]

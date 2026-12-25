@@ -1,0 +1,15 @@
+{
+  "name": "uart_tx",
+  "ports": [
+    {"name": "clk", "dir": "input"},
+    {"name": "rst_n", "dir": "input"},
+    {"name": "start", "dir": "input"},
+    {"name": "data", "dir": "input", "width": 8},
+    {"name": "divisor", "dir": "input", "width": 8},
+    {"name": "tx", "dir": "output"},
+    {"name": "busy", "dir": "output"}
+  ],
+  "behavior": "8N1 UART transmitter. rst_n is an active-low synchronous or asynchronous reset. When idle, tx is 1 and busy is 0. If start is 1 at a rising clock edge while busy is 0, data is captured, and from the next cycle busy is 1 and tx carries a start bit (0), then the 8 data bits least significant first, then a stop bit (1). Each bit lasts divisor+1 clock cycles. divisor is stable while busy. busy falls in the cycle after the last cycle of the stop bit, and a new start is accepted in that cycle. start is ignored while busy is 1.",
+  "area_budget_um2": 2200,
+  "clock_ns": 16
+}
