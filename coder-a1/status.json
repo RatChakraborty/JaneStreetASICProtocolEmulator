@@ -22,6 +22,11 @@
    "name": "training",
    "seconds": 1704,
    "ok": true
+  },
+  {
+   "name": "saving adapter",
+   "seconds": 78,
+   "ok": true
   }
  ],
  "losses": [
@@ -62,11 +67,12 @@
   "2026-12-25T08:03:17Z baseline test finished in 69 s",
   "2026-12-25T08:04:04Z 6164 of 7334 examples fit in 4096 tokens",
   "2026-12-25T08:04:05Z continuing from checkpoint-350, 1 sequences per pass",
-  "2026-12-25T08:31:42Z training finished in 1704 s"
+  "2026-12-25T08:31:42Z training finished in 1704 s",
+  "2026-12-25T08:33:02Z saving adapter finished in 78 s"
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T08:33:00Z",
+ "updated": "2026-12-25T08:33:02Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
