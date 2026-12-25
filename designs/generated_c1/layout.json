@@ -5,7 +5,7 @@
  "datasheet": "datasheet.md",
  "tiles": "8x4",
  "clock_hz": 60000000,
- "clock_ns": 16.6,
+ "clock_ns": 15.4,
  "density": 42,
  "config": {
   "SYNTH_STRATEGY": "DELAY 1",

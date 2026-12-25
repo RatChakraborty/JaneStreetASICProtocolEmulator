@@ -1,12 +1,18 @@
 name: layout
+run-name: ${{ inputs.design && format('layout {0}', inputs.design) || github.event.head_commit.message }}
 on:
   push:
     paths: ["layout/assemble.py", "layout/sram_macro.v", "layout/vendor/**", "designs/four_lane/*.sv", "designs/four_lane/layout.json",
             ".github/workflows/layout.yaml"]
   workflow_dispatch:
+    inputs:
+      design: {type: string, default: designs/four_lane}
 
 permissions:
   contents: read
+
+env:
+  DESIGN: ${{ inputs.design || 'designs/four_lane' }}
 
 jobs:
   gds:
@@ -14,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Assemble the project in the repository root, where the flow expects it
-        run: python3 -m layout.assemble designs/four_lane .
+        run: python3 -m layout.assemble "$DESIGN" .
       - uses: TinyTapeout/tt-gds-action@ttihp27a
         timeout-minutes: 300              # leaves time to report which step was slow
         with:
@@ -52,5 +58,5 @@ jobs:
           pip install -q "ciel>=3.3,<4" "cocotb==2.1.0"
           ciel enable --pdk-family ihp-sg13 $PDK
       - run: |
-          python -m layout.gates designs/four_lane build/tt_submission/tt_um_protocol_emulator.v \
+          python -m layout.gates "$DESIGN" build/tt_submission/tt_um_protocol_emulator.v \
             $(find -L ~/.ciel/ciel/ihp-sg13/versions/$PDK/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog -name "*.v")

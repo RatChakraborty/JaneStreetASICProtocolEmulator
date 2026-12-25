@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from ..contract import ROOT
+from ..tio.corpus import PROGRAMS
 from . import measure, table
 
 SPOTS = [[3.36, 3.78], [363.04, 3.78], [722.72, 3.78], [1082.40, 3.78]]   # memories side by side along the bottom edge
@@ -15,10 +16,14 @@ def design(d, out):
     measure.write(t, out)
     (out / "table.json").write_text(json.dumps(d, indent=1) + "\n")
     n = t.lanes
+    # The training programs that pass on the RTL, for the test on the finished netlist.
+    ready, _ = measure.programs(t, {k: [measure.settle(p["prog"])] for k, p in PROGRAMS.items()}, "visible")
+    failed = measure.measure(d)["failed"]
+    (out / "jobs.json").write_text(json.dumps({k: j for k, j in ready.items() if k not in failed}) + "\n")
     pins = json.loads((ROOT / "designs" / "four_lane" / "layout.json").read_text())["pinout"]   # pins are set by the rules
     spec = dict(title=f"Generated protocol emulator with {n} lane{'s' * (n > 1)}", author="RatChakraborty",
                 description="Processors with clock-exact pin timing, generated from a table of instructions",
-                datasheet="datasheet.md", tiles="8x4", clock_hz=60000000, clock_ns=16.6, density=42,
+                datasheet="datasheet.md", tiles="8x4", clock_hz=60000000, clock_ns=15.4, density=42,
                 config={"SYNTH_STRATEGY": "DELAY 1", "RUN_POST_GRT_DESIGN_REPAIR": True, "RUN_POST_GRT_RESIZER_TIMING": True,
                         "PL_RESIZER_SETUP_SLACK_MARGIN": 0.5, "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.8,
                         "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2, "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15},
