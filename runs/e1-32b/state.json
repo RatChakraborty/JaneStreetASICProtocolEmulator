@@ -4,7 +4,10 @@
  "rounds": 5,
  "parents": 4,
  "round": 4,
- "job": null,
+ "job": {
+  "id": "e1-32b-r4",
+  "ref": "asicgen-worker"
+ },
  "suites": null,
  "adapter": null,
  "jobs": [

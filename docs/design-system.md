@@ -10,11 +10,13 @@ Status: in progress. See the README for setup.
 | Kaggle worker, coder agent and controller | Working. Untuned 7B coder: 0 of 96 samples correct for a FIFO and a UART after two repair rounds |
 | Chip-level evaluator and hidden protocols | Working |
 | Architect agent | Instruction set done after three rounds, at cost 92,288 (120k without new instructions, 52k mined). The first block plan to pass the checks, in the sixth round, left the ALU result and program counter unread. The checker now requires a reader for every output, and planning continues |
-| Verifier agent | First live run accepted a wrong FIFO model and found no agreement on the UART. Rule and prompt fixed, second run next |
+| Verifier agent | The first live run accepted a wrong FIFO model. With the majority rule, the second run accepted nothing: after three rounds the largest group of agreeing FIFO models is 4 of 21, and no two UART models agree |
 | Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The untuned 32B model wrote 2 correct FIFOs in 16 tries and no correct UART in 48 |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
 | Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist (`layout/gates.py`) |
+| Processor generator (Track C) | Working (`asicgen/gen`). A table with only the base instructions runs 14 of 15 training protocols |
+| Repair adapter (Track C) | Data builder and held-out test written (`asicgen/train/repair.py`, `asicgen/repair_test.py`). Not trained yet |
 | Layout optimizer | Written (`asicgen/optimizer.py`), first run `opt-1` on the four-lane design in progress |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
@@ -27,6 +29,7 @@ with a directly designed four-lane chip under one frozen evaluator.
 | A0 | Pipeline with an untuned coder | Baseline |
 | A1 | Pipeline with our tuned coder | Did training help? |
 | B | Directly designed four-lane engine | Does the pipeline beat a direct design? |
+| C | Design table chosen by a model and turned into a chip by a generator | Does a narrower job make the models useful? |
 
 ## 1. ISA mining (starting point for the architect)
 
@@ -255,7 +258,51 @@ The programs are by the design's author, so the comparison still needs the progr
 Random programs run in lockstep on the RTL and on a Python model written from the ISA document. This found a deadline
 counter that wrapped after 65535 clocks and could stop a lane forever.
 
-## 7. Build order
+## 7. Track C: generated processors and one shared adapter base
+
+Tracks A and B go on unchanged. Track C gives the models smaller jobs with exact checks.
+
+**Processor generator** (`asicgen/gen`). A design is a table: lanes, FIFO depth, pin slots, the seven constants that fit in
+an operand, and added instructions written in the timed-I/O language.
+
+| File | Turns the table into |
+|---|---|
+| `table.py` | Encodings and the steps of each instruction. Bad tables are refused with a reason |
+| `rtl.py`, `blocks/` | Verilog of the whole chip |
+| `compiler.py` | A compiler from timed-I/O programs to that chip's memory image, with the fewest words |
+| `measure.py` | Protocols passed on the generated chip, program words, lane area, logic delay |
+
+The language's simulator is the reference model. 160 random programs give the same values there and on the generated chip,
+for a table with only base instructions and for one with rich instructions. An instruction takes one clock per word.
+
+First measurements, one lane, before layout:
+
+| Table | Training protocols | Words | Lane area | Logic delay |
+|---|---|---|---|---|
+| Base instructions | 14 of 15 | 459 | 42,804 um^2 | 5.6 ns |
+| With the architect's two instructions | 14 of 15 | 447 | 43,789 um^2 | 5.8 ns |
+
+The Manchester transmitter is one or two clocks too slow between bytes in both. The hidden protocols were compiled once from
+the reference solutions to check the generator, with 8 of 11 passing on both tables. Their results must not guide tables.
+The choice of table is still open and belongs to the models and the instruction search.
+
+What a person or an assistant designed here: the generator, its pipeline and its encodings were written with an AI
+assistant, by the same author as Track B, but no file comes from the four-lane chip. A write-up has to say so.
+
+**Repair adapter.** A LoRA adapter on the 32B coder that all adapters share. An example is a broken module, the feedback our
+evaluator gives for it, the cause and the right module. The right modules are VeriThoughts answers, as in section 5. The bugs
+are inserted: wrong operator, constant, signal, width or condition, a missing assignment, an output one clock late, a blocking
+assignment. An example counts only if the tests show the bug, and half are chosen because most outputs stay right. FIFOs,
+UARTs and every module that names a hidden protocol are left out.
+
+The test is a set of broken modules whose names are not in the training data. The adapter is kept only if it repairs
+clearly more of them than the plain 32B model. If it does not, no second adapter is trained. A second one would write
+programs for generated chips.
+
+Inserted bugs are more regular than a model's own mistakes, so a gain on this test does not prove a gain on real failures.
+The UART from `e1-32b`, which misses by one clock, is a separate check.
+
+## 8. Build order
 
 1. Evaluator and submission format
 2. Timed-I/O language, protocol corpus and ISA mining

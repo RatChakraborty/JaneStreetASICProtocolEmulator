@@ -28,21 +28,27 @@ def reward(lint, synth_ok, p, area, budget):
     return r
 
 
+def tool_notes(sim):
+    """What a coder is told about a simulation."""
+    failed = sorted((s for s in sim.scenarios if not s.passed), key=lambda s: s.cycle)
+    out = [f"{len(failed)} of {len(sim.scenarios)} test scenarios fail."] if failed else []
+    out += [f"{s.name}: cycle {s.cycle}, {s.signal or 'simulation'} expected {s.expected} got {s.actual}"
+              for s in failed[:6]]
+    if failed and failed[0].trace:
+        out.append(f"Cycles before the first failure in {failed[0].name}:\n{failed[0].trace}")
+        if failed[0].history:
+            out.append(f"Wrong outputs over all cycles of {failed[0].name}, as value and number of cycles:\n"
+                         + failed[0].history)
+    return out
+
+
 def score(rtl, contract, model_cls, scenarios):
     sim = harness.simulate(rtl, contract, model_cls, scenarios)
     if not sim.compiled:
         return Score(False, False, 0.0, 0.0, 0.0, 0.0, sim.log)
     syn = synth.synthesize(rtl, contract.name, contract.clock_ns)
     p = sim.pass_fraction
-    failed = sorted((s for s in sim.scenarios if not s.passed), key=lambda s: s.cycle)
-    notes = [f"{len(failed)} of {len(sim.scenarios)} test scenarios fail."] if failed else []
-    notes += [f"{s.name}: cycle {s.cycle}, {s.signal or 'simulation'} expected {s.expected} got {s.actual}"
-              for s in failed[:6]]
-    if failed and failed[0].trace:
-        notes.append(f"Cycles before the first failure in {failed[0].name}:\n{failed[0].trace}")
-        if failed[0].history:
-            notes.append(f"Wrong outputs over all cycles of {failed[0].name}, as value and number of cycles:\n"
-                         + failed[0].history)
+    notes = tool_notes(sim)
     if not syn.ok:
         errors = [x for x in syn.log.splitlines() if "ERROR" in x or "Warning" in x]
         notes.append("synthesis failed: " + ("\n".join(errors[-6:]) or syn.log)[-1500:])

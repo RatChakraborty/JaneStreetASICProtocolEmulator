@@ -16,6 +16,7 @@ from pathlib import Path
 ALLOWED_DOLLAR = {"$clog2", "$signed", "$unsigned", "$bits"}
 ALLOWED_TICK = {"`default_nettype"}
 MAX_RTL_BYTES = 200_000
+CAP = ["prlimit", "--as=2000000000"]  # some broken designs make the compiler or simulator use all memory
 
 
 @dataclass
@@ -156,7 +157,7 @@ def _run_one(contract, vvp, work, idx, name, vectors, model_cls, timeout):
     vec.write_text("\n".join(
         "".join(format(v[p.name], f"0{p.width}b") for p in contract.inputs) for v in vectors) + "\n")
     try:
-        out = subprocess.run(["vvp", "-n", str(vvp), f"+n={len(vectors)}", f"+vec={vec}"],
+        out = subprocess.run([*CAP, "vvp", "-n", str(vvp), f"+n={len(vectors)}", f"+vec={vec}"],
                              capture_output=True, text=True, timeout=timeout).stdout
     except subprocess.TimeoutExpired:
         return ScenarioResult(name, False, 0, "", "", "simulation timeout")
@@ -188,13 +189,13 @@ def simulate(rtl, contract, model_cls, scenarios, timeout=10, jobs=4):
         (work / "dut.sv").write_text(rtl)
         (work / "tb.sv").write_text(_testbench(contract))
         try:
-            r = subprocess.run(["iverilog", "-g2012", "-s", "asicgen_tb", "-o", str(work / "s.vvp"),
+            r = subprocess.run([*CAP, "iverilog", "-g2012", "-s", "asicgen_tb", "-o", str(work / "s.vvp"),
                                 str(work / "dut.sv"), str(work / "tb.sv")],
                                capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return SimResult(False, "compile timeout")
         if r.returncode:
-            return SimResult(False, r.stderr.replace(str(work) + "/", "")[-4000:])
+            return SimResult(False, r.stderr.replace(str(work) + "/", "")[-4000:] or "the compiler crashed on this design")
         with ThreadPoolExecutor(jobs) as ex:
             res = list(ex.map(lambda t: _run_one(contract, work / "s.vvp", work, t[0], t[1][0],
                                                  t[1][1], model_cls, timeout),

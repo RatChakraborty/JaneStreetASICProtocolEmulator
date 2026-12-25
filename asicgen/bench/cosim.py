@@ -122,7 +122,7 @@ def clock():
 
 
 async def attempt(dut, job, result):
-    t = importlib.import_module(f"asicgen.bench.{job['set']}").TASKS[job["task"]]
+    t = importlib.import_module(job['set'] if '.' in job['set'] else f"asicgen.bench.{job['set']}").TASKS[job["task"]]
     pins = Pins(dut, {p: (k, i) for p, (k, i) in job["pins"].items()})
     host, got = Host(dut), result["host"]
     await Timer(20 * NS, "ns")

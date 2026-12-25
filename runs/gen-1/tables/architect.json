@@ -1,0 +1,12 @@
+{
+ "instructions": [
+  {
+   "name": "out_lsb",
+   "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+  },
+  {
+   "name": "adv_out_lsb_fixed",
+   "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)"
+  }
+ ]
+}

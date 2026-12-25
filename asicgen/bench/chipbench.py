@@ -27,7 +27,7 @@ MACRO = [LAYOUT / "sram_macro.v", *sorted((LAYOUT / "vendor").glob("RM_*.v"))]
 
 
 def tasks_of(which):
-    return importlib.import_module(f"asicgen.bench.{which}").TASKS
+    return importlib.import_module(which if "." in which else f"asicgen.bench.{which}").TASKS
 
 
 def check_program(task, p, which="hidden"):
