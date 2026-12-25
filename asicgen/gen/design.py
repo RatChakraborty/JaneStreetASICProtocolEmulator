@@ -23,9 +23,11 @@ def design(d, out):
     pins = json.loads((ROOT / "designs" / "four_lane" / "layout.json").read_text())["pinout"]   # pins are set by the rules
     spec = dict(title=f"Generated protocol emulator with {n} lane{'s' * (n > 1)}", author="RatChakraborty",
                 description="Processors with clock-exact pin timing, generated from a table of instructions",
-                datasheet="datasheet.md", tiles="8x4", clock_hz=60000000, clock_ns=15.4, density=42,
-                config={"SYNTH_STRATEGY": "DELAY 1", "RUN_POST_GRT_DESIGN_REPAIR": True, "RUN_POST_GRT_RESIZER_TIMING": True,
-                        "PL_RESIZER_SETUP_SLACK_MARGIN": 0.5, "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.8,
+                datasheet="datasheet.md", tiles="8x4", clock_hz=60000000, clock_ns=15.0, density=45,
+                # The best settings that the layout optimizer found on the four-lane design (runs/opt-1).
+                config={"SYNTH_STRATEGY": "DELAY 4", "PL_TIMING_DRIVEN": True, "DESIGN_REPAIR_MAX_SLEW_PCT": 43,
+                        "DESIGN_REPAIR_MAX_CAP_PCT": 43, "RUN_POST_GRT_DESIGN_REPAIR": True, "RUN_POST_GRT_RESIZER_TIMING": True,
+                        "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0, "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
                         "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2, "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15},
                 memories={f"mem{k}.ram": SPOTS[k] for k in range(n)}, pinout=pins)
     (out / "layout.json").write_text(json.dumps(spec, indent=1) + "\n")

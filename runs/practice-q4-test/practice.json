@@ -1,0 +1,8 @@
+{
+ "model": "qwen4-35b",
+ "held_out": true,
+ "fix": null,
+ "samples": 4,
+ "asked": 32,
+ "job": "asicgen-qwen4-35b"
+}
