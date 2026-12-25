@@ -1,6 +1,6 @@
 {
  "run": "coder-a1",
- "stage": "baseline test",
+ "stage": "training",
  "started": "2026-12-25T06:21:47Z",
  "stages": [
   {
@@ -33,7 +33,7 @@
  ],
  "gpu": "A100-80",
  "units_budget": 20,
- "updated": "2026-12-25T06:29:31Z",
+ "updated": "2026-12-25T06:29:33Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
