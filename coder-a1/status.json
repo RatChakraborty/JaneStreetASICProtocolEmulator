@@ -1,1 +1,13 @@
-{}
+{
+ "run": "coder-a1",
+ "stage": "starting",
+ "started": "2026-12-25T07:47:37Z",
+ "stages": [],
+ "losses": [],
+ "log": [
+  "2026-12-25T07:47:38Z Using NVIDIA A100-SXM4-40GB with 40 GB (5.4 units/hour), full precision base model."
+ ],
+ "gpu": "A100",
+ "units_budget": 20,
+ "updated": "2026-12-25T07:47:38Z"
+}
