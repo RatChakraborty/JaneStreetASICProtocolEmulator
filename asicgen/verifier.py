@@ -23,6 +23,7 @@ from .contract import ROOT
 
 KERNEL = "asicgen-verifier"
 MIN_VOTES, LEAD, MIN_STRENGTH, MAX_SCENARIOS = 3, 2, 0.8, 24
+CLEAR, MAX_QUESTIONS, OPINIONS = 4, 24, 9
 
 SYSTEM = ("You are a verification engineer. From a hardware module's contract you write a Python reference "
           "model and test inputs. You never see the hardware. Follow the contract's exact words, cycle by "
@@ -195,6 +196,83 @@ def trim(scen, caught):
     return {n: scen[n] for n in keep}
 
 
+def first_split(c, scen, tables):
+    """The earliest sample on which the given models disagree: (sequence, cycle, after the edge, output, {value: ids}).
+    An unspecified value takes no side."""
+    ow = sum(p.width for p in c.outputs)
+    for k in range(2 * max(map(len, scen.values()))):
+        for n in scen:
+            if k >= 2 * len(scen[n]):
+                continue
+            rows = {i: t[n][k * ow:(k + 1) * ow] for i, t in tables.items()}
+            if len(set(rows.values())) < 2:
+                continue
+            pos = 0
+            for p in c.outputs:
+                sides = {}
+                for i, r in rows.items():
+                    if "-" not in (v := r[pos:pos + p.width]):
+                        sides.setdefault(v, []).append(i)
+                if len(sides) > 1:
+                    return n, k // 2, k % 2, p.name, sides
+                pos += p.width
+    return None
+
+
+def settle(c, scen, tables, rulings):
+    """Drop models at their earliest disagreement until the rest agree. Returns (ids left, open questions, steps).
+
+    A side with CLEAR times the votes of all others wins at once. Otherwise the ruling on that single question decides,
+    and while it is missing, the question is collected along with those that follow from either answer.
+    """
+    ask, steps = {}, []
+
+    def go(alive, note):
+        while split := first_split(c, scen, {i: tables[i] for i in alive}):
+            n, cyc, after, port, sides = split
+            q, order = f"{n}/{cyc}/{after}/{port}", sorted(sides, key=lambda v: -len(sides[v]))
+            top, rest = len(sides[order[0]]), sum(len(sides[v]) for v in order[1:])
+            win = order[0] if top >= CLEAR * rest else rulings.get(q)
+            if win is None and q not in rulings:
+                if q in ask or len(ask) >= MAX_QUESTIONS:
+                    return None
+                ask[q] = dict(sequence=n, cycle=cyc, after=after, port=port, options=sorted(sides))
+                for v in order:
+                    go([i for i in alive if i not in sum((sides[x] for x in sides if x != v), [])], False)
+                return None
+            if win not in sides:                 # the ruling supports no model
+                return []
+            alive = [i for i in alive if i not in sum((sides[x] for x in sides if x != win), [])]
+            if note:
+                steps.append(dict(question=q, votes={v: len(sides[v]) for v in order}, winner=win, ruled=q in rulings))
+        return alive
+    return go(list(tables), True), ask, steps
+
+
+def question(c, scen, q):
+    """One small question about the contract. The options are given without saying how many models chose them."""
+    values = " or ".join(str(int(v, 2)) for v in q["options"])
+    return [{"role": "system", "content": "You are a verification engineer. You read a hardware contract exactly and work "
+             "through its behavior clock by clock."},
+            {"role": "user", "content": f"Contract of {c.name}:\n{c.behavior}\n\nInputs, where each cycle ends with a rising clock edge that "
+             f"sees that cycle's inputs:\n{_inputs_text(c, scen[q['sequence']], q['cycle'])}\n\nWhat is the value of the output {q['port']} "
+             + (f"right after the clock edge that ends cycle {q['cycle']}, while the inputs still have that cycle's values?" if q["after"] else
+                f"during cycle {q['cycle']}, before the clock edge that ends it?")
+             + f" Engineers disagree between {values}. Go through the cycles one at a time and write down the stored state after each edge, "
+             "quoting the rule of the contract that you use. Finish with one line: ANSWER: <decimal value>, or ANSWER: None if the contract does "
+             "not say."}]
+
+
+def ruling(q, texts):
+    """The value that most answers give, or None without a clear majority."""
+    got = [m[-1] for t in texts if (m := re.findall(r"ANSWER:\W*(\d+|None)", t))]
+    width = len(q["options"][0])
+    for v in set(got):
+        if v != "None" and got.count(v) * 3 >= 2 * len(texts):
+            return format(int(v), f"0{width}b")
+    return None
+
+
 class Verifier:
     def __init__(self, name, backend=kaggle, root=ROOT / "runs"):
         self.name, self.backend, self.dir = name, backend, root / name
@@ -209,6 +287,17 @@ class Verifier:
             contracts.parse(d)
         self.s = dict(model=model, samples=samples, rounds=rounds, parents=parents, round=0, job=None, jobs=[],
                       modules={d["name"]: dict(contract=d, state="WRITE", pool=[], history=[]) for d in modules})
+        self.save()
+
+    def resume(self, other):
+        """Go on from the models of another run that ended without an accepted one."""
+        if self.s:
+            raise RuntimeError("run exists")
+        self.s = json.loads((self.dir.parent / other / "verifier.json").read_text())
+        self.s.update(job=None, jobs=[], source=other)
+        for m in self.s["modules"].values():
+            if m["state"] in ("FAILED", "AMBIGUOUS"):
+                self.examine(m)
         self.save()
 
     def save(self):
@@ -268,24 +357,10 @@ class Verifier:
             if other:
                 i = representative(tables, g)
                 m["problems"][i] = problem_text(c, scen, tables[i], tables[representative(tables, other)])
-        done = False
+        done, m["asked"] = False, {}
         # More than half must agree. Several samples can share one mistake, so the largest of many small groups is not enough.
         if w1 >= MIN_VOTES and w1 >= LEAD * w2 and w1 > sum(g[0] for g in groups) / 2:
-            i = representative(tables, groups[0][1])
-            rate, alive, caught = suites.strength(c, by[i]["clean"], scen, tables[i])
-            report |= dict(chosen=i, strength=round(rate, 3), survivors=alive[:10])
-            done = rate >= MIN_STRENGTH
-            if done:
-                kept = trim(scen, caught)
-                info = dict(run=self.name, model=i, votes=[w1, w2], strength=round(rate, 3), stable=stable)
-                suites.Suite(c, kept, {n: tables[i][n] for n in kept}, by[i]["clean"], info).save(
-                    self.suite_path(c.name))
-                report["scenarios"] = len(kept)
-            else:
-                m["problems"][i] = ("Your model agrees with others, but the tests are too weak. They do not notice "
-                                    "these changes to the model:\n" + "\n".join(alive[:10]) + "\n\nKeep the model "
-                                    "as it is and write scenarios that expose them. Give the complete Python "
-                                    "block again.")
+            done = self.accept(c, m, tables, scen, groups[0][1], [w1, w2], stable, report)
         m["history"].append(report)
         if done:
             m["state"] = "READY"
@@ -297,9 +372,47 @@ class Verifier:
                 head, x, y = dispute(c, scen, a, b)
                 m["question"] = (f"The contract of {c.name} can be read two ways. {head} {x} for {w1:g} models "
                                  f"and {y} for {w2:g}.")
+            self.examine(m)
         else:
             m["state"] = "REVISE"
             m["order"] = [representative(tables, g) for _, g in groups]
+
+    def accept(self, c, m, tables, scen, group, votes, stable, report):
+        """Freeze a suite from a group of agreeing models if its tests are strong enough."""
+        i, by = representative(tables, group), {x["id"]: x for x in m["pool"]}
+        rate, alive, caught = suites.strength(c, by[i]["clean"], scen, tables[i])
+        report |= dict(chosen=i, strength=round(rate, 3), survivors=alive[:10])
+        if rate < MIN_STRENGTH:
+            m["problems"][i] = ("Your model agrees with others, but the tests are too weak. They do not notice "
+                                "these changes to the model:\n" + "\n".join(alive[:10]) + "\n\nKeep the model "
+                                "as it is and write scenarios that expose them. Give the complete Python "
+                                "block again.")
+            return False
+        kept = trim(scen, caught)
+        info = dict(run=self.name, model=i, votes=votes, strength=round(rate, 3), stable=stable)
+        suites.Suite(c, kept, {n: tables[i][n] for n in kept}, by[i]["clean"], info).save(self.suite_path(c.name))
+        report["scenarios"] = len(kept)
+        return True
+
+    def examine(self, m):
+        """When no group wins as a whole, settle the models' disagreements one sample at a time."""
+        c, by = contracts.parse(m["contract"]), {x["id"]: x for x in m["pool"]}
+        stable = m["history"][-1]["stable"]
+        extra = {f"{x['id']}_{n}": suites.decode(c, v) for x in m["pool"] for n, v in x["scenarios"].items()}
+        scen, tables, _, _ = judge(c, {x["id"]: (x["clean"], 1) for x in m["pool"] if x["clean"] and not x["error"]}, stable, extra)
+        if not tables:
+            return
+        rulings = m.setdefault("rulings", {})
+        left, ask, steps = settle(c, scen, tables, rulings)
+        if ask and not rulings:
+            m["asked"] = {q: dict(d, messages=question(c, scen, d)) for q, d in ask.items()}
+            m["state"] = "ASK"
+            return
+        report = dict(round="ruled", usable=len(tables), steps=steps, left=left or [], stable=stable)
+        m["state"] = "AMBIGUOUS" if m.get("question") else "FAILED"
+        if left and self.accept(c, m, tables, scen, left, [len(left), 0], stable, report):
+            m["state"] = "READY"
+        m["history"].append(report)
 
     def suite_path(self, module):
         return self.dir / "suites" / f"{module}.json"
@@ -312,6 +425,9 @@ class Verifier:
             c = contracts.parse(m["contract"])
             if m["state"] == "WRITE":
                 out.append(kaggle.request(f"{name}/new", generate(c), n=s["samples"], max_tokens=3000))
+            elif m["state"] == "ASK":
+                out += [kaggle.request(f"{name}/ask/{q}", d["messages"], n=OPINIONS, temperature=0.7, max_tokens=1500)
+                        for q, d in m["asked"].items()]
             elif m["state"] == "REVISE":
                 by = {x["id"]: x for x in m["pool"]}
                 had = {x["parent"] for x in m["pool"]}
@@ -331,6 +447,11 @@ class Verifier:
         if s["job"]:
             d = self.backend.wait(s["job"]["ref"], s["job"]["id"])
             for name, m in s["modules"].items():
+                if m["state"] == "ASK":
+                    m["rulings"] = {q: ruling(x, d["texts"].get(f"{name}/ask/{q}", [])) for q, x in m["asked"].items()}
+                    m["opinions"] = {q: d["texts"].get(f"{name}/ask/{q}", []) for q in m["asked"]}
+                    self.examine(m)
+                    continue
                 texts = {k.split("/")[1]: v for k, v in d["texts"].items() if k.split("/")[0] == name}
                 if texts:
                     self.add(m, texts)
@@ -395,12 +516,25 @@ def calibrate(path, trusted, golden):
                 rtl_bugs=bugs, rtl_survivors=alive)
 
 
+def practice_contract(t):
+    return dict(name=t.contract.name, ports=[dict(name=p.name, dir=p.dir, width=p.width) for p in t.contract.ports],
+                behavior=t.contract.behavior, area_budget_um2=5000, clock_ns=16.6)
+
+
+def practice_task(contract):
+    """The practice task with this contract, which gives the known right behavior."""
+    from .train import tasks
+    return next((t for t in tasks.bank(1) if t.contract.behavior == contract["behavior"]), None)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
     ap.add_argument("action", choices=["start", "step", "show", "check", "calibrate"])
     ap.add_argument("--modules", nargs="+", default=[], help="names in contracts/")
     ap.add_argument("--architect", help="run whose block contracts need suites")
+    ap.add_argument("--resume", help="earlier run whose models are settled question by question")
+    ap.add_argument("--practice", type=int, default=0, help="number of practice modules, whose right behavior is known")
     ap.add_argument("--coder", help="run whose RTL samples check the suites")
     ap.add_argument("--samples", type=int, default=12)
     ap.add_argument("--rounds", type=int, default=3)
@@ -411,7 +545,13 @@ def main():
         if a.architect:
             from .architect import Architect
             ds += [{"clock_ns": 16, **m} for m in Architect(a.architect).spec()["modules"]]
-        v.start(ds, samples=a.samples, rounds=a.rounds)
+        if a.practice:
+            from .train import tasks
+            ds += [practice_contract(t) for t in tasks.bank(1)[:a.practice]]
+        if a.resume:
+            v.resume(a.resume)
+        else:
+            v.start(ds, samples=a.samples, rounds=a.rounds)
     if a.action in ("start", "step"):
         print(v.step())
     if a.action in ("start", "step", "show"):
@@ -420,7 +560,9 @@ def main():
         if not v.suite_path(name).exists():
             continue
         if a.action == "calibrate":
-            r = calibrate(v.suite_path(name), contracts.load(name), (ROOT / "tests/rtl" / f"{name}.sv").read_text())
+            t = practice_task(v.s["modules"][name]["contract"])
+            r = calibrate(v.suite_path(name), (t.contract, t.model, t.scenarios), t.reference) if t else calibrate(
+                v.suite_path(name), contracts.load(name), (ROOT / "tests/rtl" / f"{name}.sv").read_text())
         else:
             pool = json.loads((ROOT / "runs" / a.coder / "state.json").read_text())["modules"][name]["pool"]
             r = check(v.suite_path(name), [x["rtl"] for x in pool if x["rtl"]])

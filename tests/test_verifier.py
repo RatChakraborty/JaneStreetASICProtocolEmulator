@@ -118,7 +118,14 @@ def test_split_opinions_are_shown_the_exact_dispute_then_flagged(tmp_path):
     texts = [r["messages"][-1]["content"] for r in f.sent[1] if not r["id"].endswith("/new")]
     assert len(texts) == 2 and all("push=1" in t and "pop=1" in t and "Either one can be wrong" in t for t in texts)
     m = v.s["modules"]["sync_fifo"]
-    assert m["state"] == "AMBIGUOUS" and "can be read two ways" in m["question"]
+    assert "can be read two ways" in m["question"]
+    # The one disputed sample is asked about on its own. Without a clear answer nothing is accepted.
+    [ask] = f.sent[2]
+    text = ask["messages"][-1]["content"]
+    assert m["state"] == "ASK" and "Engineers disagree between" in text and "class Model" not in text
+    assert "3" not in text.split("Engineers disagree")[1].split(".")[0]
+    f.replies = [{ask["id"]: ["ANSWER: None"] * 9}]
+    assert v.step() == "finished" and m["state"] == "AMBIGUOUS"
     assert not v.suite_path("sync_fifo").exists()
 
 
@@ -138,4 +145,21 @@ def test_the_largest_of_many_small_groups_is_not_accepted(tmp_path):
     odd = [py(FIFO.replace("== 8", f"== {k}").replace("< 8", f"< {k}")) for k in (3, 4, 5, 6)]
     v, _, _ = run(tmp_path, {"sync_fifo/new": [py(FIFO)] * 3 + odd}, rounds=1)
     m = v.s["modules"]["sync_fifo"]
-    assert m["history"][0]["groups"] == [3, 1, 1, 1, 1] and m["state"] == "FAILED", m["history"]
+    assert m["history"][0]["groups"] == [3, 1, 1, 1, 1] and m["state"] == "ASK", m["history"]
+
+
+def test_answers_to_single_questions_find_the_right_model(tmp_path):
+    """The right model is in the minority, and the answers come from the trusted model."""
+    from asicgen import harness
+    wrong = [py(FIFO.replace("== 8", f"== {k}").replace("< 8", f"< {k}")) for k in (4, 4, 4, 5)]
+    v, f, _ = run(tmp_path, {"sync_fifo/new": [py(FIFO)] * 2 + wrong}, rounds=1)
+    m = v.s["modules"]["sync_fifo"]
+    assert m["state"] == "ASK"
+    c, model, _ = contract.load("sync_fifo")
+    scen = suite.standard(c)
+    f.replies = [{f"sync_fifo/ask/{q}": [f"work\nANSWER: {right}"] * 7 + ["ANSWER: 0", "?"] for q, d in m["asked"].items()
+                  if d["sequence"] in scen for right in
+                  [harness.expected(c, model, scen[d["sequence"]])[2 * d["cycle"] + d["after"]][d["port"]]]}]
+    assert v.step() == "finished" and m["state"] == "READY", m["history"]
+    r = verifier.calibrate(v.suite_path("sync_fifo"), contract.load("sync_fifo"), GOLDEN["sync_fifo"])
+    assert r["model_matches_trusted"]

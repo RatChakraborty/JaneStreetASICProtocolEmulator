@@ -10,7 +10,7 @@ Status: in progress. See the README for setup.
 | Kaggle worker, coder agent and controller | Working. Untuned 7B coder: 0 of 96 samples correct for a FIFO and a UART after two repair rounds |
 | Chip-level evaluator and hidden protocols | Working |
 | Architect agent | Instruction set done after three rounds, at cost 92,288 (120k without new instructions, 52k mined). The first block plan to pass the checks, in the sixth round, left the ALU result and program counter unread. The checker now requires a reader for every output, and planning continues |
-| Verifier agent | The first live run accepted a wrong FIFO model. With the majority rule, the second run accepted nothing: after three rounds the largest group of agreeing FIFO models is 4 of 21, and no two UART models agree |
+| Verifier agent | Two live runs failed: one accepted a wrong FIFO model, the next accepted nothing. A new step asks single questions where the models disagree. With right answers it finds the correct FIFO and UART models in the failed run, and a live run has to show how often the 32B model answers right |
 | Coder training | Done. On 40 held-out designs it solves 27, up from 14. On the FIFO and UART it has 0 of 95 correct after two repair rounds. The untuned 32B model wrote 2 correct FIFOs in 16 tries and no correct UART in 48 |
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
@@ -317,6 +317,12 @@ models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (Au
 both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They
 think before they answer and the older model does not, so this compares models as they are meant to be used, not at equal
 cost. Tracks A0 and A1 keep their models.
+
+**Settling disagreements in the verifier.** Full models rarely agree as a whole, but most agree on short inputs. The verifier now takes
+the earliest sample on which its models differ. A side with four times the votes of the others wins at once. Otherwise the
+model answers nine times what that one value has to be, and two thirds have to agree. Models on the losing side are dropped,
+and the next disagreement follows. The same checks of test strength apply before a suite is accepted. This was designed on the
+FIFO and UART, so the practice modules, whose right behavior is known, have to confirm it.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden

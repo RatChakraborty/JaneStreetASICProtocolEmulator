@@ -184,12 +184,24 @@ def _changes(n):
         yield "flipped flag", lambda x: setattr(x, "value", not x.value)
 
 
+def _silent(cls):
+    """Nodes whose change can never show: the state before the first reset, and defaults for inputs, which are always given."""
+    out = set()
+    for n in ast.walk(cls):
+        if isinstance(n, ast.FunctionDef) and n.name == "__init__":
+            out |= {id(x) for x in ast.walk(n)}
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get":
+            out |= {id(x) for a in n.args[1:] for x in ast.walk(a)}
+    return out
+
+
 def model_mutants(source, limit=60):
     """Sources with one bug each in class Model, with a description."""
     tree = ast.parse(source)
     at = next(k for k, n in enumerate(tree.body) if isinstance(n, ast.ClassDef) and n.name == "Model")
     nodes = list(ast.walk(tree.body[at]))
-    spots = [(k, j) for k, n in enumerate(nodes) for j, _ in enumerate(_changes(n))]
+    skip = _silent(tree.body[at])
+    spots = [(k, j) for k, n in enumerate(nodes) if id(n) not in skip for j, _ in enumerate(_changes(n))]
     random.Random(0).shuffle(spots)
     out = []
     for k, j in spots[:limit]:
