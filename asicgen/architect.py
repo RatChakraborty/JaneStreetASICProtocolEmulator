@@ -10,7 +10,7 @@ import argparse
 import json
 import re
 
-from . import chip, isa, kaggle
+from . import chip, hostlink, isa, kaggle
 from .contract import ROOT
 from .tio import mine
 from .tio.corpus import PROGRAMS
@@ -63,6 +63,8 @@ BLOCKS_TASK = """Your instruction set, which the chip must implement along with 
 {isa}
 
 Base instructions: {base}
+
+{host}
 
 Split the chip into modules for separate engineers who see only their own module's text. Each needs an
 exact cycle-level behavior: reset state, what happens on each rising edge, priorities and latency. Prefer
@@ -131,6 +133,7 @@ class Architect:
             return f"{LANGUAGE}\n\n{text}"
         best = self.s["chosen"]
         return LANGUAGE + "\n\n" + BLOCKS_TASK.format(
+            host=hostlink.TEXT,
             isa=json.dumps(best["spec"], indent=1), base="; ".join(mine.show(p) for p in mine.BASE.values()),
             adder=780, sram=chip.SRAM_UM2, total=chip.FILL * chip.TILE_UM2)
 

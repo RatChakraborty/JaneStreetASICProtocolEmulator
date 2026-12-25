@@ -1,0 +1,1 @@
+{"uart_duplex": {"pins": {"TX": "uo2", "RX": "uio3"}, "image": [48879], "lanes": [{"channel": 0, "entry": 0}], "in": 0, "out": 1}}

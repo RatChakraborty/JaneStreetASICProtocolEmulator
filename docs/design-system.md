@@ -8,7 +8,7 @@ Status: in progress. See the README for setup.
 | Timed-I/O language and 15 training programs in 12 families | Working |
 | ISA mining (section 1) | Working, with the limits noted there |
 | Kaggle worker, coder agent and controller | Written, live run at repair round 1 |
-| Chip-level evaluator and hidden protocols | Not started |
+| Chip-level evaluator and hidden protocols | Working on a fixed-function test chip |
 | Architect agent | Written, first live run in progress |
 | Verifier agent | Written and tested on handwritten models, no live run yet |
 | Coder training | Notebook written and tested with a tiny model, not run on a GPU yet |
@@ -195,6 +195,20 @@ The evaluator and hidden protocols are frozen before either track has a design. 
 design supplies RTL, an assembler and an instruction set document. One programming
 agent, with the same budget for each design, then implements the hidden protocols.
 We report protocols passed, area, clock speed, precheck result and cost.
+
+### Hidden protocols
+
+`asicgen/bench/hidden.py` holds 11 protocols that appear nowhere in the mining corpus: PS/2 receive, I2S, DMX512,
+MDIO, LIN with computed parity, a quadrature decoder, DHT22, quad SPI flash, an 8080 display bus, Wiegand and a full
+duplex UART. Each has a text for the programming agent and a checker written from the protocol's definition. Tests
+show that a reference solution passes in the timed-I/O simulator and that deliberate mistakes fail.
+
+`asicgen/bench/chipbench.py` runs a design's Verilog with cocotb and Icarus. It loads each program through a host link
+that is the same for every design (`asicgen/hostlink.py`), plays the other device on the pins and compares what the
+host receives. A pin with an unknown value, or driven by both sides to different levels, fails the task.
+
+The repository is public, so "hidden" means that no design agent or prompt receives these tasks. The author of Track B
+wrote them too, which favors Track B and must be stated with the results.
 
 ## 7. Build order
 
