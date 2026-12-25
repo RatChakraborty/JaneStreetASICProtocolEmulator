@@ -3,6 +3,9 @@
     python -m asicgen.controller RUN step    grade finished work and submit the next job
     python -m asicgen.controller RUN show
 
+With --suites VERIFIER_RUN, modules are graded by the suites that run produced instead of
+the handwritten ones in contracts/.
+
 State lives in runs/RUN/state.json, so a run continues after an interruption.
 """
 import argparse
@@ -10,26 +13,33 @@ import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 
-from . import coder, contract, kaggle, score
+from . import coder, contract, kaggle, score, suite
 from .contract import ROOT
 
 
 class Run:
     def __init__(self, name, backend=kaggle, root=ROOT / "runs"):
-        self.dir, self.backend = root / name, backend
+        self.dir, self.backend, self.root = root / name, backend, root
         self.path = self.dir / "state.json"
         self.s = json.loads(self.path.read_text()) if self.path.exists() else None
 
-    def start(self, modules, model, samples=16, rounds=3, parents=4):
+    def start(self, modules, model, samples=16, rounds=3, parents=4, suites=None):
         if self.s:
             raise RuntimeError("run exists")
-        self.s = dict(model=model, samples=samples, rounds=rounds, parents=parents, round=0, job=None,
+        self.s = dict(model=model, samples=samples, rounds=rounds, parents=parents, round=0, job=None, suites=suites,
                       jobs=[], modules={m: dict(state="GENERATE", pool=[]) for m in modules})
         self.save()
 
     def save(self):
         self.dir.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+
+    def spec(self, name):
+        """(contract, reference model, scenarios) of a module."""
+        if not self.s.get("suites"):
+            return contract.load(name)
+        s = suite.Suite.load(self.root / self.s["suites"] / "suites" / f"{name}.json")
+        return s.contract, s, s.scenarios
 
     def select(self, pool):
         """Repair parents: distinct designs over the correctness gate, best first."""
@@ -45,7 +55,7 @@ class Run:
     def requests(self):
         reqs, k = [], self.s["samples"]
         for name, m in self.s["modules"].items():
-            c = contract.load(name)[0]
+            c = self.spec(name)[0]
             if m["state"] == "GENERATE":
                 reqs.append(kaggle.request(f"{name}/new", coder.generate(c), n=k))
             elif m["state"] == "REPAIR":
@@ -58,7 +68,7 @@ class Run:
 
     def grade(self, texts):
         for name in {k.split("/")[0] for k in texts}:
-            m, spec = self.s["modules"][name], contract.load(name)
+            m, spec = self.s["modules"][name], self.spec(name)
             jobs = [(k.split("/")[1], t) for k, ts in texts.items() if k.startswith(name + "/") for t in ts]
 
             def one(job):
@@ -119,10 +129,11 @@ def main():
     ap.add_argument("--model", default=kaggle.CODER_7B)
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--suites", help="verifier run whose test suites grade the modules")
     a = ap.parse_args()
     run = Run(a.run)
     if a.action == "start":
-        run.start(a.modules, a.model, a.samples, a.rounds)
+        run.start(a.modules, a.model, a.samples, a.rounds, suites=a.suites)
         print(run.step())
     elif a.action == "step":
         print(run.step())

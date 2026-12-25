@@ -93,6 +93,8 @@ endmodule
 
 def expected(contract, model_cls, vectors):
     """Expected outputs before and after each rising edge. None means don't care."""
+    if hasattr(model_cls, "rows_for"):  # a frozen suite holds recorded outputs
+        return model_cls.rows_for(vectors)
     m, rows = model_cls(), []
     for v in vectors:
         rows.append(m.outputs(v))

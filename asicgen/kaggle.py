@@ -75,7 +75,14 @@ def status(ref):
 def fetch(ref, job_id):
     """Replies of a finished job. Fails if the kernel's output belongs to another job."""
     with tempfile.TemporaryDirectory() as td:
-        _cli("kernels", "output", _full(ref), "-p", td, timeout=600)
+        for nap in (30, 60, 120, 240, 0):
+            try:
+                _cli("kernels", "output", _full(ref), "-p", td, timeout=600)
+                break
+            except RateLimited:
+                if not nap:
+                    raise
+                time.sleep(nap)
         path = Path(td, "replies.json")
         if not path.exists():
             logs = "".join(p.read_text(errors="replace")[-3000:] for p in Path(td).glob("*.log"))
