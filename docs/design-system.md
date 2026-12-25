@@ -1,6 +1,15 @@
 # Design system architecture
 
-Status: proposal. Nothing described here is implemented yet.
+Status: in progress. See the README for setup.
+
+| Part | State |
+|---|---|
+| Module evaluator (simulation, synthesis, test validation, scoring) | Working |
+| Timed-I/O language and 15 training programs in 12 families | Working |
+| ISA mining (section 1) | Working, with the limits noted there |
+| Capped DeepSeek client | Written, tested offline only |
+| Chip-level evaluator and hidden protocols | Not started |
+| Controller, agents, coder training, layout, Track B | Not started |
 
 The goal is a system of agents that designs a protocol emulator ASIC for the
 [Jane Street / Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -31,6 +40,31 @@ whether it can be expressed, at what size, and whether it meets timing.
 
 The final hidden protocols never enter $D$. Results are compared with an instruction set
 proposed by the architect model alone.
+
+### First result
+
+From `results/isa_mining.json`, at 60 MHz with one instruction per clock:
+
+| Instruction set | Total words, 15 programs | Programs meeting timing |
+|---|---|---|
+| Base instructions only | 410 | 12 |
+| Mined on all programs, 7,587 um^2 per lane | 312 | 12 |
+
+SPI master at 7.5 MHz, 10 Mb/s Manchester transmit and JTAG at 5 MHz stay 2, 4 and 3
+clocks late. Mining roughly halves the I2C programs, but with a protocol family held out
+the gain on it is much smaller (I2C write goes from 44 to 42 words instead of 23).
+Fusing instructions is therefore not enough. The architect should be given these three
+deadlines and asked for parallelism, such as automatic FIFO refill or pin changes that
+run alongside other instructions.
+
+Limits of the current version:
+
+- It uses anti-unification with operand ordering only, not e-graphs, so it cannot find
+  patterns that need a program to be rewritten first.
+- Selection is greedy. Some picks merge unrelated operators and look overfitted.
+- Datapaths are synthesized. Register-port and sequencing costs are added from separately
+  synthesized parts, and nothing is shared between instructions, so area is an estimate.
+- Program size and timing come from a compiler cost model, not from running RTL.
 
 ## 2. Agents
 

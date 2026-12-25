@@ -1,0 +1,305 @@
+{
+ "instructions": [
+  {
+   "pattern": "(set P0 (eq|shr R2 K3)) (let R2 (shl|sub R2 1)) (adv K5) (set P6 K7)",
+   "area_um2": 1852,
+   "programs": [
+    "spi_master",
+    "ws2812",
+    "jtag_shift"
+   ]
+  },
+  {
+   "pattern": "(set P0 (and|xor E2 1))",
+   "area_um2": 44,
+   "programs": [
+    "manchester_tx",
+    "usb_ls_tx"
+   ]
+  },
+  {
+   "pattern": "zero-overhead loops",
+   "area_um2": 4884,
+   "programs": [
+    "uart_tx",
+    "uart_rx",
+    "spi_master",
+    "spi_slave",
+    "i2c_write",
+    "i2c_read",
+    "onewire_write",
+    "onewire_read",
+    "ws2812",
+    "manchester_tx",
+    "usb_ls_tx",
+    "can_tx",
+    "nec_ir",
+    "jtag_shift",
+    "swd_request"
+   ]
+  },
+  {
+   "pattern": "(pull R0) (set P1 0)",
+   "area_um2": 327,
+   "programs": [
+    "uart_tx",
+    "spi_master"
+   ]
+  },
+  {
+   "pattern": "(set P0 K1) (set P2 0)",
+   "area_um2": 29,
+   "programs": [
+    "spi_master",
+    "jtag_shift"
+   ]
+  },
+  {
+   "pattern": "(set P0 (and R1 1)) (let R1 (shr R1 1))",
+   "area_um2": 327,
+   "programs": [
+    "uart_tx",
+    "manchester_tx",
+    "jtag_shift",
+    "swd_request"
+   ]
+  },
+  {
+   "pattern": "(adv 75)",
+   "area_um2": 20,
+   "programs": [
+    "i2c_write",
+    "i2c_read"
+   ]
+  },
+  {
+   "pattern": "(oe P0 K1) (adv 75)",
+   "area_um2": 29,
+   "programs": [
+    "i2c_write",
+    "i2c_read"
+   ]
+  },
+  {
+   "pattern": "(oe P0 0) (wait P0 1)",
+   "area_um2": 24,
+   "programs": [
+    "i2c_write",
+    "i2c_read"
+   ]
+  },
+  {
+   "pattern": "(oe P0 (xor (shr R1 7) 1))",
+   "area_um2": 24,
+   "programs": [
+    "i2c_write",
+    "i2c_read"
+   ]
+  },
+  {
+   "pattern": "(push (in P0)) (adv 75)",
+   "area_um2": 29,
+   "programs": [
+    "i2c_write",
+    "i2c_read"
+   ]
+  }
+ ],
+ "all": {
+  "base": {
+   "words": 410,
+   "on_time": 12,
+   "programs": 15
+  },
+  "mined": {
+   "words": 312,
+   "on_time": 12,
+   "programs": 15
+  },
+  "area_um2": 7587
+ },
+ "programs": {
+  "uart_tx": {
+   "base_words": 16,
+   "base_late": 0,
+   "words": 11,
+   "late": 0
+  },
+  "uart_rx": {
+   "base_words": 17,
+   "base_late": 0,
+   "words": 15,
+   "late": 0
+  },
+  "spi_master": {
+   "base_words": 26,
+   "base_late": 6,
+   "words": 19,
+   "late": 2
+  },
+  "spi_slave": {
+   "base_words": 17,
+   "base_late": 0,
+   "words": 15,
+   "late": 0
+  },
+  "i2c_write": {
+   "base_words": 44,
+   "base_late": 0,
+   "words": 23,
+   "late": 0
+  },
+  "i2c_read": {
+   "base_words": 62,
+   "base_late": 0,
+   "words": 34,
+   "late": 0
+  },
+  "onewire_write": {
+   "base_words": 27,
+   "base_late": 0,
+   "words": 25,
+   "late": 0
+  },
+  "onewire_read": {
+   "base_words": 17,
+   "base_late": 0,
+   "words": 16,
+   "late": 0
+  },
+  "ws2812": {
+   "base_words": 17,
+   "base_late": 0,
+   "words": 11,
+   "late": 0
+  },
+  "manchester_tx": {
+   "base_words": 14,
+   "base_late": 6,
+   "words": 9,
+   "late": 4
+  },
+  "usb_ls_tx": {
+   "base_words": 32,
+   "base_late": 0,
+   "words": 28,
+   "late": 0
+  },
+  "can_tx": {
+   "base_words": 30,
+   "base_late": 0,
+   "words": 29,
+   "late": 0
+  },
+  "nec_ir": {
+   "base_words": 33,
+   "base_late": 0,
+   "words": 30,
+   "late": 0
+  },
+  "jtag_shift": {
+   "base_words": 24,
+   "base_late": 8,
+   "words": 17,
+   "late": 3
+  },
+  "swd_request": {
+   "base_words": 34,
+   "base_late": 0,
+   "words": 30,
+   "late": 0
+  }
+ },
+ "held_out": {
+  "uart_tx": {
+   "family": "uart",
+   "words": 11,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "uart_rx": {
+   "family": "uart",
+   "words": 15,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "spi_master": {
+   "family": "spi",
+   "words": 24,
+   "late": 5,
+   "extra_instructions": 10
+  },
+  "spi_slave": {
+   "family": "spi",
+   "words": 15,
+   "late": 0,
+   "extra_instructions": 10
+  },
+  "i2c_write": {
+   "family": "i2c",
+   "words": 42,
+   "late": 0,
+   "extra_instructions": 6
+  },
+  "i2c_read": {
+   "family": "i2c",
+   "words": 60,
+   "late": 0,
+   "extra_instructions": 6
+  },
+  "onewire_write": {
+   "family": "onewire",
+   "words": 25,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "onewire_read": {
+   "family": "onewire",
+   "words": 16,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "ws2812": {
+   "family": "ws2812",
+   "words": 15,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "manchester_tx": {
+   "family": "ethernet",
+   "words": 12,
+   "late": 6,
+   "extra_instructions": 9
+  },
+  "usb_ls_tx": {
+   "family": "usb",
+   "words": 28,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "can_tx": {
+   "family": "can",
+   "words": 29,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "nec_ir": {
+   "family": "infrared",
+   "words": 30,
+   "late": 0,
+   "extra_instructions": 11
+  },
+  "jtag_shift": {
+   "family": "jtag",
+   "words": 22,
+   "late": 7,
+   "extra_instructions": 10
+  },
+  "swd_request": {
+   "family": "swd",
+   "words": 30,
+   "late": 0,
+   "extra_instructions": 11
+  }
+ }
+}

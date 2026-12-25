@@ -66,5 +66,5 @@ def synthesize(rtl, top, clock_ns=16.0, timeout=120):
             return SynthResult(False, log=(r.stdout + r.stderr)[-3000:])
         d = json.loads((work / "stat.json").read_text())["design"]
         delays = re.findall(r"Delay\s*=\s*([\d.]+)\s*ps", re.sub(r"\x1b\[[\d;]*m", "", r.stdout))
-        return SynthResult(True, float(d["area"]), int(d["num_cells"]),
-                           float(delays[-1]) if delays else 0.0, "", d["num_cells_by_type"])
+        return SynthResult(True, float(d["area"] if d["num_cells"] else 0), int(d["num_cells"]),
+                           float(delays[-1]) if delays else 0.0, "", d.get("num_cells_by_type", {}))

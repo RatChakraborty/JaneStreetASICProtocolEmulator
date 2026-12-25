@@ -56,3 +56,8 @@ def test_suspect_scenarios_and_front():
     mk = lambda c, a, d: score.Score(True, True, c, a, d, 0, "")
     assert score.pareto_front([mk(1, 10, 10), mk(1, 11, 11), mk(.5, 5, 10), mk(.5, 12, 12)]) == [0, 2]
     assert score.gate(0, 10) == 0.5 and score.gate(10, 10) == 1
+
+
+def test_pure_wiring_has_zero_area():
+    r = synth.synthesize("module m(input a, output q); assign q = a; endmodule", "m")
+    assert r.ok and r.area_um2 == 0
