@@ -2,7 +2,8 @@
 
     python -m asicgen.train.skills RUN trial                  measures the training time and memory on Kaggle
     python -m asicgen.train.skills RUN collect                the plain model answers training items
-    python -m asicgen.train.skills RUN train SOURCE [...]     trains the adapters on the right answers of these runs
+    python -m asicgen.train.skills RUN prepare SOURCE [...]   training data from the right answers of these runs, to be pushed
+    python -m asicgen.train.skills RUN train COMMIT           trains the adapters on that data, as of a pushed commit
     python -m asicgen.train.skills RUN test TRAINED           held-out items, answered with and without adapters
     python -m asicgen.train.skills RUN step                   collects whichever job the run has
 
@@ -11,16 +12,18 @@ the verifier's work. Every item is checked by tools, so the model learns only fr
 that led to them. Held-out families of modules never enter the training data.
 """
 import argparse
-import base64
 import collections
 import gzip
+import hashlib
 import json
+import lzma
 import math
 import random
 import re
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import coder, harness, kaggle, model_test, repair_test, suite, verifier
+from .. import coder, harness, kaggle, model_test, repair_test, verifier
 from ..contract import ROOT
 from . import practice, repair, tasks
 
@@ -28,7 +31,8 @@ BASE = "qwen4-35b"
 SKILLS = ("write", "repair", "read")
 TRAINER, TESTER = "asicgen-adapters", "asicgen-adapter-test"
 LENGTH, STEPS, ROWS = 8192, 60, 160
-INSTALL = ["pip install -q unsloth==2026.12.16", "pip install -q --upgrade 'transformers==5.26.*'"]
+INSTALL = ["pip install -q unsloth==2026.12.16 'gguf>=0.17.0' tiktoken", "pip install -q --upgrade 'transformers>=5.26'"]
+RAW = "https://raw.githubusercontent.com/RatChakraborty/JaneStreetASICProtocolEmulator"
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "in_proj_qkv", "in_proj_z", "out_proj"]
 
 
@@ -131,11 +135,12 @@ def training_rows(sources):
                       key=lambda r: r["share"])[:ROWS] for k, v in out.items()}
 
 
-def push_training(run, adapters, trial=None, hours=8.5):
+def push_training(run, adapters, trial=None, hours=8.5, **data):
+    """data is rows={id: row}, or data={"url", "sha256"} for a file."""
     m = model_test.MODELS[BASE]
     job = dict(id=run, repo=m["repo"], revision=m["revision"], files=m["files"], template=m["template"], install=INSTALL, targets=TARGETS,
                rank=16, lr=1e-4, accumulate=1 if trial else 4, length=LENGTH, trial=trial, adapters=adapters,
-               deadline_s=int(hours * 3600) - 1500)
+               deadline_s=int(hours * 3600) - 1500, **data)
     kaggle.push_packed("adapters.py", job, TRAINER, int(hours * 3600))
     return TRAINER
 
@@ -145,20 +150,34 @@ def trial(run):
     long = "\n".join(t for v in texts.values() for t in v)[:60000]
     row = dict(messages=[dict(role="user", content="Write modules.")], reasoning="", answer=long)
     lengths = [1024, 2048, 4096, 8192]
-    _save(run, dict(kind="trial", job=push_training(run, {"trial": dict(rows=[row], steps=8)}, trial=lengths, hours=1.5)))
+    _save(run, dict(kind="trial", job=push_training(run, {"trial": dict(rows=["0"], steps=8)}, trial=lengths, hours=1.5, rows={"0": row})))
     return "submitted a trial"
 
 
-def train(run, sources):
-    rows = training_rows(sources)
-    mixed = [x for v in rows.values() for x in v]
+def prepare(run, sources):
+    """Write the training data. It has to be pushed before "train", because the job downloads it from the repository."""
+    rows = {k: v for k, v in training_rows(sources).items() if len(v) >= 40}
+    data = {f"{k}/{i}": x for k, v in rows.items() for i, x in enumerate(v)}
+    raw = lzma.compress(json.dumps(data).encode())
+    _file(run).parent.mkdir(parents=True, exist_ok=True)
+    (_file(run).parent / "data.json.xz").write_bytes(raw)
+    plan = {k: dict(rows=[f"{k}/{i}" for i in range(len(v))], steps=STEPS) for k, v in rows.items()}
+    mixed = list(data)
     random.Random(0).shuffle(mixed)
-    plan = {k: dict(rows=v, steps=STEPS) for k, v in rows.items() if len(v) >= 40}
     # The joint adapter gets as many steps as the separate ones together, so it sees every row as often.
     plan["all"] = dict(rows=mixed, steps=STEPS * len(plan))
-    _save(run, dict(kind="train", sources=sources, rows={k: len(v["rows"]) for k, v in plan.items()},
-                    steps={k: v["steps"] for k, v in plan.items()}, job=push_training(run, plan)))
-    return "submitted " + json.dumps({k: len(v["rows"]) for k, v in plan.items()})
+    _save(run, dict(kind="train", sources=sources, plan=plan, sha256=hashlib.sha256(raw).hexdigest()))
+    return json.dumps({k: len(v["rows"]) for k, v in plan.items()})
+
+
+def train(run, commit):
+    s = json.loads(_file(run).read_text())
+    url = f"{RAW}/{commit}/runs/{run}/data.json.xz"
+    if hashlib.sha256(urllib.request.urlopen(url, timeout=120).read()).hexdigest() != s["sha256"]:
+        raise ValueError("the pushed data differs")
+    s["job"] = push_training(run, s["plan"], data=dict(url=url, sha256=s["sha256"]))
+    _save(run, s)
+    return "submitted"
 
 
 def test(run, trained):
@@ -229,11 +248,11 @@ def step(run):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
-    ap.add_argument("action", choices=["trial", "collect", "train", "test", "step", "start"])
+    ap.add_argument("action", choices=["trial", "collect", "prepare", "train", "test", "step", "start"])
     ap.add_argument("sources", nargs="*")
     a = ap.parse_args()
     # "start KIND ..." is the form that the waiting loops use.
     if a.action == "start":
         a.action, *a.sources = a.sources
-    print(dict(trial=lambda: trial(a.run), collect=lambda: collect(a.run), train=lambda: train(a.run, a.sources),
+    print(dict(trial=lambda: trial(a.run), collect=lambda: collect(a.run), prepare=lambda: prepare(a.run, a.sources), train=lambda: train(a.run, *a.sources),
                test=lambda: test(a.run, *a.sources), step=lambda: step(a.run))[a.action]())

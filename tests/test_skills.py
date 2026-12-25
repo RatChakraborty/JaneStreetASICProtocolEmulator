@@ -1,7 +1,16 @@
+import base64
+import json
+import lzma
+import re
+
 import pytest
 
 from asicgen import kaggle
 from asicgen.train import skills, tasks
+
+
+def unpack(script):
+    return json.loads(lzma.decompress(base64.b85decode(re.search(r'b85decode\("(.*)"\)', script)[1])))
 
 
 def test_held_out_items_share_no_module_with_training():
@@ -37,9 +46,12 @@ def test_jobs_name_adapters(monkeypatch, tmp_path):
     skills._save("t", dict(done=dict(write={}, all={})))
     skills.test("x", "t")
     script, kernel, kernels = sent[0]
-    assert kernels == ["me/asicgen-adapters"] and '"adapters": ["write", "all"]' in script and "__JOB__" not in script
+    job = unpack(script)
+    assert kernels == ["me/asicgen-adapters"] and job["adapters"] == ["write", "all"]
+    first = [r.get("adapter") for r in job["requests"] if r["id"].startswith("write/")][:3]
+    assert first == [None, "write", "all"]
     skills.trial("y")
-    assert "__JOB64__" not in sent[1][0] and sent[1][1] == skills.TRAINER
+    assert unpack(sent[1][0])["adapters"]["trial"]["rows"] == ["0"] and sent[1][1] == skills.TRAINER
     compile(sent[1][0], "worker", "exec")
 
 

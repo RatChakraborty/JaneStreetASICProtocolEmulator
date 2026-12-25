@@ -1,13 +1,15 @@
 """Runs on a Kaggle T4 x2 machine: trains several LoRA adapters, one after the other, on one frozen GGUF model.
 
-JOB["adapters"] maps a name to {"rows": [{"messages", "reasoning", "answer"}, ...], "steps": n}. Each result is NAME.gguf for llama.cpp.
+JOB["rows"], or the file at JOB["data"], maps a row's id to {"messages", "reasoning", "answer"}. JOB["adapters"] maps a name to
+{"rows": [ids], "steps": n}. Each result is NAME.gguf for llama.cpp.
 A trial run reports the time and memory per training length instead of a useful adapter.
 """
+import base64
 import gc
 import glob
-import gzip
-import base64
+import hashlib
 import json
+import lzma
 import math
 import os
 import random
@@ -16,8 +18,9 @@ import subprocess
 import sys
 import time
 import traceback
+import urllib.request
 
-JOB = json.loads(gzip.decompress(base64.b64decode("__JOB64__")))
+JOB = json.loads(lzma.decompress(base64.b85decode("__JOB__")))
 T0 = time.time()
 LOG = {"seconds": {}, "notes": [], "adapters": {}}
 
@@ -58,6 +61,15 @@ def encode(tok, row):
     return b, [-100] * len(a) + b[len(a):]
 
 
+def load_rows():
+    if "rows" in JOB:
+        return JOB["rows"]
+    raw = urllib.request.urlopen(JOB["data"]["url"], timeout=300).read()
+    if hashlib.sha256(raw).hexdigest() != JOB["data"]["sha256"]:
+        raise ValueError("the training data changed")
+    return json.loads(lzma.decompress(raw))
+
+
 def memory():
     import torch
     return dict(gpu=[round(torch.cuda.max_memory_allocated(i) / 1e9, 2) for i in range(torch.cuda.device_count())],
@@ -66,6 +78,7 @@ def memory():
 
 def main():
     mark("begin")
+    data = load_rows()
     note(sh("python --version; nvidia-smi --query-gpu=name,memory.total --format=csv; free -g; df -h /tmp /kaggle/working"))
     for cmd in JOB["install"]:
         sh(cmd)
@@ -79,7 +92,7 @@ def main():
     mark("downloaded")
     from unsloth import FastLanguageModel
     import torch
-    model, tok = FastLanguageModel.from_pretrained(folder, gguf_file=JOB["files"][0], gguf_packed=True, load_in_4bit=False,
+    model, tok = FastLanguageModel.from_pretrained(folder, gguf_file=JOB["files"][0], gguf_packed=True, offload_layers="auto", load_in_4bit=False,
                                                    max_seq_length=JOB["length"], dtype=torch.float16, text_only=True)
     tok = getattr(tok, "tokenizer", tok)
     mark("loaded")
@@ -94,12 +107,12 @@ def main():
         with torch.no_grad():
             for n, p in params.items():
                 p.copy_(first[n])
-        LOG["adapters"][name] = train(model, tok, params, a)
+        LOG["adapters"][name] = train(model, tok, params, [data[i] for i in a["rows"]], a["steps"])
         out = f"/tmp/{name}"
         shutil.rmtree(out, ignore_errors=True)
         model.save_pretrained(f"/kaggle/working/{name}")
         try:
-            model.save_pretrained_gguf(out, tok, save_method="lora")
+            model.save_pretrained_gguf(out, tok, save_method="lora", quantization_method="f16")
             found = sorted(glob.glob(f"{out}*/**/*.gguf", recursive=True), key=os.path.getsize)
             note(f"{name}: {found}")
             shutil.copy(found[-1], f"/kaggle/working/{name}.gguf")
@@ -108,17 +121,16 @@ def main():
         mark(name)
 
 
-def train(model, tok, params, a):
+def train(model, tok, params, rows, limit):
     import torch
-    rows = [encode(tok, r) for r in a["rows"]]
+    rows = [encode(tok, r) for r in rows]
     used = [r for r in rows if len(r[0]) <= JOB["length"]]
     log = dict(rows=len(rows), used=len(used), tokens=sorted(len(r[0]) for r in used), losses=[], steps=[])
     if JOB.get("trial"):
         used = [(r[0][:n], r[1][:n]) for r in used[:1] for n in JOB["trial"]]
     decay = torch.optim.AdamW(params.values(), lr=JOB["lr"], weight_decay=0.0)
-    scaler = torch.amp.GradScaler("cuda")
+    scaler = torch.amp.GradScaler("cuda", init_scale=2048)      # larger scales overflow on this model in float16
     rng, order, seen = random.Random(0), [], 0
-    limit = a["steps"]
     for step in range(limit):
         if time.time() - T0 > JOB["deadline_s"]:
             note("stopped at the deadline")

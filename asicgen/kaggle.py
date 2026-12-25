@@ -1,9 +1,9 @@
 """Batch inference on Kaggle GPUs through a private script kernel."""
 import base64
 import functools
-import gzip
 import hashlib
 import json
+import lzma
 import os
 import subprocess
 import tempfile
@@ -75,7 +75,7 @@ def submit_gguf(job_id, repo, revision, files, requests, template, kernel, conte
     adapters is {"kernel": name, "names": [...]} for LoRA files NAME.gguf in that kernel's output. A request picks one with
     its "adapter" field, and one without that field is answered by the plain model.
     """
-    _push(_script(LLAMA, dict(id=job_id, repo=repo, revision=revision, files=files, requests=requests, template=template,
+    _push(_packed(LLAMA, dict(id=job_id, repo=repo, revision=revision, files=files, requests=requests, template=template,
                       context=context, slots=slots, seed=seed, deadline_s=limit_s - 600, keep_reasoning=keep_reasoning,
                       adapters=adapters["names"] if adapters else [])), kernel, limit_s, [],
           [_full(adapters["kernel"])] if adapters else [])
@@ -83,9 +83,16 @@ def submit_gguf(job_id, repo, revision, files, requests, template, kernel, conte
 
 
 def push_packed(worker, job, kernel, limit_s):
-    """Start a worker whose job data is too large or too varied for plain text."""
-    data = base64.b64encode(gzip.compress(json.dumps(job).encode())).decode()
-    _push((WORKER.parent / worker).read_text().replace("__JOB64__", data), kernel, limit_s, [])
+    _push(_packed(WORKER.parent / worker, job), kernel, limit_s, [])
+
+
+def _packed(worker, job):
+    """A worker script with its job inside, compressed because Kaggle refuses scripts over 1 MB."""
+    data = base64.b85encode(lzma.compress(json.dumps(job).encode())).decode()
+    script = worker.read_text().replace("__JOB__", data)
+    if len(script) > 1_000_000:
+        raise ValueError(f"the job is too large: {len(script)} bytes")
+    return script
 
 
 def _script(worker, job):

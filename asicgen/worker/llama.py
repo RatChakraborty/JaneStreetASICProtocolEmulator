@@ -2,7 +2,9 @@
 
 Prompts are answered in the order given until the time is up, so a slow model still answers the first ones.
 """
+import base64
 import json
+import lzma
 import os
 import re
 import subprocess
@@ -11,7 +13,7 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-JOB = json.loads(r'''__JOB__''')
+JOB = json.loads(lzma.decompress(base64.b85decode("__JOB__")))
 T0 = time.time()
 LOG = {"engine": "llama.cpp", "seconds": {}, "notes": []}
 OUT = {}
