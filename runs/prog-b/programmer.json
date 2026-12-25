@@ -1,0 +1,24 @@
+{
+ "design": "designs/four_lane",
+ "hash": "e1a0f1c461b984bf",
+ "model": "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1",
+ "samples": 8,
+ "rounds": 3,
+ "parents": 2,
+ "round": 0,
+ "job": null,
+ "jobs": [],
+ "tasks": {
+  "ps2_rx": [],
+  "i2s_tx": [],
+  "dmx_tx": [],
+  "mdio_read": [],
+  "lin_header": [],
+  "quadrature": [],
+  "dht_read": [],
+  "qspi_read": [],
+  "lcd8080": [],
+  "wiegand_tx": [],
+  "uart_duplex": []
+ }
+}
