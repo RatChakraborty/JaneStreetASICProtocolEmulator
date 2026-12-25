@@ -1,4 +1,5 @@
 """Batch inference on Kaggle GPUs through a private script kernel."""
+import functools
 import json
 import os
 import subprocess
@@ -16,15 +17,22 @@ def request(id, messages, n=1, temperature=0.8, max_tokens=2500):
     return dict(id=id, messages=messages, n=n, temperature=temperature, max_tokens=max_tokens)
 
 
+class RateLimited(RuntimeError):
+    pass
+
+
 def _cli(*args, timeout=180):
     # In the cloud session the proxy supplies the real credential.
     env = {"KAGGLE_USERNAME": "proxy", "KAGGLE_KEY": "0" * 32, **os.environ}
     r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
     if r.returncode:
-        raise RuntimeError(f"kaggle {args[0]} {args[1]}: {(r.stdout + r.stderr)[-1500:]}")
+        text = r.stdout + r.stderr
+        kind = RateLimited if "429" in text or "rate limited" in text else RuntimeError
+        raise kind(f"kaggle {' '.join(args[:2])}: {text[-1500:]}")
     return r.stdout
 
 
+@functools.cache
 def owner():
     """Account name, from KAGGLE_OWNER or the account's own kernels."""
     if os.environ.get("KAGGLE_OWNER"):
@@ -78,10 +86,18 @@ def fetch(ref, job_id):
     return d
 
 
-def wait(ref, job_id, poll_s=30, limit_s=7200):
-    end = time.time() + limit_s
+def wait(ref, job_id, poll_s=60, limit_s=7200):
+    """Poll until the job ends. The job keeps running if this process stops."""
+    end, misses = time.time() + limit_s, 0
     while time.time() < end:
-        s = status(ref).lower()
+        try:
+            s, misses = status(ref).lower(), 0
+        except (RuntimeError, subprocess.TimeoutExpired):
+            misses += 1
+            if misses > 8:
+                raise
+            time.sleep(poll_s * misses)
+            continue
         if "complete" in s:
             return fetch(ref, job_id)
         if "error" in s or "cancel" in s:
