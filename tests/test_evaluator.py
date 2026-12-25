@@ -82,7 +82,7 @@ def test_feedback_shows_the_cycle_that_causes_a_failure():
 def test_feedback_shows_a_whole_wrong_waveform_and_ranks_near_misses():
     c, model, scenarios = contract.load("uart_tx")
     good = (RTL / "uart_tx.sv").read_text()
-    stuck = c.header() + "\n  assign tx = rst_n; assign busy = 1'b0;\nendmodule\n"
+    stuck = c.header() + "\n  assign tx = 1'b1; assign busy = 1'b0;\nendmodule\n"
     r = score.score(stuck, c, model, scenarios)
     assert "tx expected: 1 for 2, 0 for" in r.feedback, r.feedback
     assert "tx actual:" in r.feedback and 0 < r.match < 1
