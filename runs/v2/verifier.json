@@ -4,7 +4,10 @@
  "rounds": 3,
  "parents": 4,
  "round": 3,
- "job": null,
+ "job": {
+  "id": "v2-r3",
+  "ref": "asicgen-verifier"
+ },
  "jobs": [],
  "modules": {
   "sync_fifo": {

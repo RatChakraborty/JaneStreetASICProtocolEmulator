@@ -9,5 +9,127 @@
  "template": {
   "reasoning_effort": "high"
  },
- "job": "asicgen-qwen4-35b"
+ "job": "asicgen-qwen4-35b",
+ "log": {
+  "engine": "llama.cpp",
+  "seconds": {
+   "engine": 15,
+   "downloaded": 254,
+   "started": 499,
+   "done": 5510
+  },
+  "notes": [
+   "b13712: ['cudart-llama-b13712-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13712-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+   "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+   "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  1.6M   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+   "memory.used [MiB]\n12941 MiB\n13303 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n"
+  ],
+  "llama_cpp": "b13712",
+  "slots": 8,
+  "ready": 1798229346.6294162,
+  "tokens_per_second": 90.1,
+  "server": ""
+ },
+ "result": {
+  "repairs": 120,
+  "repaired": 111,
+  "modules_seen": 60,
+  "modules_repaired": 57,
+  "right": {
+   "0": 2,
+   "1": 2,
+   "2": 2,
+   "3": 2,
+   "4": 2,
+   "5": 1,
+   "6": 2,
+   "7": 2,
+   "8": 2,
+   "9": 2,
+   "10": 2,
+   "11": 2,
+   "12": 2,
+   "13": 2,
+   "14": 0,
+   "15": 0,
+   "16": 2,
+   "17": 2,
+   "18": 2,
+   "19": 2,
+   "20": 2,
+   "21": 2,
+   "22": 2,
+   "23": 2,
+   "24": 2,
+   "25": 2,
+   "26": 1,
+   "27": 1,
+   "28": 2,
+   "29": 2,
+   "30": 2,
+   "31": 2,
+   "32": 2,
+   "33": 2,
+   "34": 2,
+   "35": 2,
+   "36": 2,
+   "37": 2,
+   "38": 2,
+   "39": 2,
+   "40": 2,
+   "41": 2,
+   "42": 2,
+   "43": 2,
+   "44": 2,
+   "45": 2,
+   "46": 2,
+   "47": 2,
+   "48": 2,
+   "49": 2,
+   "50": 2,
+   "51": 2,
+   "52": 2,
+   "53": 0,
+   "54": 2,
+   "55": 2,
+   "56": 2,
+   "57": 2,
+   "58": 2,
+   "59": 2
+  },
+  "builds": {
+   "uart_tx": {
+    "tries": 8,
+    "answered": 8,
+    "compiled": 8,
+    "correct": 8,
+    "tests_passed": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "sync_fifo": {
+    "tries": 8,
+    "answered": 8,
+    "compiled": 8,
+    "correct": 8,
+    "tests_passed": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ }
 }
