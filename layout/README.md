@@ -35,6 +35,11 @@ the circuit.
 | 16 ns | measured wire values | -4.3 ns |
 | 16 ns | measured wire values, second optimization after global routing | -0.5 ns |
 | 16.6 ns | the same with 0.5 and 0.8 ns of extra margin | +0.3 ns, hold +0.1 ns, precheck passes |
+| 20 ns | as 16.6 ns | +0.7 ns |
+| 16 ns | as 16.6 ns | -0.3 ns |
+| 16 ns | 2.0 and 1.5 ns of extra margin | -1.1 ns |
+| 15.1 ns | as 16.6 ns | -1.2 ns |
 
-The optimizer stops when its own estimate meets the clock, so a slower clock alone did not help. `gates.yaml` runs the
+The optimizer stops when its own estimate meets the clock, so a slower clock alone did not help. With these settings the RTL reaches its limit
+between 16 and 16.6 ns, so 66 MHz in the worst case needs a shorter path after the memory read. `gates.yaml` runs the
 design's programs on the netlist of a finished build.
