@@ -580,6 +580,190 @@ def sequencer(r):
         default: begin finished <= 1; k <= ({loop} && run) ? 1 : 0; c <= {lens[0]}; end endcase end""", dict(run=0.4, abort=0.03))
 
 
+@family
+def pulse_code(r):
+    w, unit, gap = r.choice((2, 3, 4)), r.choice((1, 2, 3)), r.choice((1, 2, 4))
+
+    def nxt(s, i):
+        if s["h"] or s["l"]:
+            if s["h"]:
+                s["h"] -= 1
+            else:
+                s["l"] -= 1
+        elif i["valid"]:
+            s = dict(h=(i["value"] + 1) * unit, l=gap)
+        return s
+    text = (f"Pulse length encoder. When idle, line is 0 and ready is 1. If valid is 1 at a rising clock edge while ready is 1, value is captured, "
+            f"and from the next cycle ready is 0 and line is 1 for {'value+1' if unit == 1 else f'{unit}*(value+1)'} cycles. line is then 0 for {gap} "
+            f"cycle{'s' if gap > 1 else ''} with ready still 0. ready is 1 again in the cycle after that, and a new value is accepted in this cycle. "
+            "valid is ignored while ready is 0.")
+    return make("pulse_code", [("valid", 1), ("value", w)], [("line", 1), ("ready", 1)], text, lambda: dict(h=0, l=0), nxt,
+                lambda s: (int(s["h"] > 0), int(not s["h"] and not s["l"])), f"""
+  logic [6:0] h; logic [2:0] l; assign line = h != 0; assign ready = h == 0 && l == 0;
+  always_ff @(posedge clk) if (!rst_n) begin h <= 0; l <= 0; end
+    else if (h != 0) h <= h - 1; else if (l != 0) l <= l - 1;
+    else if (valid) begin h <= ({{4'd0, value}} + 7'd1) * {unit}; l <= {gap}; end""", dict(valid=0.3))
+
+
+@family
+def packer(r):
+    w, n, first = r.choice(((2, 3), (4, 2), (3, 4), (4, 3), (2, 4))) + (r.choice((0, 1)),)
+
+    def nxt(s, i):
+        take = i["in_valid"] and (not s["v"] or i["out_ready"])
+        if s["v"] and i["out_ready"]:
+            s.update(v=0, q=())
+        if take:
+            s["q"] = (*s["q"], i["in_data"])
+            s["v"] = int(len(s["q"]) == n)
+        return s
+
+    def out(s):
+        parts = s["q"] if first else s["q"][::-1]
+        return s["v"], sum(x << (w * (n - 1 - k)) for k, x in enumerate(parts)) if s["v"] else None, len(s["q"]) % n
+    c = (n - 1).bit_length()
+    text = (f"Word packer. It joins {n} parts of {w} bits into one word of {n * w} bits. The first part of a word goes to its {'highest' if first else 'lowest'} {w} bits "
+            f"and later parts follow in order. A part is taken at a rising clock edge where in_valid is 1 and either out_valid is 0 or out_ready is 1. "
+            "out_valid is 1 from the cycle after the last part of a word is taken until an edge where out_ready is 1. At that same edge the first part of the "
+            "next word may be taken. While out_valid is 1, out_word holds the word; otherwise out_word is unspecified. held is the number of parts of "
+            "an incomplete word that are stored, and is 0 while out_valid is 1. in_valid at an edge where a part cannot be taken has no effect.")
+    return make("packer", [("in_valid", 1), ("in_data", w), ("out_ready", 1)], [("out_valid", 1), ("out_word", n * w), ("held", c)], text,
+                lambda: dict(q=(), v=0), nxt, out, f"""
+  wire take = in_valid && (!out_valid || out_ready);
+  always_ff @(posedge clk) if (!rst_n) begin out_valid <= 0; out_word <= 0; held <= 0; end
+    else begin if (out_ready) out_valid <= 0;
+      if (take) begin out_word <= {f'{{out_word[{(n-1)*w-1}:0], in_data}}' if first else f'{{in_data, out_word[{n*w-1}:{w}]}}'};
+        if (held == {n-1}) begin held <= 0; out_valid <= 1; end else held <= held + 1; end end""", dict(in_valid=0.7, out_ready=0.5))
+
+
+@family
+def grid_scanner(r):
+    a, b = r.choice(((3, 4), (5, 3), (4, 6), (7, 2), (6, 5)))
+    snake = r.choice((0, 1))
+
+    def nxt(s, i):
+        s["e"] = 0
+        if i["home"]:
+            return dict(x=0, y=0, e=0)
+        if i["step"]:
+            back = snake and s["y"] & 1
+            if s["x"] == (0 if back else a - 1):
+                s["e"] = int(s["y"] == b - 1)
+                s["y"] = 0 if s["e"] else s["y"] + 1
+                s["x"] = s["x"] if snake and not s["e"] else 0
+            else:
+                s["x"] += -1 if back else 1
+        return s
+    text = (f"Position generator for a grid of {a} columns and {b} rows. x and y are 0 after reset. At a rising clock edge: if home is 1, x and y become 0. Otherwise, if step is "
+            + (f"1, the position moves on by one. In rows with an even y, x goes up; in rows with an odd y, x goes down. At the end of a row (x is {a-1} in an even row, 0 in an odd "
+               "row) a step keeps x and adds 1 to y. " if snake else f"1, x goes up by 1, and after x = {a-1} it returns to 0 while y goes up by 1. ")
+            + f"A step at the end of the last row (y = {b-1}) sets x and y to 0, and wrap is 1 for the one cycle after that edge. wrap is 0 in all other cycles.")
+    return make("grid_scanner", [("home", 1), ("step", 1)], [("x", 3), ("y", 3), ("wrap", 1)], text, lambda: dict(x=0, y=0, e=0), nxt,
+                lambda s: (s["x"], s["y"], s["e"]), f"""
+  wire back = {snake} && y[0]; wire fin = x == (back ? 0 : {a-1});
+  always_ff @(posedge clk) if (!rst_n || home) begin x <= 0; y <= 0; wrap <= 0; end
+    else begin wrap <= 0; if (step) begin
+      if (fin) begin if (y == {b-1}) begin x <= 0; y <= 0; wrap <= 1; end else begin y <= y + 1; if (!{snake}) x <= 0; end end
+      else x <= back ? x - 1 : x + 1; end end""", dict(home=0.01, step=0.85))
+
+
+@family
+def rate_accumulator(r):
+    w = r.choice((3, 4, 5))
+    clr = r.choice((0, 1))
+
+    def nxt(s, i):
+        if clr and i["zero"]:
+            return dict(a=0, c=0)
+        t = s["a"] + i["rate"]
+        return dict(a=t % (1 << w), c=t >> w)
+    text = (f"Fractional rate generator. acc is a {w}-bit register that is 0 after reset. At every rising clock edge "
+            + ("where zero is 0, " if clr else "") + f"rate is added to it and only the low {w} bits of the sum are kept. pulse is a register: it is 1 in a cycle exactly when the "
+            f"addition at the edge before gave a sum of {1 << w} or more." + (" At an edge where zero is 1, acc and pulse become 0 instead." if clr else ""))
+    return make("rate_accumulator", [("rate", w)] + ([("zero", 1)] if clr else []), [("acc", w), ("pulse", 1)], text, lambda: dict(a=0, c=0), nxt,
+                lambda s: (s["a"], s["c"]), f"""
+  always_ff @(posedge clk) if (!rst_n{' || zero' if clr else ''}) begin acc <= 0; pulse <= 0; end
+    else {{pulse, acc}} <= acc + rate + {w+1}'d0;""", dict(rate="hold", zero=0.03))
+
+
+@family
+def credit_gate(r):
+    top, start = r.choice(((3, 3), (5, 0), (6, 6), (7, 4), (4, 1)))
+
+    def nxt(s, i):
+        go = i["req"] and s["c"] > 0
+        s["c"] = min(top, s["c"] + i["give"] - int(bool(go)))
+        s["g"], s["d"] = int(bool(go)), (s["d"] + int(bool(i["req"] and not go))) & 7
+        return s
+    text = (f"Credit gate. credits is a register with a value from 0 to {top}, and is {start} after reset. At a rising clock edge, req at 1 is granted if credits is not 0 before the edge, and uses "
+            f"one credit. give at 1 adds one credit. If both happen at one edge, credits stays the same. credits never goes above {top}: a give at {top} without a granted "
+            "req is lost. A give at an edge where credits is 0 does not help a req at the same edge. grant is a register that is 1 for the one cycle after an edge "
+            "with a granted req. denied is a 3-bit register, 0 after reset, that counts req edges without a grant and wraps from 7 to 0.")
+    return make("credit_gate", [("req", 1), ("give", 1)], [("credits", 3), ("grant", 1), ("denied", 3)], text, lambda: dict(c=start, g=0, d=0), nxt,
+                lambda s: (s["c"], s["g"], s["d"]), f"""
+  wire go = req && credits != 0;
+  always_ff @(posedge clk) if (!rst_n) begin credits <= {start}; grant <= 0; denied <= 0; end
+    else begin grant <= go; if (req && !go) denied <= denied + 1;
+      if (go && !give) credits <= credits - 1; else if (give && !go && credits != {top}) credits <= credits + 1; end""", dict(req=0.5, give=0.4))
+
+
+@family
+def majority_sampler(r):
+    period, mid = r.choice(((8, 4), (6, 3), (10, 5), (7, 3)))
+
+    def nxt(s, i):
+        s["v"] = 0
+        if not i["run"]:
+            return dict(s, c=0, h=())
+        if mid - 1 <= s["c"] <= mid + 1:
+            s["h"] = (*s["h"], i["line"])
+        if s["c"] == period - 1:
+            s.update(v=1, q=int(sum(s["h"]) >= 2), c=0, h=())
+        else:
+            s["c"] += 1
+        return s
+    text = (f"Majority sampler. A counter is 0 after reset. At a rising clock edge where run is 0, it becomes 0 and all samples taken so far are dropped. At an edge where run is 1, "
+            f"the module samples line if the counter is {mid-1}, {mid} or {mid+1} before the edge, and the counter goes up by 1 or, from {period-1}, returns to 0. "
+            f"At the edge where it returns to 0 from {period-1}, value takes the level that at least two of the three samples of this period had, and valid is 1 for the "
+            "one cycle after that edge. value is 0 after reset and otherwise keeps its value. valid is 0 in all other cycles.")
+    return make("majority_sampler", [("run", 1), ("line", 1)], [("value", 1), ("valid", 1)], text, lambda: dict(c=0, h=(), q=0, v=0), nxt,
+                lambda s: (s["q"], s["v"]), f"""
+  logic [3:0] c; logic [1:0] n; wire smp = c >= {mid-1} && c <= {mid+1}; wire [1:0] m = n + (smp && line);
+  always_ff @(posedge clk) if (!rst_n) begin c <= 0; n <= 0; value <= 0; valid <= 0; end
+    else begin valid <= 0;
+      if (!run) begin c <= 0; n <= 0; end
+      else if (c == {period-1}) begin c <= 0; n <= 0; valid <= 1; value <= m >= 2; end
+      else begin c <= c + 1; n <= m; end end""", dict(run=0.97))
+
+
+@family
+def turnaround(r):
+    pre, post = r.choice((1, 2, 3)), r.choice((0, 1, 2, 4))
+
+    def nxt(s, i):
+        k = s["k"]
+        if k == 0:
+            return dict(k=1, c=pre) if i["request"] else s
+        if k == 1:
+            return dict(k=1, c=s["c"] - 1) if s["c"] > 1 else dict(k=2, c=0)
+        if k == 2:
+            return s if not i["last"] else dict(k=3, c=post) if post else dict(k=0, c=0)
+        return dict(k=3, c=s["c"] - 1) if s["c"] > 1 else dict(k=0, c=0)
+    text = (f"Driver enable control for a shared wire. When idle, enable and send are 0 and idle is 1. If request is 1 at a rising clock edge while idle, enable is 1 from the next cycle with send "
+            f"at 0 for {pre} cycle{'s' if pre > 1 else ''}, and after that send is 1. send stays 1 until an edge where last is 1 while send is 1. "
+            + (f"From the next cycle send is 0 and enable stays 1 for {post} more cycle{'s' if post > 1 else ''}, and then the module is idle. " if post else "In the next cycle the module is idle. ")
+            + "last is ignored while send is 0, and request is ignored while the module is not idle.")
+    return make("turnaround", [("request", 1), ("last", 1)], [("enable", 1), ("send", 1), ("idle", 1)], text, lambda: dict(k=0, c=0), nxt,
+                lambda s: (int(s["k"] > 0), int(s["k"] == 2), int(s["k"] == 0)), f"""
+  logic [1:0] k; logic [2:0] c; assign enable = k != 0; assign send = k == 2; assign idle = k == 0;
+  always_ff @(posedge clk) if (!rst_n) begin k <= 0; c <= 0; end
+    else case (k)
+      0: if (request) begin k <= 1; c <= {pre}; end
+      1: if (c == 1) k <= 2; else c <= c - 1;
+      2: if (last) begin k <= {3 if post else 0}; c <= {post}; end
+      default: if (c == 1) k <= 0; else c <= c - 1; endcase""", dict(request=0.4, last=0.2))
+
+
 def _scenarios(contract, bias, seed):
     """Resets, single events and long random runs. Every input can change at any clock."""
     r, out = random.Random(seed), {}

@@ -318,7 +318,7 @@ both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes
 think before they answer and the older model does not, so this compares models as they are meant to be used, not at equal
 cost. Tracks A0 and A1 keep their models.
 
-**Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 18 families of small clocked modules, such as a timed sampler, an
+**Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
 protocol, and four families are kept for tests. A model writes each module several times. Its wrong answers, which are real
 mistakes, become repair tasks for Track C, and right answers become training data for Track D.
