@@ -8,11 +8,11 @@ import re
 import sys
 
 lef, spef, length = open(sys.argv[1]).read(), open(sys.argv[2]), float(sys.argv[3])
-for m in re.finditer(r"^LAYER (\w+)\s*\n(.*?)^END \1", lef, re.M | re.S):
-    if "TYPE ROUTING" in m[2]:
+for m in re.finditer(r"^LAYER\s+(\w+)[^\n]*\n(.*?)^\s*END\s+\1", lef, re.M | re.S):
+    if re.search(r"TYPE\s+ROUTING", m[2]):
         rows = [r.strip() for r in m[2].splitlines() if re.search(r"^\s*(RESISTANCE|CAPACITANCE|EDGECAP|WIDTH|THICK|DIRECTION)", r)]
         print("LEF", m[1], rows)
-    elif "TYPE CUT" in m[2]:
+    elif re.search(r"TYPE\s+CUT", m[2]):
         print("LEF", m[1], [r.strip() for r in m[2].splitlines() if "RESISTANCE" in r])
 units, mode, ground, couple, res, nets, vias = [], None, 0.0, 0.0, 0.0, 0, 0
 for line in spef:

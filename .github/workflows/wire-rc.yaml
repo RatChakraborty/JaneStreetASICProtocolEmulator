@@ -23,4 +23,4 @@ jobs:
           lef=$(find -L ~/.ciel/ -path "*sg13cmos5l_stdcell*" -name "*tech*.lef" | head -1); echo "$lef"
           spef=$(find build -name "*.spef" | head -1); echo "$spef"
           python3 tools/wire_rc.py "$lef" "$spef" 1714979
-          grep -rn "LAYERS_RC\|WIRE_RC\|VIAS_R" $(dirname $(dirname $(dirname $(dirname "$lef"))))/libs.tech/librelane | head -40
+          sed -n 115,190p ~/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.tech/librelane/config.tcl
