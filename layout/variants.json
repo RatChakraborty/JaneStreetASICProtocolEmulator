@@ -1,28 +1,28 @@
 [
  {
-  "name": "16ns",
+  "name": "16ns-margins",
   "changes": {
    "clock_ns": 16.0
   }
  },
  {
-  "name": "16ns-after-routing",
+  "name": "16ns-more-margin",
   "changes": {
    "clock_ns": 16.0,
    "config": {
-    "RUN_POST_GRT_DESIGN_REPAIR": true,
-    "RUN_POST_GRT_RESIZER_TIMING": true
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.5
    }
   }
  },
  {
-  "name": "18ns",
+  "name": "15ns-margins",
   "changes": {
-   "clock_ns": 18.0
+   "clock_ns": 15.1
   }
  },
  {
-  "name": "20ns",
+  "name": "20ns-margins",
   "changes": {
    "clock_ns": 20.0
   }
