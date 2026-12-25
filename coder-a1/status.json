@@ -27,6 +27,11 @@
    "name": "saving adapter",
    "seconds": 78,
    "ok": true
+  },
+  {
+   "name": "final test",
+   "seconds": 1915,
+   "ok": true
   }
  ],
  "losses": [
@@ -75,11 +80,13 @@
   "2026-12-25T08:53:29Z   generated 36 of 56",
   "2026-12-25T08:58:03Z   generated 48 of 56",
   "2026-12-25T09:04:50Z   generated 56 of 56",
-  "2026-12-25T09:04:56Z after: {\"held_out\": 40, \"held_out_answered\": 38, \"held_out_correct\": 27, \"modules\": {\"sync_fifo\": {\"tries\": 8, \"compile\": 0, \"correct\": 0, \"mean_correctness\": 0.0, \"best\": 0.0}, \"uart_tx\": {\"tries\": 8, \"compile\": 0, \"correct\": 0, \"mean_correctness\": 0.0, \"best\": 0.0}}}"
+  "2026-12-25T09:04:56Z after: {\"held_out\": 40, \"held_out_answered\": 38, \"held_out_correct\": 27, \"modules\": {\"sync_fifo\": {\"tries\": 8, \"compile\": 0, \"correct\": 0, \"mean_correctness\": 0.0, \"best\": 0.0}, \"uart_tx\": {\"tries\": 8, \"compile\": 0, \"correct\": 0, \"mean_correctness\": 0.0, \"best\": 0.0}}}",
+  "2026-12-25T09:04:57Z                                 before     after\nHeld-out designs correct         14/40     27/40\nsync_fifo correct                  0/8       0/8\nsync_fifo mean test score         0.10      0.00\nuart_tx correct                    0/8       0/8\nuart_tx mean test score           0.03      0.00",
+  "2026-12-25T09:04:57Z final test finished in 1915 s"
  ],
  "gpu": "L4",
  "units_budget": 20,
- "updated": "2026-12-25T09:04:56Z",
+ "updated": "2026-12-25T09:04:57Z",
  "before": {
   "held_out": 40,
   "held_out_answered": 40,
