@@ -95,6 +95,15 @@ class Reporter:
         except OSError as e:
             print(f"status upload failed, training continues: {e}", flush=True)
 
+    def file(self, name, text):
+        """One more file next to the status. A failed upload only prints."""
+        if not self.github:
+            return
+        try:
+            self.github.put(f"{self.run}/{name}", text + "\n", f"{self.run}: {name}")
+        except OSError as e:
+            print(f"{name} upload failed: {e}", flush=True)
+
     def stage(self, name):
         return _Stage(self, name)
 

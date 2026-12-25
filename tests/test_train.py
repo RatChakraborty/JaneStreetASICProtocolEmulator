@@ -208,3 +208,28 @@ def test_every_github_request_has_a_valid_address(monkeypatch):
     assert ("GET", base) in seen and ("GET", base + "/git/ref/heads/claude/x") in seen
     assert ("POST", base + "/git/refs") in seen and ("PUT", base + "/contents/r/status.json") in seen
     assert ("POST", "https://up/1/assets?name=a.bin") in seen
+
+
+def test_answers_cut_off_by_the_limit_are_counted():
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    from asicgen.train import run
+
+    class Batch(dict):
+        def to(self, d):
+            return self
+
+    class Tok:
+        pad_token_id, eos_token_id = 0, 1
+
+        def apply_chat_template(self, m, **kw):
+            return m
+
+        def __call__(self, text, **kw):
+            return Batch(input_ids=torch.tensor([[5, 5]] * len(text)))
+
+        def batch_decode(self, y, **kw):
+            return ["".join(chr(96 + t) for t in r if t > 1) for r in y.tolist()]
+    model = NS(eval=lambda: None, config=NS(use_cache=False), device=torch.device("cpu"),
+               generate=lambda **k: torch.tensor([[5, 5, 2, 1, 0], [5, 5, 2, 3, 4]]))
+    assert run.generate(model, Tok(), ["a", "b"], 2, 3, torch.float32) == [("b", 1, False), ("bcd", 3, True)]

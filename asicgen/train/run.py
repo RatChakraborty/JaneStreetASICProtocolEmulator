@@ -65,6 +65,7 @@ def pick_held_out(rows, count):
 
 @torch.inference_mode()
 def generate(model, tok, prompts, batch, max_new_tokens, dtype, temperature=0.6, note=print):
+    """[(answer, tokens, whether the limit cut it off)]"""
     model.eval()
     use_cache, model.config.use_cache = model.config.use_cache, True
     order, out = sorted(range(len(prompts)), key=lambda i: str(prompts[i])), [None] * len(prompts)
@@ -75,22 +76,34 @@ def generate(model, tok, prompts, batch, max_new_tokens, dtype, temperature=0.6,
         with torch.autocast(model.device.type, dtype=dtype, enabled=model.device.type == "cuda"):
             y = model.generate(**x, do_sample=True, temperature=temperature, top_p=0.95,
                                max_new_tokens=max_new_tokens, pad_token_id=tok.pad_token_id)
-        for i, t in zip(ids, tok.batch_decode(y[:, x["input_ids"].shape[1]:], skip_special_tokens=True)):
-            out[i] = t
+        y = y[:, x["input_ids"].shape[1]:]
+        ends = torch.isin(y, torch.tensor([tok.eos_token_id, tok.pad_token_id], device=y.device))
+        for i, t, e in zip(ids, tok.batch_decode(y, skip_special_tokens=True), ends):
+            cut = not bool(e.any())
+            out[i] = t, len(e) if cut else int(e.int().argmax()), cut
         note(f"  generated {min(k + batch, len(order))} of {len(order)}")
     model.config.use_cache = use_cache
     return out
 
 
-def evaluate(model, tok, gpu, held, label, rep, samples=8, max_new_tokens=3000, seed=1):
-    """Held-out problems are checked for equivalence, our two contracts by the project's evaluator."""
+def evaluate(model, tok, gpu, held, label, rep, samples=8, max_new_tokens=8000, seed=1):
+    """Held-out problems are checked for equivalence, our two contracts by the project's evaluator.
+
+    The limit is generous because a tuned model reasons before it writes, and an answer cut off in
+    its reasoning holds no code. Cut answers are counted, so they are not mistaken for bad RTL.
+    """
     torch.manual_seed(seed)
     names = sorted(data.EVAL_NAMES)
     specs = {n: contract.load(n) for n in names}
     prompts = [data.prompt(x["question"]) for x in held] + [
         data.contract_prompt(specs[n][0]) for n in names for _ in range(samples)]
     rep.say(f"{label}: {len(held)} held-out problems and {samples} tries at each of {', '.join(names)}")
-    texts = generate(model, tok, prompts, gpu.eval_batch, max_new_tokens, getattr(torch, gpu.dtype), note=rep.say)
+    answers = generate(model, tok, prompts, gpu.eval_batch, max_new_tokens, getattr(torch, gpu.dtype), note=rep.say)
+    texts = [t for t, _, _ in answers]
+    rep.file(f"answers-{label}.json", json.dumps([
+        dict(name=n, tokens=k, cut=cut, text=t)
+        for n, (t, k, cut) in zip([x["name"] for x in held] + [n for n in names for _ in range(samples)], answers)],
+        indent=1))
 
     def judge(x, t):
         code = coder.extract(t, x["name"])
@@ -105,11 +118,14 @@ def evaluate(model, tok, gpu, held, label, rep, samples=8, max_new_tokens=3000, 
     with ThreadPoolExecutor(4) as ex:
         a = list(ex.map(judge, held, texts))
         b = list(ex.map(grade, [n for n in names for _ in range(samples)], texts[len(held):]))
-    result = dict(held_out=len(a), held_out_answered=sum(x["answered"] for x in a),
+    cut = [c for _, _, c in answers]
+    result = dict(max_new_tokens=max_new_tokens, held_out=len(a), held_out_answered=sum(x["answered"] for x in a),
+                  held_out_cut=sum(cut[:len(a)]),
                   held_out_correct=sum(x["correct"] for x in a), modules={})
     for n in names:
         rows = [x for x in b if x["module"] == n]
-        result["modules"][n] = dict(tries=len(rows), compile=sum(x["compiles"] for x in rows),
+        first = len(a) + names.index(n) * samples
+        result["modules"][n] = dict(tries=len(rows), cut=sum(cut[first:first + samples]), compile=sum(x["compiles"] for x in rows),
                                     correct=sum(x["correctness"] == 1 and x["synthesizes"] for x in rows),
                                     mean_correctness=round(sum(x["correctness"] for x in rows) / len(rows), 3),
                                     best=max(x["correctness"] for x in rows))
@@ -192,12 +208,15 @@ def fit_batch(model, tok, gpu, rows, out, rep):
 
 class Watch(TrainerCallback):
     def __init__(self, rep, deadline):
-        self.rep, self.deadline, self.t0 = rep, deadline, time.time()
+        self.rep, self.deadline = rep, deadline
+
+    def on_train_begin(self, args, state, control, **kw):
+        self.t0, self.first = time.time(), state.global_step
 
     def on_log(self, args, state, control, logs=None, **kw):
         if logs and "loss" in logs:
             self.rep.status["losses"].append([state.global_step, round(float(logs["loss"]), 4)])
-            left = (time.time() - self.t0) / max(1, state.global_step) * (state.max_steps - state.global_step)
+            left = (time.time() - self.t0) / max(1, state.global_step - self.first) * (state.max_steps - state.global_step)
             self.rep.update(step=state.global_step, steps=state.max_steps, minutes_left=round(left / 60))
 
     def on_step_end(self, args, state, control, **kw):
@@ -272,6 +291,7 @@ def summary(before, after):
     rows = [("Held-out designs correct", *(f"{r['held_out_correct']}/{r['held_out']}" for r in (before, after)))]
     for n in before["modules"]:
         a, b = before["modules"][n], after["modules"][n]
+        rows.append((f"{n} cut off", f"{a.get('cut', '?')}/{a['tries']}", f"{b.get('cut', '?')}/{b['tries']}"))
         rows.append((f"{n} correct", f"{a['correct']}/{a['tries']}", f"{b['correct']}/{b['tries']}"))
         rows.append((f"{n} mean test score", f"{a['mean_correctness']:.2f}", f"{b['mean_correctness']:.2f}"))
     return "\n".join(f"{a:28}{b:>10}{c:>10}" for a, b, c in [("", "before", "after"), *rows])
