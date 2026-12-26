@@ -145,7 +145,9 @@ def extract_json(text):
 
 def behavior_of(text):
     """The module description in a reply, also when the model broke the JSON with quotes or gave a structure for the text."""
-    b = (extract_json(text) or {}).get("behavior")
+    d = extract_json(text) or {}
+    # Some replies give the whole description as the object itself, without the "behavior" label around it.
+    b = d["behavior"] if "behavior" in d else d or None
     if b is None and (m := re.search(r'"behavior"\s*:\s*"(.*)"\s*\}', text, re.S)):
         b = m[1].replace("\\n", "\n").replace('\\"', '"')
     if b is None and (m := re.search(r'"behavior"\s*:\s*(\{.*\})\s*\}\s*```', text, re.S)):

@@ -698,5 +698,6 @@
    "steps": 120
   }
  },
- "sha256": "d465b1f96582f4d4efefaed3102d0e99656da7709efc579be39aa21777b2cf7b"
+ "sha256": "d465b1f96582f4d4efefaed3102d0e99656da7709efc579be39aa21777b2cf7b",
+ "job": "asicgen-adapters"
 }
