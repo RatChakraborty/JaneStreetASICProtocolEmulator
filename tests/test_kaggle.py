@@ -53,7 +53,7 @@ def test_requests_of_one_kind_take_turns_and_pause_after_a_refusal(monkeypatch, 
     kaggle._turn("push", pause=kaggle.REFUSED_S)     # Kaggle refused this one
     kaggle._turn("output")                           # another kind is not held up
     kaggle._turn("push")
-    assert naps == [0, kaggle.SPACING_S, 0, kaggle.REFUSED_S]
+    assert naps == [0, kaggle.PUSH_SPACING_S, 0, kaggle.PUSH_SPACING_S]
     with pytest.raises(kaggle.RateLimited):
         kaggle._turn("push", wait=False)
 

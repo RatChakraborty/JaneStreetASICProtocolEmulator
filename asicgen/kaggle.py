@@ -30,6 +30,7 @@ KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
 GATES = OWNER.parent                 # when the next request of each kind may go out
 SPACING_S, REFUSED_S = 25, 150
+PUSH_SPACING_S = 240                    # waiting runs only find out that no GPU is free
 
 
 def request(id, messages, n=1, temperature=0.8, max_tokens=2500):
@@ -61,8 +62,8 @@ def _turn(kind, pause=0.0, wait=True):
         elif left and not wait:
             raise RateLimited(f"kaggle {kind}: not yet")
         else:
-            time.sleep(min(REFUSED_S, left))
-            free = time.time() + SPACING_S
+            time.sleep(min(PUSH_SPACING_S, left))
+            free = time.time() + (PUSH_SPACING_S if kind == "push" else SPACING_S)
         f.seek(0)
         f.truncate()
         f.write(str(free))
