@@ -48,8 +48,8 @@ def test_jobs_name_adapters(monkeypatch, tmp_path):
     script, kernel, kernels = sent[0]
     job = unpack(script)
     assert kernels == ["me/asicgen-adapters"] and job["adapters"] == ["write", "all"]
-    first = [r.get("adapter") for r in job["requests"] if r["id"].startswith("write/")][:3]
-    assert first == [None, "write", "all"]
+    first = [r.get("adapter") for r in job["requests"] if r["id"].startswith("write/")][:3 * skills.SLOTS]
+    assert first == [a for a in (None, "write", "all") for _ in range(skills.SLOTS)]
     skills.trial("y")
     assert unpack(sent[1][0])["adapters"]["trial"]["rows"] == ["0"] and sent[1][1] == skills.TRAINER
     compile(sent[1][0], "worker", "exec")

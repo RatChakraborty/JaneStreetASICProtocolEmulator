@@ -384,7 +384,22 @@ is worth keeping only if it beats both others. Plain Qwen4 already repairs 111 o
 
 First timings (`runs/adapters-trial2`), for one text on one T4 with a second one idle: 13 s at 2,048 tokens, 21 s at 4,096, and 212 s
 at 8,192. A length that was not used before takes far longer once, so texts are padded to multiples of 1,024. A quarter of the right
-answers on the held-out modules fit in about 4,096 tokens and nearly half in 6,144. A second trial looks for the length where it slows down.
+answers on the held-out modules fit in about 4,096 tokens and nearly half in 6,144. A second trial (`runs/adapters-trial3`) found where
+it slows down: 17 s at 4,096 tokens, 126 s at 5,120 and 150 s at 6,144, because GPU memory runs out. The limit is therefore 4,096.
+
+Plain Qwen4's own answers for the training data (`runs/skills-1`, `runs/practice-q4`), all checked by tools:
+
+| Skill | Right answers | Short enough to use | Mean tokens per answer |
+|---|---|---|---|
+| Write a module | 264 of 336 | 157 | 5,000 |
+| Repair a module | 137 of 154 | 118 | 2,900 |
+| Read a contract | 159 of 218 | 61 | 8,500 |
+
+Of the 76 failures in repair and reading, 63 reached the token limit. The length limit was checked with an estimate, and the trainer
+drops the texts that turn out longer, so slightly fewer are used. It also means that the adapters see only the model's short reasoning.
+
+The adapter test (`runs/adapters-test-1`) has six hours: 32 modules to write, twice, 32 questions on contracts, and the 30 repairs with
+the most bugs, each for the plain model, the skill's own adapter and the joint one.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden

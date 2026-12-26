@@ -31,6 +31,7 @@ BASE = "qwen4-35b"
 SKILLS = ("write", "repair", "read")
 TRAINER, TESTER = "asicgen-adapters", "asicgen-adapter-test"
 LENGTH, STEPS, ROWS = 4096, 40, 160     # longer texts do not fit in GPU memory and take seven times as long; 40 steps of 4 show each once
+SLOTS = 8
 INSTALL = ["pip install -q unsloth==2026.12.16 'gguf>=0.17.0' tiktoken", "pip install -q --upgrade 'transformers>=5.26'"]
 RAW = "https://raw.githubusercontent.com/RatChakraborty/JaneStreetASICProtocolEmulator"
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "in_proj_qkv", "in_proj_z", "out_proj"]
@@ -182,18 +183,34 @@ def train(run, commit):
 
 def test(run, trained):
     names = list(json.loads(_file(trained).read_text())["done"])
-    reqs = []
+    pick = random.Random(0)
+    by = collections.defaultdict(list)
     for x in items(True).values():
-        skill = x["id"].split("/")[0]
-        # The variants of one item follow each other, so a job that runs out of time still compares like with like.
-        for a in (None, skill if skill in names else None, "all" if "all" in names else None):
-            id = f"{x['id']}#{a or 'plain'}"
-            if a or not any(r["id"] == id for r in reqs):
-                reqs.append(dict(kaggle.request(id, x["messages"], temperature=1.0, max_tokens=14000), adapter=a))
-    random.Random(0).shuffle(groups := [reqs[i:i + 3] for i in range(0, len(reqs), 3)])
-    reqs = [r for _ in range(2) for g in groups for r in g]
-    _save(run, dict(kind="test", trained=trained, job=ask(run, reqs, TESTER, adapters=dict(kernel=TRAINER, names=names))))
+        by[x["id"].split("/")[0]].append(x)
+    # Six hours allow about 2.2 million tokens. A read answer takes 8,500, so there is one question per module. The plain model
+    # already repairs nearly everything, so the repairs with the most bugs are enough.
+    by["read"] = [pick.choice(v) for v in _grouped(by["read"], lambda x: x["id"].rsplit("/", 1)[0])]
+    by["repair"] = sorted(by["repair"], key=lambda x: -x["example"].get("bugs", 1))[:30]
+    blocks = []
+    for skill, xs in by.items():
+        pick.shuffle(xs)
+        # The server answers requests with the same adapter together, so a block holds as many items as it has slots, and
+        # follows itself for each variant. A job that runs out of time still compares like with like.
+        blocks += [(skill, xs[i:i + SLOTS]) for i in range(0, len(xs), SLOTS)]
+    pick.shuffle(blocks)
+    reqs = []
+    for skill, xs in blocks + [b for b in blocks if b[0] == "write"]:       # writing is what the pipeline needs most
+        for a in (None, *(n for n in (skill, "all") if n in names)):
+            reqs += [dict(kaggle.request(f"{x['id']}#{a or 'plain'}", x["messages"], temperature=1.0, max_tokens=14000), adapter=a) for x in xs]
+    _save(run, dict(kind="test", trained=trained, job=ask(run, reqs, TESTER, slots=SLOTS, adapters=dict(kernel=TRAINER, names=names))))
     return f"submitted {len(reqs)} answers"
+
+
+def _grouped(xs, key):
+    out = collections.defaultdict(list)
+    for x in xs:
+        out[key(x)].append(x)
+    return list(out.values())
 
 
 def compare(results):
