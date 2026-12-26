@@ -204,7 +204,7 @@ def _name(ref):
 
 
 def status(ref):
-    return _call("GetKernelSessionStatus", **_name(ref)).get("status", "")
+    return _call("GetKernelSessionStatus", **_name(ref)).get("status", "QUEUED")    # the first state is left out
 
 
 def _replies(ref, job_id):
