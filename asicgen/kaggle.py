@@ -30,6 +30,7 @@ KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
 GATES = OWNER.parent                 # when the next request of each kind may go out
 SPACING_S, REFUSED_S = 25, 150
+LIMITED_S = 600                         # pause before a refused output is asked for again
 PUSH_SPACING_S = 240                    # waiting runs only find out that no GPU is free
 
 
@@ -224,33 +225,26 @@ def _replies(ref, job_id):
 
 def wait(ref, job_id, poll_s=240, limit_s=7200):
     """Poll until the job ends. The job keeps running if this process stops.
-    Finished replies are looked for first, because Kaggle can refuse the job's state for hours. The state is only
-    needed to notice a job that ended without replies."""
+    The output is only asked for when the job has ended or Kaggle refuses to tell its state, because both have limits."""
     end, misses = time.time() + limit_s, 0
     while time.time() < end:
-        try:
-            return _replies(ref, job_id)
-        except NotReady:
-            misses = 0
-        except RateLimited:               # Kaggle answers again at some point, so this is no failure
-            time.sleep(poll_s / 2)
-            continue
-        except (RuntimeError, subprocess.TimeoutExpired):
-            misses += 1
-            if misses > 8:
-                raise
-            time.sleep(poll_s * misses)
-            continue
         try:
             s = status(ref).lower()
         except (RuntimeError, subprocess.TimeoutExpired):
             s = ""
-        if "complete" in s:
-            return _replies(ref, job_id)
-        if "error" in s or "cancel" in s:
+        if "running" not in s and "queued" not in s:
             try:
                 return _replies(ref, job_id)
-            except RuntimeError as e:
-                raise RuntimeError(f"{s}\n{e}") from e
-        time.sleep(poll_s)
+            except RateLimited:               # Kaggle answers again at some point, so this is no failure
+                time.sleep(LIMITED_S)
+                continue
+            except NotReady as e:
+                if "error" in s or "cancel" in s or "complete" in s:
+                    raise RuntimeError(f"{s}\n{e}") from e
+                misses = 0
+            except (RuntimeError, subprocess.TimeoutExpired):
+                misses += 1
+                if misses > 8:
+                    raise
+        time.sleep(poll_s * max(1, misses))
     raise TimeoutError(f"{ref} still running")

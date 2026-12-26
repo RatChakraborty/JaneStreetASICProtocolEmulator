@@ -16,16 +16,15 @@ def _answers(*queue):
 
 def test_wait_finds_replies_while_the_state_is_refused(monkeypatch):
     naps, no = [], kaggle.NotReady("nothing yet")
-    monkeypatch.setattr(kaggle, "_replies", _answers(kaggle.RateLimited("429"), no, no, {"job": "j"}))
-    monkeypatch.setattr(kaggle, "status", _answers(kaggle.RateLimited("429"), "RUNNING"))
+    monkeypatch.setattr(kaggle, "status", _answers(kaggle.RateLimited("429"), kaggle.RateLimited("429"), "RUNNING", "COMPLETE"))
+    monkeypatch.setattr(kaggle, "_replies", _answers(kaggle.RateLimited("429"), no, {"job": "j"}))   # none while it runs
     monkeypatch.setattr(kaggle.time, "sleep", naps.append)
     assert kaggle.wait("r", "j", poll_s=10) == {"job": "j"}
-    assert naps == [5, 10, 10]
+    assert naps == [kaggle.LIMITED_S, 10, 10]
 
 
 def test_wait_reports_a_job_that_failed(monkeypatch):
-    no = kaggle.NotReady("job wrote no replies\nout of memory")
-    monkeypatch.setattr(kaggle, "_replies", _answers(no, no))
+    monkeypatch.setattr(kaggle, "_replies", _answers(kaggle.NotReady("job wrote no replies\nout of memory")))
     monkeypatch.setattr(kaggle, "status", _answers("ERROR"))
     with pytest.raises(RuntimeError, match="out of memory"):
         kaggle.wait("r", "j")
@@ -33,6 +32,7 @@ def test_wait_reports_a_job_that_failed(monkeypatch):
 
 def test_wait_gives_up_when_kaggle_stays_unreachable(monkeypatch):
     monkeypatch.setattr(kaggle, "_replies", _answers(*[RuntimeError("down")] * 9))
+    monkeypatch.setattr(kaggle, "status", _answers(*[RuntimeError("down")] * 9))
     monkeypatch.setattr(kaggle.time, "sleep", lambda s: None)
     with pytest.raises(RuntimeError, match="down"):
         kaggle.wait("r", "j")
