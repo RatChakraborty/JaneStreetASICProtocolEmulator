@@ -15,12 +15,13 @@ def _answers(*queue):
 
 
 def test_wait_finds_replies_while_the_state_is_refused(monkeypatch):
+    monkeypatch.setattr(kaggle, "BLIND_S", 0)
     naps, no = [], kaggle.NotReady("nothing yet")
     monkeypatch.setattr(kaggle, "status", _answers(kaggle.RateLimited("429"), kaggle.RateLimited("429"), "RUNNING", "COMPLETE"))
     monkeypatch.setattr(kaggle, "_replies", _answers(kaggle.RateLimited("429"), no, {"job": "j"}))   # none while it runs
     monkeypatch.setattr(kaggle.time, "sleep", naps.append)
     assert kaggle.wait("r", "j", poll_s=10) == {"job": "j"}
-    assert naps == [kaggle.LIMITED_S, 10, 10]
+    assert naps == [60, 10, 10]
 
 
 def test_wait_reports_a_job_that_failed(monkeypatch):
@@ -31,6 +32,7 @@ def test_wait_reports_a_job_that_failed(monkeypatch):
 
 
 def test_wait_gives_up_when_kaggle_stays_unreachable(monkeypatch):
+    monkeypatch.setattr(kaggle, "BLIND_S", 0)
     monkeypatch.setattr(kaggle, "_replies", _answers(*[RuntimeError("down")] * 9))
     monkeypatch.setattr(kaggle, "status", _answers(*[RuntimeError("down")] * 9))
     monkeypatch.setattr(kaggle.time, "sleep", lambda s: None)
@@ -68,3 +70,12 @@ def test_newer_models_get_every_sample_and_room_to_reason(monkeypatch):
     assert [r["id"] for r in rows] == ["a", "b", "a", "a"]       # every question once before any is repeated
     assert rows[0]["max_tokens"] == 9000 + kaggle.REASONING and all(r["n"] == 1 for r in rows)
     assert more["context"] >= 9000 + kaggle.REASONING + 3000 and more["slots"] * more["context"] <= 131072
+
+
+def test_wait_does_not_spend_output_requests_while_the_state_is_unknown(monkeypatch):
+    monkeypatch.setattr(kaggle, "status", _answers(RuntimeError("429"), RuntimeError("429"), "COMPLETE"))
+    monkeypatch.setattr(kaggle, "_replies", _answers({"job": "j"}))
+    slept = []
+    monkeypatch.setattr(kaggle.time, "sleep", slept.append)
+    assert kaggle.wait("r", "j") == {"job": "j"}
+    assert len(slept) == 2

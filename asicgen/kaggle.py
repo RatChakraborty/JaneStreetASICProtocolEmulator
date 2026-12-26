@@ -7,6 +7,7 @@ import json
 import lzma
 import os
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
@@ -30,7 +31,8 @@ KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
 GATES = OWNER.parent                 # when the next request of each kind may go out
 SPACING_S, REFUSED_S = 25, 150
-LIMITED_S = 600                         # pause before a refused output is asked for again
+LIMITED_S = 600                         # longest pause before a refused output is asked for again
+BLIND_S = 2400                          # ask for the output anyway after this long without a state
 PUSH_SPACING_S = 240                    # waiting runs only find out that no GPU is free
 
 
@@ -63,7 +65,7 @@ def _turn(kind, pause=0.0, wait=True):
         elif left and not wait:
             raise RateLimited(f"kaggle {kind}: not yet")
         else:
-            time.sleep(min(PUSH_SPACING_S, left))
+            time.sleep(min(LIMITED_S, left))
             free = time.time() + (PUSH_SPACING_S if kind == "push" else SPACING_S)
         f.seek(0)
         f.truncate()
@@ -95,7 +97,8 @@ def _call(method, **body):
         return json.load(urllib.request.urlopen(q, timeout=120))
     except urllib.error.HTTPError as e:
         if e.code == 429:
-            _turn(method, pause=max(REFUSED_S, int(e.headers.get("Retry-After") or 0) + 5))
+            print(f"kaggle {method}: 429, retry after {e.headers.get('Retry-After')}, {e.read()[:300]}", file=sys.stderr, flush=True)
+            _turn(method, pause=int(e.headers.get("Retry-After") or REFUSED_S) + 5)
             raise RateLimited(f"kaggle {method}: 429") from e
         raise RuntimeError(f"kaggle {method}: {e.code} {e.read()[-500:]}") from e
     except OSError as e:
@@ -225,18 +228,23 @@ def _replies(ref, job_id):
 
 def wait(ref, job_id, poll_s=240, limit_s=7200):
     """Poll until the job ends. The job keeps running if this process stops.
-    The output is only asked for when the job has ended or Kaggle refuses to tell its state, because both have limits."""
-    end, misses = time.time() + limit_s, 0
+    The output is only asked for when the job has ended, or when Kaggle has not told its state for BLIND_S, because
+    each request counts towards a limit that finished jobs need."""
+    end, misses, refused, told = time.time() + limit_s, 0, 0, time.time()
     while time.time() < end:
         try:
-            s = status(ref).lower()
+            s, told = status(ref).lower(), time.time()
         except (RuntimeError, subprocess.TimeoutExpired):
             s = ""
+        if not s and time.time() - told < BLIND_S:
+            time.sleep(poll_s)
+            continue
         if "running" not in s and "queued" not in s:
             try:
                 return _replies(ref, job_id)
             except RateLimited:               # Kaggle answers again at some point, so this is no failure
-                time.sleep(LIMITED_S)
+                refused += 1                  # first at the time that Kaggle names, then less and less often
+                time.sleep(min(LIMITED_S, 30 * 2 ** refused))
                 continue
             except NotReady as e:
                 if "error" in s or "cancel" in s or "complete" in s:
