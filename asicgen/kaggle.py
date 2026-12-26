@@ -14,6 +14,15 @@ from pathlib import Path
 
 CODER_7B = "qwen-lm/qwen2.5-coder/transformers/7b-instruct/1"
 CODER_32B = "qwen-lm/qwen2.5-coder/transformers/32b-instruct-awq/1"
+# Newer models that run on llama.cpp. Agents name them like the models above.
+MODELS = {
+    "qwen4-35b": dict(repo="unsloth/Qwen4-35B-A3B-GGUF", revision="3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+                      files=["UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+                             "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"], template={"reasoning_effort": "high"}),
+    "qwen3.8-27b": dict(repo="unsloth/Qwen3.8-27B-GGUF", revision="4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+                        files=["Qwen3.8-27B-UD-Q4_K_M.gguf"], template={"reasoning_effort": "medium"}),
+}
+REASONING = 12000                       # tokens that these models may use before the answer itself
 WORKER = Path(__file__).parent / "worker" / "main.py"
 LLAMA = Path(__file__).parent / "worker" / "llama.py"
 KERNEL = "asicgen-worker"
@@ -96,7 +105,19 @@ def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=K
 
     A new job replaces one running in the same kernel, so parallel runs need their own.
     adapter is {"url": release download address, "sha256": {file name: hash}}.
+    A model from MODELS gets the same prompts and as many samples as the others, but room to reason first, the temperature
+    that its makers recommend, and a kernel of its own.
     """
+    if model in MODELS:
+        if adapter:
+            raise ValueError("adapters for this model go through submit_gguf")
+        m = MODELS[model]
+        rows = [dict(r, n=1, temperature=1.0, max_tokens=r["max_tokens"] + REASONING)
+                for i in range(max(r["n"] for r in requests)) for r in requests if i < r["n"]]
+        need = max(r["max_tokens"] + sum(len(x["content"]) for x in r["messages"]) // 2 for r in rows)
+        need = max(16384, (need // 1024 + 1) * 1024)
+        return submit_gguf(job_id, m["repo"], m["revision"], m["files"], rows, m["template"], kernel + "-q4", context=need,
+                           slots=max(2, 131072 // need), seed=seed, limit_s=21600)
     _push(_script(WORKER, dict(id=job_id, model=model, requests=requests, context=context, seed=seed, adapter=adapter)),
           kernel, limit_s, [model])
     return kernel  # without the account name, since run state is committed

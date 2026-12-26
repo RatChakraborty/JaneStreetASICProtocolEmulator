@@ -14,13 +14,7 @@ from . import coder, contract, kaggle, repair_test, score
 from .contract import ROOT
 from .train import repair
 
-MODELS = {
-    "qwen4-35b": dict(repo="unsloth/Qwen4-35B-A3B-GGUF", revision="3260a77d6f04ad2a5b227b1915b6a1d148140fad",
-                      files=["UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-                             "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"], template={"reasoning_effort": "high"}),
-    "qwen3.8-27b": dict(repo="unsloth/Qwen3.8-27B-GGUF", revision="4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
-                        files=["Qwen3.8-27B-UD-Q4_K_M.gguf"], template={"reasoning_effort": "medium"}),
-}
+MODELS = kaggle.MODELS
 MODULES = ("uart_tx", "sync_fifo")
 
 

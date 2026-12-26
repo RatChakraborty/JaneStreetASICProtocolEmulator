@@ -28,6 +28,7 @@ with a directly designed four-lane chip under one frozen evaluator.
 |---|---|---|
 | A0 | Pipeline with an untuned coder | Baseline |
 | A1 | Pipeline with our tuned coder | Did training help? |
+| A-Q4 | The same pipeline with plain Qwen4-35B-A3B as architect, verifier and coder | What do better models add? |
 | B | Directly designed four-lane engine | Does the pipeline beat a direct design? |
 | C | Design table chosen by a model and turned into a chip by a generator | Does a narrower job make the models useful? |
 
@@ -336,6 +337,10 @@ models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (Au
 both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They
 think before they answer and the older model does not, so this compares models as they are meant to be used, not at equal
 cost. Tracks A0 and A1 keep their models.
+
+**A-Q4** uses the same prompts, samples, rounds and checks as A0 and starts from nothing, so it does not see A0's plans. Qwen4 may
+write 12,000 tokens of reasoning before each answer and uses the temperature its makers recommend. The programming agent stays the
+same for every design, because it is part of the comparison. The layout optimizer is a search without a language model.
 
 **Descriptions that contradict the plan.** The architect's first complete plan passed every wiring check, but five of its ten
 module descriptions could not be built: the deadline unit needs a count that it has no port for, and the execution unit reads bit

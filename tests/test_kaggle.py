@@ -56,3 +56,15 @@ def test_requests_of_one_kind_take_turns_and_pause_after_a_refusal(monkeypatch, 
     assert naps == [0, kaggle.SPACING_S, 0, kaggle.REFUSED_S]
     with pytest.raises(kaggle.RateLimited):
         kaggle._turn("push", wait=False)
+
+
+def test_newer_models_get_every_sample_and_room_to_reason(monkeypatch):
+    sent = []
+    monkeypatch.setattr(kaggle, "submit_gguf", lambda *a, **k: sent.append((a, k)) or a[6])
+    q = [{"role": "user", "content": "x" * 9000}]
+    reqs = [kaggle.request("a", q, n=3, max_tokens=9000), kaggle.request("b", q, n=1, max_tokens=2500)]
+    assert kaggle.submit("j", "qwen4-35b", reqs, kernel="k") == "k-q4"
+    (_, _, _, _, rows, _, _), more = sent[0]
+    assert [r["id"] for r in rows] == ["a", "b", "a", "a"]       # every question once before any is repeated
+    assert rows[0]["max_tokens"] == 9000 + kaggle.REASONING and all(r["n"] == 1 for r in rows)
+    assert more["context"] >= 9000 + kaggle.REASONING + 3000 and more["slots"] * more["context"] <= 131072

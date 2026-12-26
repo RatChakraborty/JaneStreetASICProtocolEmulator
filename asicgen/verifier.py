@@ -538,6 +538,7 @@ def main():
     ap.add_argument("--coder", help="run whose RTL samples check the suites")
     ap.add_argument("--samples", type=int, default=12)
     ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--model", default=kaggle.CODER_32B)
     a = ap.parse_args()
     v = Verifier(a.run)
     if a.action == "start":
@@ -551,7 +552,7 @@ def main():
         if a.resume:
             v.resume(a.resume)
         else:
-            v.start(ds, samples=a.samples, rounds=a.rounds)
+            v.start(ds, a.model, samples=a.samples, rounds=a.rounds)
     if a.action in ("start", "step"):
         print(v.step())
     if a.action in ("start", "step", "show"):

@@ -373,10 +373,11 @@ def main():
     ap.add_argument("action", choices=["start", "step", "show", "recheck"])
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--model", default=kaggle.CODER_32B)
     a = ap.parse_args()
     arch = Architect(a.run)
     if a.action == "start":
-        arch.start(samples=a.samples, rounds=a.rounds)
+        arch.start(a.model, samples=a.samples, rounds=a.rounds)
     if a.action == "recheck":
         recheck(arch)
     elif a.action != "show":
