@@ -79,3 +79,10 @@ def test_wait_does_not_spend_output_requests_while_the_state_is_unknown(monkeypa
     monkeypatch.setattr(kaggle.time, "sleep", slept.append)
     assert kaggle.wait("r", "j") == {"job": "j"}
     assert len(slept) == 2
+
+
+def test_wait_asks_once_for_the_state_of_an_ended_job(monkeypatch):
+    monkeypatch.setattr(kaggle, "status", _answers("COMPLETE"))
+    monkeypatch.setattr(kaggle, "_replies", _answers(kaggle.RateLimited("429"), kaggle.RateLimited("429"), {"job": "j"}))
+    monkeypatch.setattr(kaggle.time, "sleep", lambda s: None)
+    assert kaggle.wait("r", "j") == {"job": "j"}

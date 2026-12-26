@@ -230,12 +230,13 @@ def wait(ref, job_id, poll_s=240, limit_s=7200):
     """Poll until the job ends. The job keeps running if this process stops.
     The output is only asked for when the job has ended, or when Kaggle has not told its state for BLIND_S, because
     each request counts towards a limit that finished jobs need."""
-    end, misses, told = time.time() + limit_s, 0, time.time()
+    end, misses, told, s = time.time() + limit_s, 0, time.time(), ""
     while time.time() < end:
-        try:
-            s, told = status(ref).lower(), time.time()
-        except (RuntimeError, subprocess.TimeoutExpired):
-            s = ""
+        if "complete" not in s:               # an ended job stays ended, so its state is asked for only once
+            try:
+                s, told = status(ref).lower(), time.time()
+            except (RuntimeError, subprocess.TimeoutExpired):
+                s = ""
         if not s and time.time() - told < BLIND_S:
             time.sleep(poll_s)
             continue
