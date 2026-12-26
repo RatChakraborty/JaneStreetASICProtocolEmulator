@@ -4,7 +4,10 @@
  "rounds": 5,
  "parents": 3,
  "round": 0,
- "job": null,
+ "job": {
+  "id": "design-1-r0",
+  "ref": "asicgen-designer"
+ },
  "jobs": [],
  "base": {
   "ok": true,

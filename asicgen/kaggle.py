@@ -31,7 +31,7 @@ KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
 GATES = OWNER.parent                 # when the next request of each kind may go out
 SPACING_S, REFUSED_S = 25, 150
-LIMITED_S = 1800                        # longest pause before a refused output is asked for again
+LIMITED_S = 60                          # pause before a refused output is asked for again
 BLIND_S = 2400                          # ask for the output anyway after this long without a state
 PUSH_SPACING_S = 240                    # waiting runs only find out that no GPU is free
 
@@ -65,7 +65,7 @@ def _turn(kind, pause=0.0, wait=True):
         elif left and not wait:
             raise RateLimited(f"kaggle {kind}: not yet")
         else:
-            time.sleep(min(LIMITED_S, left))
+            time.sleep(left)
             free = time.time() + (PUSH_SPACING_S if kind == "push" else SPACING_S)
         f.seek(0)
         f.truncate()
@@ -97,7 +97,7 @@ def _call(method, **body):
         return json.load(urllib.request.urlopen(q, timeout=120))
     except urllib.error.HTTPError as e:
         if e.code == 429:
-            print(f"kaggle {method}: 429, retry after {e.headers.get('Retry-After')}, {e.read()[:300]}", file=sys.stderr, flush=True)
+            print(f"{time.strftime('%X')} kaggle {method}: 429, retry after {e.headers.get('Retry-After')}, {e.read()[:300]}", file=sys.stderr, flush=True)
             _turn(method, pause=int(e.headers.get("Retry-After") or REFUSED_S) + 5)
             raise RateLimited(f"kaggle {method}: 429") from e
         raise RuntimeError(f"kaggle {method}: {e.code} {e.read()[-500:]}") from e
@@ -230,7 +230,7 @@ def wait(ref, job_id, poll_s=240, limit_s=7200):
     """Poll until the job ends. The job keeps running if this process stops.
     The output is only asked for when the job has ended, or when Kaggle has not told its state for BLIND_S, because
     each request counts towards a limit that finished jobs need."""
-    end, misses, refused, told = time.time() + limit_s, 0, 0, time.time()
+    end, misses, told = time.time() + limit_s, 0, time.time()
     while time.time() < end:
         try:
             s, told = status(ref).lower(), time.time()
@@ -243,8 +243,7 @@ def wait(ref, job_id, poll_s=240, limit_s=7200):
             try:
                 return _replies(ref, job_id)
             except RateLimited:               # Kaggle answers again at some point, so this is no failure
-                refused += 1                  # first at the time that Kaggle names, then less and less often
-                time.sleep(min(LIMITED_S, 30 * 2 ** refused))
+                time.sleep(LIMITED_S)         # not shorter than the time that Kaggle names; an hour's silence did not help
                 continue
             except NotReady as e:
                 if "error" in s or "cancel" in s or "complete" in s:
