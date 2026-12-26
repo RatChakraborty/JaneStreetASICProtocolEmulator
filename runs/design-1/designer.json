@@ -3,12 +3,33 @@
  "samples": 8,
  "rounds": 5,
  "parents": 3,
- "round": 0,
- "job": {
-  "id": "design-1-r0",
-  "ref": "asicgen-designer"
- },
- "jobs": [],
+ "round": 1,
+ "job": null,
+ "jobs": [
+  {
+   "id": "design-1-r0",
+   "log": {
+    "engine": "llama.cpp",
+    "seconds": {
+     "engine": 18,
+     "downloaded": 347,
+     "started": 597,
+     "done": 2273
+    },
+    "notes": [
+     "b13721: ['cudart-llama-b13721-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13721-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+     "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+     "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  124K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+     "memory.used [MiB]\n12463 MiB\n12843 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n"
+    ],
+    "llama_cpp": "b13721",
+    "slots": 4,
+    "ready": 1798292057.4653122,
+    "tokens_per_second": 47.7,
+    "server": ""
+   }
+  }
+ ],
  "base": {
   "ok": true,
   "cost": 61031,
@@ -46,5 +67,86 @@
   },
   "held_out_cost": 46727
  },
- "pool": []
+ "pool": [
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t0",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  },
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t1",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  },
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t2",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  },
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t3",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  },
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t4",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  },
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t5",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  },
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t6",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  },
+  {
+   "ok": false,
+   "cost": 1000000000.0,
+   "table": null,
+   "feedback": "No valid JSON block in the reply.",
+   "id": "t7",
+   "parent": "new",
+   "round": 0,
+   "text": ""
+  }
+ ]
 }

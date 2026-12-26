@@ -57,9 +57,13 @@ With no added instructions the result is:
 {first}
 
 Think about which statement sequences repeat across different protocols and where programs run out of clocks. Reply with a short
-analysis, then one ```json block with the complete table:
+analysis, then one ```json block with the complete table. A few changes that you finish count for more than a full search, so do
+not work out every program by hand: the tools measure your table, and you can improve it in the next round.
 {{"lanes": 1, "fast_loops": true, "pin_slots": 8, "fifo": 4, "small": [0, 1, 2, 4, 6, 7, 8],
 "instructions": [{{"name": "out_lsb", "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"}}]}}"""
+
+
+TOKENS = 32000         # with 16000, the first round spent everything on reasoning and gave no table
 
 
 def seen(names):
@@ -132,13 +136,13 @@ class Designer:
                 told.add(c["feedback"])
                 best.append(c)
         fresh = self.s["samples"] if not best else max(1, self.s["samples"] // 4)
-        out = [kaggle.request("new", first, temperature=1.0, max_tokens=16000)] * fresh
+        out = [kaggle.request("new", first, temperature=1.0, max_tokens=TOKENS)] * fresh
         for k in range(self.s["samples"] - fresh):
             c = best[k % len(best)]
             out.append(kaggle.request(c["id"], [
                 *first, {"role": "assistant", "content": f"```json\n{json.dumps(c['table'])}\n```"},
                 {"role": "user", "content": f"Measured on the generated chip:\n{c['feedback']}\n\nImprove the table. Say briefly what you "
-                 "change and why, then give the complete table as one ```json block."}], temperature=1.0, max_tokens=16000))
+                 "change and why, then give the complete table as one ```json block."}], temperature=1.0, max_tokens=TOKENS))
         return out
 
     def step(self):
@@ -160,8 +164,8 @@ class Designer:
                 self.save()
             return "finished"
         jid, m = f"{self.name}-r{s['round']}", model_test.MODELS[s["model"]]
-        ref = self.backend.submit_gguf(jid, m["repo"], m["revision"], m["files"], self.requests(), m["template"], kernel=KERNEL,
-                                       context=26000, slots=4, seed=s["round"], limit_s=9000)
+        ref = self.backend.submit_gguf(jid, m["repo"], m["revision"], m["files"], self.requests(), m["template"], kernel=KERNEL, context=TOKENS + 10000,
+                                       slots=3, seed=s["round"], limit_s=9000, thinking=TOKENS - 8000)
         s["job"] = dict(id=jid, ref=ref)
         self.save()
         return f"submitted {jid}"

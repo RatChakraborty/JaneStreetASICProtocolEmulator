@@ -24,7 +24,7 @@ MODELS = {
     "qwen3.8-27b": dict(repo="unsloth/Qwen3.8-27B-GGUF", revision="4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
                         files=["Qwen3.8-27B-UD-Q4_K_M.gguf"], template={"reasoning_effort": "medium"}),
 }
-REASONING = 12000                       # tokens that these models may use before the answer itself
+REASONING = 20000                       # tokens that these models may use before they have to answer; 12000 were too few
 WORKER = Path(__file__).parent / "worker" / "main.py"
 LLAMA = Path(__file__).parent / "worker" / "llama.py"
 KERNEL = "asicgen-worker"
@@ -141,21 +141,22 @@ def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=K
         need = max(r["max_tokens"] + sum(len(x["content"]) for x in r["messages"]) // 2 for r in rows)
         need = max(16384, (need // 1024 + 1) * 1024)
         return submit_gguf(job_id, m["repo"], m["revision"], m["files"], rows, m["template"], kernel + "-q4", context=need,
-                           slots=max(2, 131072 // need), seed=seed, limit_s=21600)
+                           slots=max(2, 131072 // need), seed=seed, limit_s=21600, thinking=REASONING)
     _push(_script(WORKER, dict(id=job_id, model=model, requests=requests, context=context, seed=seed, adapter=adapter)),
           kernel, limit_s, [model])
     return kernel  # without the account name, since run state is committed
 
 
 def submit_gguf(job_id, repo, revision, files, requests, template, kernel, context=16384, slots=8, seed=0, limit_s=10800,
-                keep_reasoning=False, adapters=None):
+                keep_reasoning=False, adapters=None, thinking=None):
     """Like submit, for a GGUF model on Hugging Face at a fixed revision. Requests are answered in order until time is up.
 
     adapters is {"kernel": name, "names": [...]} for LoRA files NAME.gguf in that kernel's output. A request picks one with
-    its "adapter" field, and one without that field is answered by the plain model.
+    its "adapter" field, and one without that field is answered by the plain model. thinking limits the tokens of reasoning,
+    after which the model has to answer.
     """
     _push(_packed(LLAMA, dict(id=job_id, repo=repo, revision=revision, files=files, requests=requests, template=template,
-                      context=context, slots=slots, seed=seed, deadline_s=limit_s - 600, keep_reasoning=keep_reasoning,
+                      context=context, slots=slots, seed=seed, deadline_s=limit_s - 600, keep_reasoning=keep_reasoning, thinking=thinking,
                       adapters=adapters["names"] if adapters else [])), kernel, limit_s, [],
           [_full(adapters["kernel"])] if adapters else [])
     return kernel

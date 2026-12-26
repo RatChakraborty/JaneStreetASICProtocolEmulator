@@ -339,8 +339,9 @@ think before they answer and the older model does not, so this compares models a
 cost. Tracks A0 and A1 keep their models.
 
 **A-Q4** uses the same prompts, samples, rounds and checks as A0 and starts from nothing, so it does not see A0's plans. Qwen4 may
-write 12,000 tokens of reasoning before each answer and uses the temperature its makers recommend. The programming agent stays the
+write 20,000 tokens of reasoning before each answer, then has to answer, and uses the temperature its makers recommend. The programming agent stays the
 same for every design, because it is part of the comparison. The layout optimizer is a search without a language model.
+With a limit of 12,000 and nothing that ends the reasoning, its first job gave eight empty answers, so that round is asked again.
 
 **Descriptions that contradict the plan.** The architect's first complete plan passed every wiring check, but five of its ten
 module descriptions could not be built: the deadline unit needs a count that it has no port for, and the execution unit reads bit

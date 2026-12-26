@@ -5,10 +5,7 @@
  "parents": 3,
  "stage": "ISA",
  "round": 0,
- "job": {
-  "id": "arch-q4-isa-r0",
-  "ref": "asicgen-architect-q4"
- },
+ "job": null,
  "jobs": [],
  "pool": {
   "ISA": [],

@@ -78,9 +78,12 @@ def server_binary():
 
 def start(binary, model):
     """Start the server, with less parallel work if the memory is too small."""
+    # At the limit the model is made to stop reasoning and to answer. Otherwise a long thought ends without any answer.
+    think = ["--reasoning-budget", str(JOB["thinking"]), "--reasoning-budget-message",
+             "\n\nI have to stop here and write the best complete answer that I have.\n"] if JOB.get("thinking") else []
     for slots in (JOB["slots"], JOB["slots"] // 2, 1):
         log = open("server.log", "w")
-        p = subprocess.Popen([binary, "-m", model, "-c", str(slots * JOB["context"]), "-np", str(slots), "--jinja",
+        p = subprocess.Popen([binary, "-m", model, "-c", str(slots * JOB["context"]), "-np", str(slots), "--jinja", *think,
                               "--port", str(PORT), "--seed", str(JOB["seed"]),
                               *(["--lora", ",".join(lora_files()), "--lora-init-without-apply"] if ADAPTERS else [])], stdout=log, stderr=subprocess.STDOUT)
         end = time.time() + 1500
