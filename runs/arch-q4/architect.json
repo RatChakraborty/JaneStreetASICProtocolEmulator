@@ -4,14 +4,631 @@
  "rounds": 3,
  "parents": 3,
  "stage": "ISA",
- "round": 0,
- "job": {
-  "id": "arch-q4-isa-r0",
-  "ref": "asicgen-architect-q4"
- },
- "jobs": [],
+ "round": 1,
+ "job": null,
+ "jobs": [
+  {
+   "id": "arch-q4-isa-r0",
+   "log": {
+    "engine": "llama.cpp",
+    "seconds": {
+     "engine": 18,
+     "downloaded": 335,
+     "started": 580,
+     "done": 2719
+    },
+    "notes": [
+     "b13723: ['cudart-llama-b13723-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13723-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+     "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+     "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  124K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+     "memory.used [MiB]\n13011 MiB\n12357 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n"
+    ],
+    "llama_cpp": "b13723",
+    "slots": 4,
+    "ready": 1798320033.5011888,
+    "tokens_per_second": 49.6,
+    "server": ""
+   }
+  }
+ ],
  "pool": {
-  "ISA": [],
+  "ISA": [
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Fuses the common LSB output and right-shift pair used by uart_tx, manchester_tx and jtag_shift."
+      },
+      {
+       "name": "out_msb",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Fuses MSB output and left-shift for spi_master, spi_slave and ws2812 bit loops."
+      },
+      {
+       "name": "acc_in_lsb",
+       "semantics": "(let R0 (or (in P0) (shl R0 1)))",
+       "why": "One-clock left-shifting input accumulator for SPI and I2C read paths."
+      },
+      {
+       "name": "acc_in_msb",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "One-clock right-shifting MSB-first input accumulator for jtag_shift, onewire_read and uart_rx."
+      },
+      {
+       "name": "tms_dec",
+       "semantics": "(set P0 (eq R0 0)) (let R0 (sub R0 1))",
+       "why": "Fuses the JTAG last-bit compare and counter decrement before the clock edge."
+      }
+     ]
+    },
+    "cost": 68950.13028333333,
+    "ok": true,
+    "feedback": "Cost 68950 with 6551 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction out_msb: 321 um^2\ninstruction acc_in_lsb: 321 um^2\ninstruction acc_in_msb: 318 um^2\ninstruction tms_dec: 381 um^2\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 12 words, on time\nprogram spi_master: 20 words, 3 clocks LATE\nprogram spi_slave: 11 words, on time\nprogram i2c_write: 42 words, on time\nprogram i2c_read: 58 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 13 words, on time\nprogram ws2812: 13 words, on time\nprogram manchester_tx: 10 words, 5 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 16 words, 4 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 262,
+    "held_out_cost": 3186.2735000000002,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 28,
+      "late": 0
+     }
+    },
+    "id": "isa0",
+    "text": "{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Fuses the common LSB output and right-shift pair used by uart_tx, manchester_tx and jtag_shift.\"\n    },\n    {\n      \"name\": \"out_msb\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"Fuses MSB output and left-shift for spi_master, spi_slave and ws2812 bit loops.\"\n    },\n    {\n      \"name\": \"acc_in_lsb\",\n      \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\",\n      \"why\": \"One-clock left-shifting input accumulator for SPI and I2C read paths.\"\n    },\n    {\n      \"name\": \"acc_in_msb\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\",\n      \"why\": \"One-clock right-shifting MSB-first input accumulator for jtag_shift, onewire_read and uart_rx.\"\n    },\n    {\n      \"name\": \"tms_dec\",\n      \"semantics\": \"(set P0 (eq R0 0)) (let R0 (sub R0 1))\",\n      \"why\": \"Fuses the JTAG last-bit compare and counter decrement before the clock edge.\"\n    }\n  ]\n}"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "uart_tx, jtag_shift, and the second half of manchester_tx repeat this exact LSB-out-and-shift-right sequence; it fixes the jtag TDI/d step and removes two clocks per bit in those loops."
+      },
+      {
+       "name": "out_msb",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "spi_master, spi_slave, i2c_write, and i2c_read use MSB-out with left-shift; this replaces a nested shift/set/let sequence with one clock and helps the tight spi_master repeat."
+      },
+      {
+       "name": "out_inv_lsb",
+       "semantics": "(set P0 (xor (and R0 1) 1))",
+       "why": "manchester_tx and onewire_write drive an inverted LSB; fusing the and/xor/set avoids extra temps in the very short 3-clock manchester half-bit window."
+      },
+      {
+       "name": "acc_msb_left",
+       "semantics": "(let R0 (or (shl R0 1) (in P0)))",
+       "why": "spi_master, spi_slave, and i2c_read accumulate sampled bits with R=(R<<1)|in; this collapses the read/shl/or sequence into one clock and gives spi_master slack."
+      },
+      {
+       "name": "inc_then_out_eq",
+       "semantics": "(let R0 (add R0 1)) (set P0 (eq R0 0))",
+       "why": "jtag_shift computes (set TMS (eq n 0)) then (let n (sub n 1)); doing the counter update and TMS compare in one step removes the last few clocks of jtag overrun."
+      }
+     ]
+    },
+    "cost": 62824.38165833333,
+    "ok": true,
+    "feedback": "Cost 62824 with 6288 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction out_msb: 321 um^2\ninstruction out_inv_lsb: 29 um^2\ninstruction acc_msb_left: 321 um^2, never used by any program\ninstruction inc_then_out_eq: 406 um^2, never used by any program\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 15 words, on time\nprogram spi_master: 22 words, 3 clocks LATE\nprogram spi_slave: 13 words, on time\nprogram i2c_write: 42 words, on time\nprogram i2c_read: 60 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 16 words, on time\nprogram ws2812: 13 words, on time\nprogram manchester_tx: 8 words, 3 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 21 words, 6 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 277,
+    "held_out_cost": 3259.5211666666673,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 30,
+      "late": 0
+     }
+    },
+    "id": "isa1",
+    "text": "The base program only misses deadlines in three bit-banging loops, so the useful additions are short fused sequences that appear verbatim in those loops (and in several other programs, which also lowers the average word count). I keep every fused instruction to one pin plus one register (plus the tiny literals already required by the language), so each added opcode fits the 11-operand-bit single-word case. These remove the repeated \u201ccompute into a temp, then set/let\u201d overhead and give enough slack in the 3/4/6-clock windows; `fast_loops` is enabled because the repeat-heavy loops pay a closing clock that the custom fused blocks do not need.\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"uart_tx, jtag_shift, and the second half of manchester_tx repeat this exact LSB-out-and-shift-right sequence; it fixes the jtag TDI/d step and removes two clocks per bit in those loops.\"\n    },\n    {\n      \"name\": \"out_msb\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"spi_master, spi_slave, i2c_write, and i2c_read use MSB-out with left-shift; this replaces a nested shift/set/let sequence with one clock and helps the tight spi_master repeat.\"\n    },\n    {\n      \"name\": \"out_inv_lsb\",\n      \"semantics\": \"(set P0 (xor (and R0 1) 1))\",\n      \"why\": \"manchester_tx and onewire_write drive an inverted LSB; fusing the and/xor/set avoids extra temps in the very short 3-clock manchester half-bit window.\"\n    },\n    {\n      \"name\": \"acc_msb_left\",\n      \"semantics\": \"(let R0 (or (shl R0 1) (in P0)))\",\n      \"why\": \"spi_master, spi_slave, and i2c_read accumulate sampled bits with R=(R<<1)|in; this collapses the read/shl/or sequence into one clock and gives spi_master slack.\"\n    },\n    {\n      \"name\": \"inc_then_out_eq\",\n      \"semantics\": \"(let R0 (add R0 1)) (set P0 (eq R0 0))\",\n      \"why\": \"jtag_shift computes (set TMS (eq n 0)) then (let n (sub n 1)); doing the counter update and TMS compare in one step removes the last few clocks of jtag overrun.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": false,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Fits uart_tx, manchester_tx and jtag_shift: emits the low bit then shifts the data register."
+      },
+      {
+       "name": "out_xor_lsb",
+       "semantics": "(set P0 (xor (and R0 1) 1))",
+       "why": "Fits the inverted first half-bit of manchester_tx."
+      },
+      {
+       "name": "out_msb_shift",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Fits spi_master and ws2812 MSB-first output plus left shift."
+      },
+      {
+       "name": "in_or_shl",
+       "semantics": "(let R0 (or (in P0) (shl R0 1)))",
+       "why": "Fits spi_master, spi_slave and i2c_read received-bit accumulation."
+      },
+      {
+       "name": "in_msb_or",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "Fits uart_rx, jtag_shift and onewire_read received-bit accumulation."
+      },
+      {
+       "name": "oe_out_lsb",
+       "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))",
+       "why": "Fits onewire_write open-drain bit output and LSB shift."
+      },
+      {
+       "name": "oe_out_msb_shift",
+       "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))",
+       "why": "Fits i2c_write/i2c_read open-drain MSB-first data output and left shift."
+      },
+      {
+       "name": "eq_set_dec",
+       "semantics": "(set P0 (eq R0 0)) (let R0 (sub R0 1))",
+       "why": "Fits jtag_shift's TMS end-of-count generation and counter decrement."
+      }
+     ]
+    },
+    "cost": 58836.523825,
+    "ok": true,
+    "feedback": "Cost 58837 with 2337 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction out_xor_lsb: 29 um^2\ninstruction out_msb_shift: 321 um^2\ninstruction in_or_shl: 321 um^2\ninstruction in_msb_or: 318 um^2\ninstruction oe_out_lsb: 319 um^2\ninstruction oe_out_msb_shift: 321 um^2\ninstruction eq_set_dec: 381 um^2\nprogram uart_tx: 14 words, on time\nprogram uart_rx: 14 words, on time\nprogram spi_master: 22 words, 4 clocks LATE\nprogram spi_slave: 13 words, on time\nprogram i2c_write: 41 words, on time\nprogram i2c_read: 57 words, on time\nprogram onewire_write: 24 words, on time\nprogram onewire_read: 14 words, on time\nprogram ws2812: 15 words, on time\nprogram manchester_tx: 10 words, 4 clocks LATE\nprogram usb_ls_tx: 32 words, on time\nprogram jtag_shift: 17 words, 4 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 273,
+    "held_out_cost": 3406.0165,
+    "held_out": {
+     "can_tx": {
+      "words": 30,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 33,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 30,
+      "late": 0
+     }
+    },
+    "id": "isa2",
+    "text": "The tight spots are the bit-banged shift loops. I\u2019d fuse the recurring \u201coutput one bit and shift\u201d / \u201cinput one bit into accumulator\u201d pairs, plus the two short NRZ/I\u00b2C/1-Wire output variants. That removes the spi_master, manchester_tx and jtag_shift overruns without encoding whole protocol frames. `fast_loops` is left off: these programs still keep their outer `loop`/`repeat` structure, and the fused bit instructions are enough; the 4884 um\u00b2 is better spent on useful opcodes than on loop-close only.\n\n```json\n{\n  \"fast_loops\": false,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Fits uart_tx, manchester_tx and jtag_shift: emits the low bit then shifts the data register.\"\n    },\n    {\n      \"name\": \"out_xor_lsb\",\n      \"semantics\": \"(set P0 (xor (and R0 1) 1))\",\n      \"why\": \"Fits the inverted first half-bit of manchester_tx.\"\n    },\n    {\n      \"name\": \"out_msb_shift\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"Fits spi_master and ws2812 MSB-first output plus left shift.\"\n    },\n    {\n      \"name\": \"in_or_shl\",\n      \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\",\n      \"why\": \"Fits spi_master, spi_slave and i2c_read received-bit accumulation.\"\n    },\n    {\n      \"name\": \"in_msb_or\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\",\n      \"why\": \"Fits uart_rx, jtag_shift and onewire_read received-bit accumulation.\"\n    },\n    {\n      \"name\": \"oe_out_lsb\",\n      \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Fits onewire_write open-drain bit output and LSB shift.\"\n    },\n    {\n      \"name\": \"oe_out_msb_shift\",\n      \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\",\n      \"why\": \"Fits i2c_write/i2c_read open-drain MSB-first data output and left shift.\"\n    },\n    {\n      \"name\": \"eq_set_dec\",\n      \"semantics\": \"(set P0 (eq R0 0)) (let R0 (sub R0 1))\",\n      \"why\": \"Fits jtag_shift's TMS end-of-count generation and counter decrement.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "uart_tx, manchester_tx and jtag_shift all do 'drive LSB, then shift right' as two statements inside an 8-bit repeat; fusing saves a word and a clock per bit and takes jtag's post-adv block from 6 statements to 5 inside a 6-clock window."
+      },
+      {
+       "name": "out_msb",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "spi_master, spi_slave and ws2812 emit MSB-first with the same pair. In spi_master this pair sits in the 4-clock window after (adv 4); collapsing it to one clock is what makes that window close."
+      },
+      {
+       "name": "in_bit",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "uart_rx, onewire_read and jtag_shift sample a pin into the top of a register while shifting the accumulator right. One word instead of a nested or/shl/shr tree, and it is on jtag's critical path after (adv 6)."
+      },
+      {
+       "name": "in_msb",
+       "semantics": "(let R0 (or (in P0) (shl R0 1)))",
+       "why": "shift-in with carry-left, used by spi_master (MISO), spi_slave (MOSI) and the i2c_read ACK/data loop; three programs, each currently burning two words and two clocks per bit."
+      },
+      {
+       "name": "shift_out_nand",
+       "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))",
+       "why": "open-drain MSB-first output with polarity flip, exactly the i2c data bit in i2c_write and i2c_read; oe (not set) is required for SDA, so it cannot reuse out_msb. One word, one clock instead of three statements."
+      },
+      {
+       "name": "shift_in_or",
+       "semantics": "(let R0 (or (in P0) (shr R0 1)))",
+       "why": "onewire_read assembles LSB-first: sample into bit 7 and shift the accumulator down. No base form expresses it in one instruction; saves 2 words and 2 clocks per bit of the 8-bit loop."
+      },
+      {
+       "name": "i2c_phase",
+       "semantics": "(adv K0) (oe P0 0) (wait P0 1) (adv K0) (oe P0 1)",
+       "why": "the i2c SCL half-period/low/wait-high/half-period/release run occurs twice in i2c_write and once in i2c_read. Five statements plus two 75-constant words become one word plus one constant word; P0+K0 = 8 operand bits, still one word."
+      },
+      {
+       "name": "i2c_clock",
+       "semantics": "(adv K0) (oe P0 0) (wait P0 1) (let R0 (or (in P1) (shl R0 1))) (adv K0) (oe P0 1)",
+       "why": "same SCL cycle but sampling the open-drain line while it is high, i.e. the i2c_read data loop and the ACK slot. Needs four operand fields so it costs two words, but replaces eight words of statements and constants; i2c timing is unchanged because both advs and the wait are preserved."
+      },
+      {
+       "name": "bit_pulse",
+       "semantics": "(oe P0 E0) (adv K0) (oe P1 E1) (adv K0) (oe P0 (xor E0 1))",
+       "why": "onewire_write's per-bit write-1 slot: pull line low, hold, release, hold, then take the complementary level out of the byte. Four statements and two 360/3240 constants collapse to one word; P0+P1+K0 = 11 bits exactly, so it stays single-word."
+      },
+      {
+       "name": "tms_last",
+       "semantics": "(set P0 (eq R0 0)) (let R0 (sub R0 1))",
+       "why": "jtag_shift asserts TMS on the last shift and decrements the counter as one step. Fusing removes two clocks from the block that follows (adv 6), which is the block that overran by one clock on every iteration."
+      }
+     ]
+    },
+    "cost": 71428.23216666667,
+    "ok": true,
+    "feedback": "Cost 71428 with 9267 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction out_msb: 321 um^2\ninstruction in_bit: 318 um^2\ninstruction in_msb: 321 um^2\ninstruction shift_out_nand: 321 um^2\ninstruction shift_in_or: 318 um^2, never used by any program\ninstruction i2c_phase: 588 um^2\ninstruction i2c_clock: 896 um^2\ninstruction bit_pulse: 593 um^2, never used by any program\ninstruction tms_last: 381 um^2\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 12 words, on time\nprogram spi_master: 20 words, 3 clocks LATE\nprogram spi_slave: 11 words, on time\nprogram i2c_write: 34 words, on time\nprogram i2c_read: 40 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 13 words, on time\nprogram ws2812: 13 words, on time\nprogram manchester_tx: 10 words, 5 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 16 words, 4 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 236,
+    "held_out_cost": 3186.2735000000002,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 28,
+      "late": 0
+     }
+    },
+    "id": "isa3",
+    "text": "The misses all come from the same shape: a bit-bang body whose non-waiting statements (set/let/pull/push/oe) pile up between two short `adv` windows, plus a loop-close clock that eats the last cycle of the window. So every added instruction should fuse a *contiguous statement run* that contains no `adv`/`wait`, because fused non-waiting statements collapse into one clock while the internal `adv`/`wait` still hold their timing. That converts word savings into deadline slack one-for-one.\n\nCoverage map (which program, which runs):\n\n| instruction | runs collapsed | programs |\n|---|---|---|\n| out_lsb | `(set P (and R 1))(let R (shr R 1))` | uart_tx, manchester_tx, jtag_shift |\n| out_msb | `(set P (shr R 7))(let R (shl R 1))` | spi_master, spi_slave, ws2812 |\n| in_bit | `(let R (or (shl (in P) 7) (shr R 1)))` | uart_rx, onewire_read, jtag_shift |\n| in_msb | `(let R (or (in P) (shl R 1)))` | spi_master, spi_slave, i2c_read |\n| shift_out_nand | `(set P (xor (shr R 7) 1))` (oe form) | i2c_write, i2c_read |\n| shift_in_or | `(let R (or (in P) (shr R 1)))` | onewire_read |\n| i2c_phase | `(adv K)(oe P 0)(wait P 1)(adv K)(oe P 1)` | i2c_write \u00d72, i2c_read |\n| i2c_clock | `(adv K)(oe P 0)(wait P 1)(adv K)(oe P 1)` + optional sample | i2c_write/read tails |\n| bit_pulse | `(oe P0 E0)(adv K)(oe P1 E1)(adv K)(oe P0 (xor E0 1))` | onewire_write |\n| tms_last | `(set P (eq R 0))(let R (sub R 1))` | jtag_shift |\n\nDeadline arithmetic after fusing (worst inter-adv block, clocks needed vs. allowed):\n\n- spi_master: `pull, set CS 0, let q 0, out_msb` = 4 \u2264 8; `set SCK 1, in_msb` = 2 \u2264 4; `set SCK 0, out_msb` = 2 \u2264 4 (was 4\u20135 vs 4). **met**\n- jtag_shift: `out_lsb, tms_last` = 2 \u2264 6 after the second `adv 6` (was 6\u20137 vs 6, the source of the 8-clock overrun over 8 iterations). **met**\n- manchester_tx: `shift_out_nand`-class single set + `pull` = 2 \u2264 3 after `adv 3` (was 3\u20134 vs 3). **met**\n\n`fast_loops` is bought: the loop-close clock is precisely what pushed jtag's 6-statement block over its 6-clock window and manchester's 3-statement block over 3. 4884 um\u00b2 is small next to 20 missed clocks at 3000 each. Every instruction is \u2264 11 operand bits (P+R = 6, P+K = 8, P0+P1+K = 11) so each is one word and one clock; `shift_in_or`/`tms_last` are single-use but each removes 2 words and 2 clocks from a program that is otherwise at the edge.\n\n```json\n{\"fast_loops\": true, \"instructions\": [\n{\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\", \"why\": \"uart_tx, manchester_tx and jtag_shift all do 'drive LSB, then shift right' as two statements inside an 8-bit repeat; fusing saves a word and a clock per bit and takes jtag's post-adv block from 6 statements to 5 inside a 6-clock window.\"},\n{\"name\": \"out_msb\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\", \"why\": \"spi_master, spi_slave and ws2812 emit MSB-first with the same pair. In spi_master this pair sits in the 4-clock window after (adv 4); collapsing it to one clock is what makes that window close.\"},\n{\"name\": \"in_bit\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\", \"why\": \"uart_rx, onewire_read and jtag_shift sample a pin into the top of a register while shifting the accumulator right. One word instead of a nested or/shl/shr tree, and it is on jtag's critical path after (adv 6).\"},\n{\"name\": \"in_msb\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\", \"why\": \"shift-in with carry-left, used by spi_master (MISO), spi_slave (MOSI) and the i2c_read ACK/data loop; three programs, each currently burning two words and two clocks per bit.\"},\n{\"name\": \"shift_out_nand\", \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\", \"why\": \"open-drain MSB-first output with polarity flip, exactly the i2c data bit in i2c_write and i2c_read; oe (not set) is required for SDA, so it cannot reuse out_msb. One word, one clock instead of three statements.\"},\n{\"name\": \"shift_in_or\", \"semantics\": \"(let R0 (or (in P0) (shr R0 1)))\", \"why\": \"onewire_read assembles LSB-first: sample into bit 7 and shift the accumulator down. No base form expresses it in one instruction; saves 2 words and 2 clocks per bit of the 8-bit loop.\"},\n{\"name\": \"i2c_phase\", \"semantics\": \"(adv K0) (oe P0 0) (wait P0 1) (adv K0) (oe P0 1)\", \"why\": \"the i2c SCL half-period/low/wait-high/half-period/release run occurs twice in i2c_write and once in i2c_read. Five statements plus two 75-constant words become one word plus one constant word; P0+K0 = 8 operand bits, still one word.\"},\n{\"name\": \"i2c_clock\", \"semantics\": \"(adv K0) (oe P0 0) (wait P0 1) (let R0 (or (in P1) (shl R0 1))) (adv K0) (oe P0 1)\", \"why\": \"same SCL cycle but sampling the open-drain line while it is high, i.e. the i2c_read data loop and the ACK slot. Needs four operand fields so it costs two words, but replaces eight words of statements and constants; i2c timing is unchanged because both advs and the wait are preserved.\"},\n{\"name\": \"bit_pulse\", \"semantics\": \"(oe P0 E0) (adv K0) (oe P1 E1) (adv K0) (oe P0 (xor E0 1))\", \"why\": \"onewire_write's per-bit write-1 slot: pull line low, hold, release, hold, then take the complementary level out of the byte. Four statements and two 360/3240 constants collapse to one word; P0+P1+K0 = 11 bits exactly, so it stays single-word.\"},\n{\"name\": \"tms_last\", \"semantics\": \"(set P0 (eq R0 0)) (let R0 (sub R0 1))\", \"why\": \"jtag_shift asserts TMS on the last shift and decrements the counter as one step. Fusing removes two clocks from the block that follows (adv 6), which is the block that overran by one clock on every iteration.\"}\n]}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Fuses the exact uart_tx bit-output burst and the manchester_tx second-half burst into one clock before adv; also shortens the program without changing order."
+      },
+      {
+       "name": "inv_lsb",
+       "semantics": "(set P0 (xor (and R0 1) 1))",
+       "why": "Matches manchester_tx idle/inverse LSB emission and i2c-style inverted-bit preparation patterns; removes the multi-step nested expression overhead in a tight window."
+      },
+      {
+       "name": "out_msb_shift",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Fuses spi_master, spi_slave, ws2812 and i2c byte-shift output bursts: drive the top bit and rotate the data word for the next bit in one clock."
+      },
+      {
+       "name": "out_msb_low_shift",
+       "semantics": "(set P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))",
+       "why": "Matches the i2c_write/i2c_read open-drain inverted MSB burst plus data shift; helps where the inverted drive and next-bit setup are adjacent."
+      },
+      {
+       "name": "sample_lsb_or_shift",
+       "semantics": "(let R0 (or (in P0) (shl R0 1)))",
+       "why": "Matches the spi_master and spi_slave receive accumulation form; removes the temporary computation chain around the input-dependent or/shl expression."
+      },
+      {
+       "name": "sample_msb_or_shift",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "Matches the onewire_read and jtag_shift MSB-first accumulation burst; the same ordered sequence is the expensive part before the next timing edge."
+      },
+      {
+       "name": "jtag_bit",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1)) (set P1 (eq R1 0)) (let R1 (sub R1 1))",
+       "why": "Fuses the four JTAG pre-edge statements: emit TDI LSB, update TMS from the counter, and decrement the counter before the adv/TCK edge."
+      },
+      {
+       "name": "tck_high_sample",
+       "semantics": "(set P0 1) (let R0 (or (shl (in P1) 7) (shr R0 1)))",
+       "why": "Combines the JTAG SCK/TCK-high drive with the sampled-input accumulation, reducing the burst between the preceding deadline and the next adv."
+      },
+      {
+       "name": "usb_nrzi_bit",
+       "semantics": "(let R0 (shr R0 1)) (set P0 (xor R1 1)) (set P1 R1)",
+       "why": "Matches the usb_ls_tx common path: advance the data bit and drive the complementary NRZI pair; it appears in the same order in the per-bit loop."
+      }
+     ]
+    },
+    "cost": 58099.41120833333,
+    "ok": true,
+    "feedback": "Cost 58099 with 10728 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction inv_lsb: 29 um^2\ninstruction out_msb_shift: 321 um^2\ninstruction out_msb_low_shift: 327 um^2, never used by any program\ninstruction sample_lsb_or_shift: 321 um^2\ninstruction sample_msb_or_shift: 318 um^2\ninstruction jtag_bit: 3531 um^2\ninstruction tck_high_sample: 330 um^2\ninstruction usb_nrzi_bit: 341 um^2, never used by any program\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 12 words, on time\nprogram spi_master: 20 words, 3 clocks LATE\nprogram spi_slave: 11 words, on time\nprogram i2c_write: 42 words, on time\nprogram i2c_read: 58 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 13 words, on time\nprogram ws2812: 13 words, on time\nprogram manchester_tx: 8 words, 3 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 15 words, 4 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 259,
+    "held_out_cost": 3186.2735000000002,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 28,
+      "late": 0
+     }
+    },
+    "id": "isa4",
+    "text": "The deficits are local, not whole-program: they come from a few repeated statement bursts sitting in front of short `adv` windows. The cheap fix is to fuse only those bursts that appear verbatim in the programs, keep each added opcode to one word where possible, and use `fast_loops` because the affected loops are exactly the repeat/bit-bang loops; 4884 \u00b5m\u00b2 is far below the 6000 \u00b5s-scale deadline penalties it helps remove.\n\nThe selected set below targets the recurring tight sequences:\n- Manchester/UART LSB emit-and-advance bursts.\n- SPI/JTAG/WS2812-style MSB output plus shift bursts.\n- SPI/JTAG receive-side shift-accumulate bursts, without adding a second operand word.\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Fuses the exact uart_tx bit-output burst and the manchester_tx second-half burst into one clock before adv; also shortens the program without changing order.\"\n    },\n    {\n      \"name\": \"inv_lsb\",\n      \"semantics\": \"(set P0 (xor (and R0 1) 1))\",\n      \"why\": \"Matches manchester_tx idle/inverse LSB emission and i2c-style inverted-bit preparation patterns; removes the multi-step nested expression overhead in a tight window.\"\n    },\n    {\n      \"name\": \"out_msb_shift\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"Fuses spi_master, spi_slave, ws2812 and i2c byte-shift output bursts: drive the top bit and rotate the data word for the next bit in one clock.\"\n    },\n    {\n      \"name\": \"out_msb_low_shift\",\n      \"semantics\": \"(set P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\",\n      \"why\": \"Matches the i2c_write/i2c_read open-drain inverted MSB burst plus data shift; helps where the inverted drive and next-bit setup are adjacent.\"\n    },\n    {\n      \"name\": \"sample_lsb_or_shift\",\n      \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\",\n      \"why\": \"Matches the spi_master and spi_slave receive accumulation form; removes the temporary computation chain around the input-dependent or/shl expression.\"\n    },\n    {\n      \"name\": \"sample_msb_or_shift\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\",\n      \"why\": \"Matches the onewire_read and jtag_shift MSB-first accumulation burst; the same ordered sequence is the expensive part before the next timing edge.\"\n    },\n    {\n      \"name\": \"jtag_bit\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1)) (set P1 (eq R1 0)) (let R1 (sub R1 1))\",\n      \"why\": \"Fuses the four JTAG pre-edge statements: emit TDI LSB, update TMS from the counter, and decrement the counter before the adv/TCK edge.\"\n    },\n    {\n      \"name\": \"tck_high_sample\",\n      \"semantics\": \"(set P0 1) (let R0 (or (shl (in P1) 7) (shr R0 1)))\",\n      \"why\": \"Combines the JTAG SCK/TCK-high drive with the sampled-input accumulation, reducing the burst between the preceding deadline and the next adv.\"\n    },\n    {\n      \"name\": \"usb_nrzi_bit\",\n      \"semantics\": \"(let R0 (shr R0 1)) (set P0 (xor R1 1)) (set P1 R1)\",\n      \"why\": \"Matches the usb_ls_tx common path: advance the data bit and drive the complementary NRZI pair; it appears in the same order in the per-bit loop.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Fuses the common output-LSB-and-consume step used in uart_tx, manchester_tx and jtag_shift; helps clear the manchester/jtag deadline pressure."
+      },
+      {
+       "name": "out_msb",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Fuses MSB-first transmit and left-shift for spi_master, spi_slave and ws2812; reduces work between the tight SPI clock-half deadlines."
+      },
+      {
+       "name": "oe_msb_inv",
+       "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))",
+       "why": "Matches the open-drain I2C data-bit idiom in i2c_write and i2c_read, saving words in the 8-bit loops."
+      },
+      {
+       "name": "oe_lsb_inv",
+       "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))",
+       "why": "Matches the 1-Wire write data slot in onewire_write and keeps its tight 360/3240 clock slot sequence intact."
+      },
+      {
+       "name": "acc_l",
+       "semantics": "(let R0 (or (in P0) (shl R0 1)))",
+       "why": "Fuses pin-sample-and-left-shift accumulation for spi_master, spi_slave and i2c_read."
+      },
+      {
+       "name": "acc_top",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "Fuses the top-inserting receive accumulator used by uart_rx, onewire_read and jtag_shift."
+      },
+      {
+       "name": "set1_acc_l",
+       "semantics": "(set P0 1) (let R0 (or (in P1) (shl R0 1)))",
+       "why": "Combines clock-high assert plus sample in spi_master, removing one instruction/clock before the following adv deadline."
+      },
+      {
+       "name": "set1_acc_top",
+       "semantics": "(set P0 1) (let R0 (or (shl (in P1) 7) (shr R0 1)))",
+       "why": "Combines TCK/SCK-high assert plus top-insert sampling in jtag_shift and helps its 8-clock miss directly."
+      },
+      {
+       "name": "set_eq_dec",
+       "semantics": "(set P0 (eq R0 0)) (let R0 (sub R0 1))",
+       "why": "Matches the jtag_shift counter idiom (set TMS (eq n 0); let n (sub n 1)), removing two statements per bit."
+      },
+      {
+       "name": "set_xor_one",
+       "semantics": "(set P0 (xor (and R0 1) 1))",
+       "why": "Fuses the inverted current-bit assert used by manchester_tx without forcing the following adv3 into a larger macro."
+      }
+     ]
+    },
+    "cost": 55157.429225,
+    "ok": true,
+    "feedback": "Cost 55157 with 7878 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction out_msb: 321 um^2\ninstruction oe_msb_inv: 321 um^2\ninstruction oe_lsb_inv: 319 um^2\ninstruction acc_l: 321 um^2\ninstruction acc_top: 318 um^2\ninstruction set1_acc_l: 327 um^2\ninstruction set1_acc_top: 330 um^2\ninstruction set_eq_dec: 381 um^2\ninstruction set_xor_one: 29 um^2\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 12 words, on time\nprogram spi_master: 19 words, 3 clocks LATE\nprogram spi_slave: 11 words, on time\nprogram i2c_write: 39 words, on time\nprogram i2c_read: 55 words, on time\nprogram onewire_write: 22 words, on time\nprogram onewire_read: 13 words, on time\nprogram ws2812: 13 words, on time\nprogram manchester_tx: 8 words, 3 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 15 words, 4 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 249,
+    "held_out_cost": 3186.2735000000002,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 28,
+      "late": 0
+     }
+    },
+    "id": "isa5",
+    "text": "The baseline misses are small and concentrated in the three bit-banged 8-cycle loops. A compact set of fused primitives removes the repeated `mask/shift`, open-drain bit, sample/accumulate and counter/compare idioms without needing program-sized macros. I\u2019d enable `fast_loops`: 4884 \u00b5m\u00b2 is cheap versus the 60000 baseline deadline-miss penalty, and it also makes the remaining repeat-heavy programs safer.\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Fuses the common output-LSB-and-consume step used in uart_tx, manchester_tx and jtag_shift; helps clear the manchester/jtag deadline pressure.\"\n    },\n    {\n      \"name\": \"out_msb\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"Fuses MSB-first transmit and left-shift for spi_master, spi_slave and ws2812; reduces work between the tight SPI clock-half deadlines.\"\n    },\n    {\n      \"name\": \"oe_msb_inv\",\n      \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\",\n      \"why\": \"Matches the open-drain I2C data-bit idiom in i2c_write and i2c_read, saving words in the 8-bit loops.\"\n    },\n    {\n      \"name\": \"oe_lsb_inv\",\n      \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Matches the 1-Wire write data slot in onewire_write and keeps its tight 360/3240 clock slot sequence intact.\"\n    },\n    {\n      \"name\": \"acc_l\",\n      \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\",\n      \"why\": \"Fuses pin-sample-and-left-shift accumulation for spi_master, spi_slave and i2c_read.\"\n    },\n    {\n      \"name\": \"acc_top\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\",\n      \"why\": \"Fuses the top-inserting receive accumulator used by uart_rx, onewire_read and jtag_shift.\"\n    },\n    {\n      \"name\": \"set1_acc_l\",\n      \"semantics\": \"(set P0 1) (let R0 (or (in P1) (shl R0 1)))\",\n      \"why\": \"Combines clock-high assert plus sample in spi_master, removing one instruction/clock before the following adv deadline.\"\n    },\n    {\n      \"name\": \"set1_acc_top\",\n      \"semantics\": \"(set P0 1) (let R0 (or (shl (in P1) 7) (shr R0 1)))\",\n      \"why\": \"Combines TCK/SCK-high assert plus top-insert sampling in jtag_shift and helps its 8-clock miss directly.\"\n    },\n    {\n      \"name\": \"set_eq_dec\",\n      \"semantics\": \"(set P0 (eq R0 0)) (let R0 (sub R0 1))\",\n      \"why\": \"Matches the jtag_shift counter idiom (set TMS (eq n 0); let n (sub n 1)), removing two statements per bit.\"\n    },\n    {\n      \"name\": \"set_xor_one\",\n      \"semantics\": \"(set P0 (xor (and R0 1) 1))\",\n      \"why\": \"Fuses the inverted current-bit assert used by manchester_tx without forcing the following adv3 into a larger macro.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Replaces (set P (and R 1)) (let R (shr R 1)) in jtag_shift and the second half of manchester_tx; one clock instead of two and removes the operator-expansion path from the 3/6 clock windows."
+      },
+      {
+       "name": "out_lsb_inv",
+       "semantics": "(set P0 (xor (and R0 1) 1))",
+       "why": "Fuses the inverted LSB drive used by manchester_tx without folding in the later shift; shortens the first-half bit window that otherwise misses by 6 clocks."
+      },
+      {
+       "name": "out_msb",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Matches spi_master, spi_slave and ws2812 bit emission; one fused statement per transmitted bit and fewer words/clocks around the 4-clock SPI slots."
+      },
+      {
+       "name": "in_lsb_acc",
+       "semantics": "(let R0 (or (in P0) (shl R0 1)))",
+       "why": "Matches the MSB-first receive accumulators in spi_master, spi_slave and i2c_read; replaces shl/or/operator setup with one sampled accumulate."
+      },
+      {
+       "name": "in_msb_acc",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "Matches uart_rx, onewire_read and jtag_shift sampling; fuses input placement and accumulator shift in the observed order."
+      },
+      {
+       "name": "eq_dec_set",
+       "semantics": "(set P0 (eq R0 0)) (let R0 (sub R0 1))",
+       "why": "Exactly matches jtag_shift's (set TMS (eq n 0)) (let n (sub n 1)); removes two short-window statements per bit and helps cover the 8-clock miss."
+      },
+      {
+       "name": "spi_byte_start",
+       "semantics": "(pull R0) (set P0 0) (let R1 0) (set P1 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Folds spi_master's post-adv8 start sequence: fetch byte, assert CS, clear q, and emit the first MOSI bit before the first adv 4. This is the main remaining spi_master deadline repair."
+      },
+      {
+       "name": "oe_msb_inv",
+       "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))",
+       "why": "Matches both i2c_write and i2c_read transmit-bit bodies; shortens open-drain bit setup around the 75-clock I2C slots."
+      },
+      {
+       "name": "oe_lsb_inv_shift",
+       "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))",
+       "why": "Matches onewire_write's inverted LSB slot drive and byte shift; removes the and/xor/let expansion from the tight reset/recovery sequence."
+      }
+     ]
+    },
+    "cost": 57842.90914166666,
+    "ok": true,
+    "feedback": "Cost 57843 with 10545 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction out_lsb_inv: 29 um^2\ninstruction out_msb: 321 um^2\ninstruction in_lsb_acc: 321 um^2\ninstruction in_msb_acc: 318 um^2\ninstruction eq_dec_set: 381 um^2\ninstruction spi_byte_start: 3324 um^2, never used by any program\ninstruction oe_msb_inv: 321 um^2\ninstruction oe_lsb_inv_shift: 319 um^2\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 12 words, on time\nprogram spi_master: 20 words, 3 clocks LATE\nprogram spi_slave: 11 words, on time\nprogram i2c_write: 39 words, on time\nprogram i2c_read: 55 words, on time\nprogram onewire_write: 22 words, on time\nprogram onewire_read: 13 words, on time\nprogram ws2812: 13 words, on time\nprogram manchester_tx: 8 words, 3 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 16 words, 4 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 251,
+    "held_out_cost": 3186.2735000000002,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 28,
+      "late": 0
+     }
+    },
+    "id": "isa6",
+    "text": "The base ISA pays for every operator and loop close in the tightest 3\u20136 clock windows, so the three misses come from repeated `set/let` expansion and loop overhead, not from the protocol timing itself. Enabling `fast_loops` is clearly worth 4884 \u00b5m\u00b2 because it removes per-iteration closing costs in all six repeated bit loops and prevents timing slips while the extra instructions shorten the hot paths.\n\nThe added instructions are small same-order macros. They fuse the repeated \u201cdrive one data bit and rotate/shift the byte\u201d and \u201csample one bit into an accumulator\u201d patterns, plus the few short sequences needed by spi_master, jtag_shift and manchester_tx. Each uses only P/R operands in the semantics shown, so most fit in one encoded word; the constants are 0, 1, 7, or small loop counts.\n\n```json\n{\n  \"fast_loops\": true,\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Replaces (set P (and R 1)) (let R (shr R 1)) in jtag_shift and the second half of manchester_tx; one clock instead of two and removes the operator-expansion path from the 3/6 clock windows.\"\n    },\n    {\n      \"name\": \"out_lsb_inv\",\n      \"semantics\": \"(set P0 (xor (and R0 1) 1))\",\n      \"why\": \"Fuses the inverted LSB drive used by manchester_tx without folding in the later shift; shortens the first-half bit window that otherwise misses by 6 clocks.\"\n    },\n    {\n      \"name\": \"out_msb\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"Matches spi_master, spi_slave and ws2812 bit emission; one fused statement per transmitted bit and fewer words/clocks around the 4-clock SPI slots.\"\n    },\n    {\n      \"name\": \"in_lsb_acc\",\n      \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\",\n      \"why\": \"Matches the MSB-first receive accumulators in spi_master, spi_slave and i2c_read; replaces shl/or/operator setup with one sampled accumulate.\"\n    },\n    {\n      \"name\": \"in_msb_acc\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\",\n      \"why\": \"Matches uart_rx, onewire_read and jtag_shift sampling; fuses input placement and accumulator shift in the observed order.\"\n    },\n    {\n      \"name\": \"eq_dec_set\",\n      \"semantics\": \"(set P0 (eq R0 0)) (let R0 (sub R0 1))\",\n      \"why\": \"Exactly matches jtag_shift's (set TMS (eq n 0)) (let n (sub n 1)); removes two short-window statements per bit and helps cover the 8-clock miss.\"\n    },\n    {\n      \"name\": \"spi_byte_start\",\n      \"semantics\": \"(pull R0) (set P0 0) (let R1 0) (set P1 (shr R0 7)) (let R0 (shl R0 1))\",\n      \"why\": \"Folds spi_master's post-adv8 start sequence: fetch byte, assert CS, clear q, and emit the first MOSI bit before the first adv 4. This is the main remaining spi_master deadline repair.\"\n    },\n    {\n      \"name\": \"oe_msb_inv\",\n      \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\",\n      \"why\": \"Matches both i2c_write and i2c_read transmit-bit bodies; shortens open-drain bit setup around the 75-clock I2C slots.\"\n    },\n    {\n      \"name\": \"oe_lsb_inv_shift\",\n      \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\",\n      \"why\": \"Matches onewire_write's inverted LSB slot drive and byte shift; removes the and/xor/let expansion from the tight reset/recovery sequence.\"\n    }\n  ]\n}\n```"
+   },
+   {
+    "parent": "new",
+    "round": 0,
+    "spec": {
+     "fast_loops": true,
+     "instructions": [
+      {
+       "name": "out_lsb",
+       "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))",
+       "why": "Used as-is in uart_tx, manchester_tx and jtag_shift to emit the LSB and advance the byte word."
+      },
+      {
+       "name": "set_lsb_inv",
+       "semantics": "(set P0 (xor (and R0 1) 1))",
+       "why": "Used as-is for manchester_tx\u2019s inverted first half-bit output without consuming a second clock."
+      },
+      {
+       "name": "out_msb_shift",
+       "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))",
+       "why": "Used as-is in spi_master, spi_slave and ws2812 for MSB-first output plus word rotation."
+      },
+      {
+       "name": "oe_msb_shift_inv",
+       "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))",
+       "why": "Used as-is in both i2c_write and i2c_read data-bit loops: open-drain inverted MSB then rotate."
+      },
+      {
+       "name": "sample_in7_or_shr",
+       "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))",
+       "why": "Used as-is in uart_rx, onewire_read and jtag_shift for MSB sampling into a right-shifting accumulator."
+      },
+      {
+       "name": "sample_in_or_shl",
+       "semantics": "(let R0 (or (in P0) (shl R0 1)))",
+       "why": "Used as-is in spi_master, spi_slave and i2c_read for LSB-first sampling into a left-shifting accumulator."
+      },
+      {
+       "name": "set_eq_dec",
+       "semantics": "(set P0 (eq R0 0)) (let R0 (sub R0 1))",
+       "why": "Used as-is in jtag_shift to drive TMS from the remaining count and decrement that count in one clock."
+      }
+     ]
+    },
+    "cost": 54227.06181666667,
+    "ok": true,
+    "feedback": "Cost 54227 with 6901 um^2 of added hardware.\ninstruction out_lsb: 327 um^2\ninstruction set_lsb_inv: 29 um^2\ninstruction out_msb_shift: 321 um^2\ninstruction oe_msb_shift_inv: 321 um^2\ninstruction sample_in7_or_shr: 318 um^2\ninstruction sample_in_or_shl: 321 um^2\ninstruction set_eq_dec: 381 um^2\ninstruction zero-overhead loops: 4884 um^2\nprogram uart_tx: 12 words, on time\nprogram uart_rx: 12 words, on time\nprogram spi_master: 20 words, 3 clocks LATE\nprogram spi_slave: 11 words, on time\nprogram i2c_write: 39 words, on time\nprogram i2c_read: 55 words, on time\nprogram onewire_write: 25 words, on time\nprogram onewire_read: 13 words, on time\nprogram ws2812: 13 words, on time\nprogram manchester_tx: 8 words, 3 clocks LATE\nprogram usb_ls_tx: 30 words, on time\nprogram jtag_shift: 16 words, 4 clocks LATE",
+    "late": [
+     "spi_master",
+     "manchester_tx",
+     "jtag_shift"
+    ],
+    "words": 254,
+    "held_out_cost": 3186.2735000000002,
+    "held_out": {
+     "can_tx": {
+      "words": 29,
+      "late": 0
+     },
+     "nec_ir": {
+      "words": 30,
+      "late": 0
+     },
+     "swd_request": {
+      "words": 28,
+      "late": 0
+     }
+    },
+    "id": "isa7",
+    "text": "The added ops are only verbatim fusions of consecutive statements that occur in the given programs; they do not try to absorb `(adv)`/`(wait)` time, since those still consume the protocol interval. The useful fusions are the serial shift/output forms, the two sample forms, the open-drain I\u00b2C data-bit form, the 1-Wire/manchester inverted-LSB set, and the JTAG \u201ccompare-and-decrement\u201d pair. Enabling `fast_loops` is worth it because the reported misses are only a few clocks and come from loop-heavy timed I/O.\n\n```json\n{\"fast_loops\": true, \"instructions\": [{\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\", \"why\": \"Used as-is in uart_tx, manchester_tx and jtag_shift to emit the LSB and advance the byte word.\"}, {\"name\": \"set_lsb_inv\", \"semantics\": \"(set P0 (xor (and R0 1) 1))\", \"why\": \"Used as-is for manchester_tx\u2019s inverted first half-bit output without consuming a second clock.\"}, {\"name\": \"out_msb_shift\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\", \"why\": \"Used as-is in spi_master, spi_slave and ws2812 for MSB-first output plus word rotation.\"}, {\"name\": \"oe_msb_shift_inv\", \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\", \"why\": \"Used as-is in both i2c_write and i2c_read data-bit loops: open-drain inverted MSB then rotate.\"}, {\"name\": \"sample_in7_or_shr\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\", \"why\": \"Used as-is in uart_rx, onewire_read and jtag_shift for MSB sampling into a right-shifting accumulator.\"}, {\"name\": \"sample_in_or_shl\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\", \"why\": \"Used as-is in spi_master, spi_slave and i2c_read for LSB-first sampling into a left-shifting accumulator.\"}, {\"name\": \"set_eq_dec\", \"semantics\": \"(set P0 (eq R0 0)) (let R0 (sub R0 1))\", \"why\": \"Used as-is in jtag_shift to drive TMS from the remaining count and decrement that count in one clock.\"}]}\n```"
+   }
+  ],
   "BLOCKS": []
  },
  "chosen": null

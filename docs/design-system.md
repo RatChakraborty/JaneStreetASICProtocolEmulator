@@ -343,6 +343,12 @@ write 20,000 tokens of reasoning before each answer, then has to answer, and use
 same for every design, because it is part of the comparison. The layout optimizer is a search without a language model.
 With a limit of 12,000 and nothing that ends the reasoning, its first job gave eight empty answers, so that round is asked again.
 
+First round of A-Q4 with the reasoning limit (`runs/arch-q4`): all eight instruction sets are valid, against three of eight in A0's first
+round. Their costs run from 54,227 to 71,428, and A0's final choice costs 92,288 under the same grader (lower is better). The best
+one runs the visible programs in 254 words instead of 284. The SPI master, Manchester transmitter and JTAG shifter still miss their
+deadlines, by 3, 3 and 4 clocks instead of 5, 5 and 6. The cost on the held-out programs is the same as A0's, 3,186, so the gain
+shows only on the programs that the architect sees. Two more rounds follow.
+
 **Descriptions that contradict the plan.** The architect's first complete plan passed every wiring check, but five of its ten
 module descriptions could not be built: the deadline unit needs a count that it has no port for, and the execution unit reads bit
 88 of a 32-bit bus. `chip.contradictions` finds such cases. The modules are described again with the finished neighbors in view,
