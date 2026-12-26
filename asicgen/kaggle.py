@@ -18,8 +18,8 @@ WORKER = Path(__file__).parent / "worker" / "main.py"
 LLAMA = Path(__file__).parent / "worker" / "llama.py"
 KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
-GATE = OWNER.parent / "kaggle_gate"     # when the next request may go out
-SPACING_S, REFUSED_S = 25, 150           # Kaggle asked for 105 s after a refusal
+GATES = OWNER.parent                 # when the next request of each kind may go out
+SPACING_S, REFUSED_S = 25, 150
 
 
 def request(id, messages, n=1, temperature=0.8, max_tokens=2500):
@@ -30,19 +30,28 @@ class RateLimited(RuntimeError):
     pass
 
 
-def _turn(pause=0.0, gate=None):
-    """Wait until this process may call Kaggle. All processes share one gate, because Kaggle limits them together.
-    With a pause, nobody calls for that many seconds."""
-    gate = gate or GATE
-    gate.parent.mkdir(exist_ok=True)
-    with open(gate, "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
+class NotReady(RuntimeError):
+    pass
+
+
+def _turn(kind, pause=0.0, wait=True):
+    """Wait until this process may send this kind of request. All processes share the gate, because Kaggle limits
+    them together, and each kind has its own limit. With a pause, nobody sends this kind for that many seconds."""
+    GATES.mkdir(exist_ok=True)
+    with open(GATES / f"kaggle_{kind}", "a+") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+        except BlockingIOError:
+            raise RateLimited(f"kaggle {kind}: another process is waiting for its turn") from None
         f.seek(0)
         free = float(f.read() or 0)
+        left = max(0.0, free - time.time())
         if pause:
             free = max(free, time.time() + pause)
+        elif left and not wait:
+            raise RateLimited(f"kaggle {kind}: not yet")
         else:
-            time.sleep(min(REFUSED_S, max(0.0, free - time.time())))
+            time.sleep(min(REFUSED_S, left))
             free = time.time() + SPACING_S
         f.seek(0)
         f.truncate()
@@ -50,7 +59,7 @@ def _turn(pause=0.0, gate=None):
 
 
 def _cli(*args, timeout=180):
-    _turn()
+    _turn(args[1], wait=args[1] != "status")
     # In the cloud session the proxy supplies the real credential.
     env = {"KAGGLE_USERNAME": "proxy", "KAGGLE_KEY": "0" * 32, **os.environ}
     r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
@@ -58,7 +67,7 @@ def _cli(*args, timeout=180):
         text = r.stdout + r.stderr
         kind = RateLimited if "429" in text or "rate limited" in text else RuntimeError
         if kind is RateLimited:
-            _turn(REFUSED_S)
+            _turn(args[1], pause=REFUSED_S)
         raise kind(f"kaggle {' '.join(args[:2])}: {text[-1500:]}")
     return r.stdout
 
@@ -151,44 +160,45 @@ def status(ref):
     return _cli("kernels", "status", _full(ref)).strip()
 
 
-def fetch(ref, job_id):
-    """Replies of a finished job. Fails if the kernel's output belongs to another job."""
+def _replies(ref, job_id):
+    """Replies of a finished job. NotReady if there are none or they belong to another job."""
     with tempfile.TemporaryDirectory() as td:
-        for nap in (300, 900, 0):         # quick retries only extend the limit
-            try:
-                _cli("kernels", "output", _full(ref), "-p", td, timeout=600)
-                break
-            except RateLimited:
-                if not nap:
-                    raise
-                time.sleep(nap)
+        _cli("kernels", "output", _full(ref), "-p", td, timeout=600)
         path = Path(td, "replies.json")
         if not path.exists():
             logs = "".join(p.read_text(errors="replace")[-3000:] for p in Path(td).glob("*.log"))
-            raise RuntimeError("job wrote no replies\n" + logs)
+            raise NotReady("job wrote no replies\n" + logs)
         d = json.loads(path.read_text())
     if d["job"] != job_id:
-        raise RuntimeError(f"output is from job {d['job']}, not {job_id}")
+        raise NotReady(f"output is from job {d['job']}, not {job_id}")
     return d
 
 
 def wait(ref, job_id, poll_s=120, limit_s=7200):
-    """Poll until the job ends. The job keeps running if this process stops."""
+    """Poll until the job ends. The job keeps running if this process stops.
+    Finished replies are looked for first, because Kaggle can refuse the job's state for hours. The state is only
+    needed to notice a job that ended without replies."""
     end, misses = time.time() + limit_s, 0
     while time.time() < end:
         try:
-            s, misses = status(ref).lower(), 0
+            return _replies(ref, job_id)
+        except NotReady:
+            misses = 0
         except (RuntimeError, subprocess.TimeoutExpired):
             misses += 1
             if misses > 8:
                 raise
             time.sleep(poll_s * misses)
             continue
+        try:
+            s = status(ref).lower()
+        except (RuntimeError, subprocess.TimeoutExpired):
+            s = ""
         if "complete" in s:
-            return fetch(ref, job_id)
+            return _replies(ref, job_id)
         if "error" in s or "cancel" in s:
             try:
-                return fetch(ref, job_id)
+                return _replies(ref, job_id)
             except RuntimeError as e:
                 raise RuntimeError(f"{s}\n{e}") from e
         time.sleep(poll_s)

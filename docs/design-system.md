@@ -364,6 +364,12 @@ Qwen4 writes 90 tokens per second and Qwen3.8 writes 30, so Qwen4 is the base fo
 are the fairer comparison and come next. The new model runs on the hardware that the old one was chosen for. A trained old model is
 therefore only useful if it comes close to the new one.
 
+Plain Qwen4 on the held-out practice modules (`runs/practice-q4-test`, 4 answers for each of 32 tasks): 30 tasks solved and 82
+of 128 answers right. By family, tasks solved: burst shifter 12 of 12, pulse meter 4 of 4, stack 4 of 4, sequencer 10 of 12.
+Of the 46 failed answers, 31 reached the limit of 14,000 tokens before writing a module, 14 were wrong, and 1 had no module.
+The limit is therefore the main cause of failure, and an adapter trained on the shorter right answers could help by reasoning
+for less. The run took 3 hours, so the size of the adapter test has to fit the same speed.
+
 **Several adapters on Qwen4** (`asicgen/train/skills.py`). One adapter each for writing a module, repairing one, and reading a
 contract exactly, plus one adapter trained on all three together. The training data are the model's own answers, with their
 reasoning, that the tools proved right, and items that it sometimes gets wrong come first. No second model writes any of it. The test

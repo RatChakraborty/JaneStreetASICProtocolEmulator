@@ -4,5 +4,55 @@
  "fix": null,
  "samples": 4,
  "asked": 32,
- "job": "asicgen-qwen4-35b"
+ "job": "asicgen-qwen4-35b",
+ "result": {
+  "burst_shifter": {
+   "tasks": 12,
+   "solved": 12,
+   "answers": 48,
+   "right": 35,
+   "compiled": 36
+  },
+  "pulse_meter": {
+   "tasks": 4,
+   "solved": 4,
+   "answers": 16,
+   "right": 15,
+   "compiled": 15
+  },
+  "stack": {
+   "tasks": 4,
+   "solved": 4,
+   "answers": 16,
+   "right": 13,
+   "compiled": 16
+  },
+  "sequencer": {
+   "tasks": 12,
+   "solved": 10,
+   "answers": 48,
+   "right": 19,
+   "compiled": 29
+  }
+ },
+ "log": {
+  "engine": "llama.cpp",
+  "seconds": {
+   "engine": 20,
+   "downloaded": 630,
+   "started": 875,
+   "done": 10998
+  },
+  "notes": [
+   "b13714: ['cudart-llama-b13714-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13714-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+   "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+   "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  124K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+   "memory.used [MiB]\n12941 MiB\n13303 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n"
+  ],
+  "llama_cpp": "b13714",
+  "slots": 8,
+  "ready": 1798239473.9301898,
+  "tokens_per_second": 108.6,
+  "server": ""
+ }
 }
