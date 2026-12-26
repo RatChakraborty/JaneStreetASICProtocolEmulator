@@ -66,6 +66,13 @@ def encode(tok, row):
     return a + b, [-100] * len(a) + b
 
 
+def pad(ids, labels, size, fill):
+    """Fill a text up to a multiple of size. The model prepares itself again for every new length, which takes about a
+    minute, so all texts share a few lengths. Nothing is learned from the filling, and no earlier token sees it."""
+    n = -len(ids) % size
+    return ids + [fill] * n, labels + [-100] * n
+
+
 def load_rows():
     if "rows" in JOB:
         return JOB["rows"]
@@ -154,12 +161,13 @@ def train(model, tok, params, rows, limit):
                 if not JOB.get("trial"):
                     rng.shuffle(order)
             ids, labels = used[order.pop(0)]
+            seen += len(ids)
+            ids, labels = pad(ids, labels, JOB.get("pad", 1024), tok.convert_tokens_to_ids("<|im_end|>"))
             x, y = (torch.tensor([v], device="cuda:0") for v in (ids, labels))
             with torch.autocast("cuda", dtype=torch.float16):
                 loss = model(input_ids=x, attention_mask=torch.ones_like(x), labels=y).loss / JOB["accumulate"]
             scaler.scale(loss).backward()
             total += loss.item()
-            seen += len(ids)
         scaler.unscale_(decay)
         norm = torch.nn.utils.clip_grad_norm_(params.values(), 1.0).item()
         scaler.step(decay)

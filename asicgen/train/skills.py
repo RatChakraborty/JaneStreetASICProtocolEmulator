@@ -30,7 +30,7 @@ from . import practice, repair, tasks
 BASE = "qwen4-35b"
 SKILLS = ("write", "repair", "read")
 TRAINER, TESTER = "asicgen-adapters", "asicgen-adapter-test"
-LENGTH, STEPS, ROWS = 8192, 60, 160
+LENGTH, STEPS, ROWS = 6144, 40, 160     # 40 steps of 4 texts show every text once
 INSTALL = ["pip install -q unsloth==2026.12.16 'gguf>=0.17.0' tiktoken", "pip install -q --upgrade 'transformers>=5.26'"]
 RAW = "https://raw.githubusercontent.com/RatChakraborty/JaneStreetASICProtocolEmulator"
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "in_proj_qkv", "in_proj_z", "out_proj"]
@@ -149,7 +149,7 @@ def trial(run):
     texts = json.loads((ROOT / "runs" / "new-qwen4" / "answers.json").read_text())["texts"]
     long = "\n".join(t for v in texts.values() for t in v)[:60000]
     row = dict(messages=[dict(role="user", content="Write modules.")], reasoning="", answer=long)
-    lengths = [1024, 2048, 4096, 8192]
+    lengths = [3072, 4096, 5120, 6144]
     _save(run, dict(kind="trial", job=push_training(run, {"trial": dict(rows=["0"], steps=8)}, trial=lengths, hours=1.5, rows={"0": row})))
     return "submitted a trial"
 

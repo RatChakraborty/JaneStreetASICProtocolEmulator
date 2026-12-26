@@ -376,6 +376,10 @@ reasoning, that the tools proved right, and items that it sometimes gets wrong c
 gives every held-out item to the plain model, the skill's own adapter and the joint one in the same job. A separate adapter
 is worth keeping only if it beats both others. Plain Qwen4 already repairs 111 of 120, so repair has little room to improve.
 
+First timings (`runs/adapters-trial2`), for one text on one T4 with a second one idle: 13 s at 2,048 tokens, 21 s at 4,096, and 212 s
+at 8,192. A length that was not used before takes far longer once, so texts are padded to multiples of 1,024. A quarter of the right
+answers on the held-out modules fit in about 4,096 tokens and nearly half in 6,144. A second trial looks for the length where it slows down.
+
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
 protocol, and four families are kept for tests. A model writes each module several times. Its wrong answers, which are real

@@ -62,3 +62,11 @@ def test_training_refuses_held_out_runs(monkeypatch, tmp_path):
     monkeypatch.setattr(skills.practice, "read", lambda run: (dict(held_out=True, model=skills.BASE, fix=None), {}))
     with pytest.raises(ValueError):
         skills.training_rows(["p"])
+
+
+def test_padding_adds_nothing_to_learn():
+    source = (skills.ROOT / "asicgen" / "worker" / "adapters.py").read_text()
+    space = {}
+    exec(source[source.index("def pad("):source.index("def load_rows(")], space)
+    assert space["pad"]([1, 2, 3], [-100, 2, 3], 4, 9) == ([1, 2, 3, 9], [-100, 2, 3, -100])
+    assert space["pad"]([1, 2], [1, 2], 2, 9) == ([1, 2], [1, 2])

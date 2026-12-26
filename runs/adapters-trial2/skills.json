@@ -1,4 +1,156 @@
 {
  "kind": "trial",
- "job": "asicgen-adapters"
+ "job": "asicgen-adapters",
+ "log": {
+  "seconds": {
+   "begin": 0,
+   "installed": 51,
+   "downloaded": 206,
+   "loaded": 372,
+   "trial": 1645,
+   "done": 1645
+  },
+  "notes": [
+   "Python 3.13.16\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           1          25           0           4          30\nSwap:              0           0           0\nFilesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  148K   20G   1% /kaggle/working\n",
+   "bitsandbytes                          0.51.0\ngguf                                  0.19.0\npeft                                  0.21.2\ntorch                                 2.11.0+cu130\ntransformers                          5.27.1\ntriton                                3.6.0\ntrl                                   1.20.0\nunsloth                               2026.12.16\n",
+   "{'trainable': 14254080, 'tensors': 260, 'memory': {'gpu': [10.72], 'ram': '18'}}",
+   "a training text starts with '<|im_start|>system\\nReasoning effort is set to high.<|im_end|>\\n<|im_start|>user\\nWrite modules.<|im_end|>\\n<|im_start|>assistant\\n<think></think>## State\\n\\nThe only state is the memory contents plus a read pointer, a write pointer and a 4\u2011bit occupancy counter. `full`/`empty`' and the learned part with '</think>## State\\n\\nThe only state is the memory contents plus a read pointer, a write pointer and a 4\u2011bit occupancy counter. `full`/`empty` are pure functions of that counter (8 == full, 0 == empty), so occupancy must be visible in the same cycle'",
+   "trial: ['/tmp/trial/model-lora-f16.gguf']"
+  ],
+  "adapters": {
+   "trial": {
+    "rows": 1,
+    "used": 0,
+    "tokens": [],
+    "losses": [
+     0.7813,
+     0.6491,
+     0.4723,
+     0.4112,
+     0.7331,
+     0.5983,
+     0.4432,
+     0.4013
+    ],
+    "steps": [
+     {
+      "step": 0,
+      "seconds": 506.1,
+      "norm": NaN,
+      "last": 1024,
+      "memory": {
+       "gpu": [
+        10.65
+       ],
+       "ram": "20"
+      }
+     },
+     {
+      "step": 1,
+      "seconds": 54.8,
+      "norm": 0.127,
+      "last": 2048,
+      "memory": {
+       "gpu": [
+        11.41
+       ],
+       "ram": "22"
+      }
+     },
+     {
+      "step": 2,
+      "seconds": 50.4,
+      "norm": 0.081,
+      "last": 4096,
+      "memory": {
+       "gpu": [
+        13.05
+       ],
+       "ram": "24"
+      }
+     },
+     {
+      "step": 3,
+      "seconds": 312.0,
+      "norm": 0.052,
+      "last": 8192,
+      "memory": {
+       "gpu": [
+        13.17
+       ],
+       "ram": "25"
+      }
+     },
+     {
+      "step": 4,
+      "seconds": 64.0,
+      "norm": 0.204,
+      "last": 1024,
+      "memory": {
+       "gpu": [
+        10.99
+       ],
+       "ram": "25"
+      }
+     },
+     {
+      "step": 5,
+      "seconds": 12.7,
+      "norm": 0.151,
+      "last": 2048,
+      "memory": {
+       "gpu": [
+        11.5
+       ],
+       "ram": "25"
+      }
+     },
+     {
+      "step": 6,
+      "seconds": 21.4,
+      "norm": 0.124,
+      "last": 4096,
+      "memory": {
+       "gpu": [
+        12.67
+       ],
+       "ram": "25"
+      }
+     },
+     {
+      "step": 7,
+      "seconds": 212.5,
+      "norm": 0.061,
+      "last": 8192,
+      "memory": {
+       "gpu": [
+        13.17
+       ],
+       "ram": "25"
+      }
+     }
+    ],
+    "tokens_seen": 30720
+   }
+  }
+ },
+ "done": {
+  "trial": {
+   "steps": 8,
+   "first": [
+    0.7813,
+    0.6491,
+    0.4723,
+    0.4112,
+    0.7331
+   ],
+   "last": [
+    0.4112,
+    0.7331,
+    0.5983,
+    0.4432,
+    0.4013
+   ]
+  }
+ }
 }
