@@ -1,4 +1,48 @@
 {
  "kind": "collect",
- "job": "asicgen-skills"
+ "job": "asicgen-skills",
+ "log": {
+  "engine": "llama.cpp",
+  "seconds": {
+   "engine": 19,
+   "downloaded": 254,
+   "started": 509,
+   "done": 21000
+  },
+  "notes": [
+   "b13714: ['cudart-llama-b13714-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13714-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+   "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+   "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  364K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+   "memory.used [MiB]\n12941 MiB\n13303 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n",
+   "read/checksum-3/1: TimeoutError('timed out')",
+   "read/stretcher-26/1: TimeoutError('timed out')",
+   "read/sampler-8/1: TimeoutError('timed out')",
+   "read/checksum-10/1: TimeoutError('timed out')",
+   "read/checksum-6/0: TimeoutError('timed out')",
+   "read/turnaround-2/1: TimeoutError('timed out')",
+   "read/up_down_counter-5/1: TimeoutError('timed out')"
+  ],
+  "llama_cpp": "b13714",
+  "slots": 8,
+  "ready": 1798239427.4683077,
+  "tokens_per_second": 112.7,
+  "server": ""
+ },
+ "result": {
+  "right": {
+   "repair": {
+    "plain": [
+     137,
+     154
+    ]
+   },
+   "read": {
+    "plain": [
+     159,
+     218
+    ]
+   }
+  },
+  "against_plain": {}
+ }
 }

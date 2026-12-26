@@ -30,7 +30,7 @@ from . import practice, repair, tasks
 BASE = "qwen4-35b"
 SKILLS = ("write", "repair", "read")
 TRAINER, TESTER = "asicgen-adapters", "asicgen-adapter-test"
-LENGTH, STEPS, ROWS = 6144, 40, 160     # 40 steps of 4 texts show every text once
+LENGTH, STEPS, ROWS = 4096, 40, 160     # longer texts do not fit in GPU memory and take seven times as long; 40 steps of 4 show each once
 INSTALL = ["pip install -q unsloth==2026.12.16 'gguf>=0.17.0' tiktoken", "pip install -q --upgrade 'transformers>=5.26'"]
 RAW = "https://raw.githubusercontent.com/RatChakraborty/JaneStreetASICProtocolEmulator"
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "in_proj_qkv", "in_proj_z", "out_proj"]

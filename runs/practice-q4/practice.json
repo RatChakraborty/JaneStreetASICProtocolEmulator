@@ -4,5 +4,174 @@
  "fix": null,
  "samples": 2,
  "asked": 168,
- "job": "asicgen-qwen4-35b"
+ "job": "asicgen-qwen4-35b",
+ "result": {
+  "pulse_train": {
+   "tasks": 4,
+   "solved": 4,
+   "answers": 8,
+   "right": 6,
+   "compiled": 7
+  },
+  "sampler": {
+   "tasks": 12,
+   "solved": 9,
+   "answers": 24,
+   "right": 10,
+   "compiled": 12
+  },
+  "tick_generator": {
+   "tasks": 6,
+   "solved": 6,
+   "answers": 12,
+   "right": 12,
+   "compiled": 12
+  },
+  "glitch_filter": {
+   "tasks": 12,
+   "solved": 12,
+   "answers": 24,
+   "right": 24,
+   "compiled": 24
+  },
+  "pwm": {
+   "tasks": 4,
+   "solved": 4,
+   "answers": 8,
+   "right": 6,
+   "compiled": 6
+  },
+  "edge_counter": {
+   "tasks": 12,
+   "solved": 11,
+   "answers": 24,
+   "right": 15,
+   "compiled": 16
+  },
+  "watchdog": {
+   "tasks": 2,
+   "solved": 2,
+   "answers": 4,
+   "right": 3,
+   "compiled": 3
+  },
+  "arbiter": {
+   "tasks": 6,
+   "solved": 6,
+   "answers": 12,
+   "right": 11,
+   "compiled": 12
+  },
+  "pattern_detector": {
+   "tasks": 12,
+   "solved": 11,
+   "answers": 24,
+   "right": 19,
+   "compiled": 20
+  },
+  "checksum": {
+   "tasks": 12,
+   "solved": 12,
+   "answers": 24,
+   "right": 22,
+   "compiled": 24
+  },
+  "up_down_counter": {
+   "tasks": 8,
+   "solved": 8,
+   "answers": 16,
+   "right": 14,
+   "compiled": 14
+  },
+  "handshake_delay": {
+   "tasks": 5,
+   "solved": 5,
+   "answers": 10,
+   "right": 7,
+   "compiled": 8
+  },
+  "serial_multiplier": {
+   "tasks": 5,
+   "solved": 5,
+   "answers": 10,
+   "right": 8,
+   "compiled": 10
+  },
+  "stretcher": {
+   "tasks": 12,
+   "solved": 12,
+   "answers": 24,
+   "right": 21,
+   "compiled": 23
+  },
+  "pulse_code": {
+   "tasks": 9,
+   "solved": 9,
+   "answers": 18,
+   "right": 14,
+   "compiled": 16
+  },
+  "packer": {
+   "tasks": 10,
+   "solved": 6,
+   "answers": 20,
+   "right": 6,
+   "compiled": 10
+  },
+  "grid_scanner": {
+   "tasks": 10,
+   "solved": 10,
+   "answers": 20,
+   "right": 18,
+   "compiled": 20
+  },
+  "rate_accumulator": {
+   "tasks": 6,
+   "solved": 6,
+   "answers": 12,
+   "right": 12,
+   "compiled": 12
+  },
+  "credit_gate": {
+   "tasks": 5,
+   "solved": 5,
+   "answers": 10,
+   "right": 9,
+   "compiled": 9
+  },
+  "majority_sampler": {
+   "tasks": 4,
+   "solved": 4,
+   "answers": 8,
+   "right": 8,
+   "compiled": 8
+  },
+  "turnaround": {
+   "tasks": 12,
+   "solved": 12,
+   "answers": 24,
+   "right": 19,
+   "compiled": 22
+  }
+ },
+ "log": {
+  "engine": "llama.cpp",
+  "seconds": {
+   "engine": 18,
+   "downloaded": 267,
+   "started": 517,
+   "done": 15106
+  },
+  "notes": [
+   "b13718: ['cudart-llama-b13718-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13718-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+   "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+   "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  140K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+   "memory.used [MiB]\n12941 MiB\n13303 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n"
+  ],
+  "llama_cpp": "b13718",
+  "slots": 8,
+  "ready": 1798257840.4534428,
+  "tokens_per_second": 113.3,
+  "server": ""
+ }
 }
