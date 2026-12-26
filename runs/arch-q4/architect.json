@@ -1,0 +1,15 @@
+{
+ "model": "qwen4-35b",
+ "samples": 8,
+ "rounds": 3,
+ "parents": 3,
+ "stage": "ISA",
+ "round": 0,
+ "job": null,
+ "jobs": [],
+ "pool": {
+  "ISA": [],
+  "BLOCKS": []
+ },
+ "chosen": null
+}
