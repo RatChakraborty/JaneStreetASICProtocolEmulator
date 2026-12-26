@@ -5,7 +5,10 @@
  "parents": 3,
  "stage": "DETAIL",
  "round": 0,
- "job": null,
+ "job": {
+  "id": "arch-1-detail-r0",
+  "ref": "asicgen-architect"
+ },
  "jobs": [
   {
    "id": "arch-1-isa-r0",

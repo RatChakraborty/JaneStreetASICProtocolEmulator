@@ -26,3 +26,20 @@ def test_wait_gives_up_when_kaggle_stays_unreachable(monkeypatch):
     monkeypatch.setattr(kaggle.time, "sleep", lambda s: None)
     with pytest.raises(RuntimeError, match="down"):
         kaggle.wait("r", "j")
+
+
+def test_requests_take_turns_and_all_pause_after_a_refusal(monkeypatch, tmp_path):
+    now, naps = [1000.0], []
+
+    def sleep(s):
+        naps.append(s)
+        now[0] += s
+
+    monkeypatch.setattr(kaggle.time, "time", lambda: now[0])
+    monkeypatch.setattr(kaggle.time, "sleep", sleep)
+    gate = tmp_path / "gate"
+    kaggle._turn(gate=gate)
+    kaggle._turn(gate=gate)                      # a second process waits for its turn
+    kaggle._turn(kaggle.REFUSED_S, gate=gate)    # Kaggle refused this one
+    kaggle._turn(gate=gate)
+    assert naps == [0, kaggle.SPACING_S, kaggle.REFUSED_S]

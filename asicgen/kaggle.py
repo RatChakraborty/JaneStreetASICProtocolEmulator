@@ -1,5 +1,6 @@
 """Batch inference on Kaggle GPUs through a private script kernel."""
 import base64
+import fcntl
 import functools
 import hashlib
 import json
@@ -17,6 +18,8 @@ WORKER = Path(__file__).parent / "worker" / "main.py"
 LLAMA = Path(__file__).parent / "worker" / "llama.py"
 KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
+GATE = OWNER.parent / "kaggle_gate"     # when the next request may go out
+SPACING_S, REFUSED_S = 25, 150           # Kaggle asked for 105 s after a refusal
 
 
 def request(id, messages, n=1, temperature=0.8, max_tokens=2500):
@@ -27,13 +30,35 @@ class RateLimited(RuntimeError):
     pass
 
 
+def _turn(pause=0.0, gate=None):
+    """Wait until this process may call Kaggle. All processes share one gate, because Kaggle limits them together.
+    With a pause, nobody calls for that many seconds."""
+    gate = gate or GATE
+    gate.parent.mkdir(exist_ok=True)
+    with open(gate, "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        free = float(f.read() or 0)
+        if pause:
+            free = max(free, time.time() + pause)
+        else:
+            time.sleep(min(REFUSED_S, max(0.0, free - time.time())))
+            free = time.time() + SPACING_S
+        f.seek(0)
+        f.truncate()
+        f.write(str(free))
+
+
 def _cli(*args, timeout=180):
+    _turn()
     # In the cloud session the proxy supplies the real credential.
     env = {"KAGGLE_USERNAME": "proxy", "KAGGLE_KEY": "0" * 32, **os.environ}
     r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
     if r.returncode:
         text = r.stdout + r.stderr
         kind = RateLimited if "429" in text or "rate limited" in text else RuntimeError
+        if kind is RateLimited:
+            _turn(REFUSED_S)
         raise kind(f"kaggle {' '.join(args[:2])}: {text[-1500:]}")
     return r.stdout
 
