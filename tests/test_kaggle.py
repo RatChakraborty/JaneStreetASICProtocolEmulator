@@ -21,7 +21,7 @@ def test_wait_finds_replies_while_the_state_is_refused(monkeypatch):
     monkeypatch.setattr(kaggle, "_replies", _answers(kaggle.RateLimited("429"), no, {"job": "j"}))   # none while it runs
     monkeypatch.setattr(kaggle.time, "sleep", naps.append)
     assert kaggle.wait("r", "j", poll_s=10) == {"job": "j"}
-    assert naps == [60, 10, 10]
+    assert naps == [kaggle.LIMITED_S, 10, 10]
 
 
 def test_wait_reports_a_job_that_failed(monkeypatch):

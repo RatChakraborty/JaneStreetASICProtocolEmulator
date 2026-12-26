@@ -31,7 +31,7 @@ KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
 GATES = OWNER.parent                 # when the next request of each kind may go out
 SPACING_S, REFUSED_S = 25, 150
-LIMITED_S = 60                          # pause before a refused output is asked for again
+LIMITED_S = 300                         # pause before a refused output is asked for again
 BLIND_S = 2400                          # ask for the output anyway after this long without a state
 PUSH_SPACING_S = 240                    # waiting runs only find out that no GPU is free
 
@@ -244,7 +244,7 @@ def wait(ref, job_id, poll_s=240, limit_s=7200):
             try:
                 return _replies(ref, job_id)
             except RateLimited:               # Kaggle answers again at some point, so this is no failure
-                time.sleep(LIMITED_S)         # not shorter than the time that Kaggle names; an hour's silence did not help
+                time.sleep(LIMITED_S)         # longer than the time that Kaggle names, since a request a minute got nothing either
                 continue
             except NotReady as e:
                 if "error" in s or "cancel" in s or "complete" in s:
