@@ -358,6 +358,11 @@ Live result with the 32B's own rulings (`runs/v2`): the FIFO suite was accepted.
 planted bugs and it raises no false alarm. The UART failed. The model ruled that the output stays high in the cycle after a start,
 which left no candidate. One wrong ruling is enough for that, so the reading of contracts is the weakest step.
 
+Practice modules with the 32B (`runs/v3`), after two of three rounds: no suite is accepted yet. Compared with the known behavior, 17 of
+its 151 working models are right: 9 for the tick generator, 4 for the glitch filter, 3 for the edge counter and 1 for the PWM. The pulse
+train, sampler, watchdog and arbiter have none, so settling disagreements cannot find a right model there unless the last round
+writes one. This comparison only measures the agent and never reaches a prompt.
+
 Result for Qwen4-35B-A3B, with 4-bit weights on the same two T4s (`runs/new-qwen4`), and for Qwen3.8-27B (`runs/new-qwen38`):
 
 | Test | Qwen2.5-Coder-32B | Qwen4-35B-A3B | Qwen3.8-27B |
