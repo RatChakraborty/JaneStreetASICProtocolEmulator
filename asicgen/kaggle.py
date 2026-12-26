@@ -31,7 +31,7 @@ KERNEL = "asicgen-worker"
 OWNER = Path(__file__).parent.parent / ".cache" / "kaggle_owner"
 GATES = OWNER.parent                 # when the next request of each kind may go out
 SPACING_S, REFUSED_S = 25, 150
-LIMITED_S = 600                         # longest pause before a refused output is asked for again
+LIMITED_S = 1800                        # longest pause before a refused output is asked for again
 BLIND_S = 2400                          # ask for the output anyway after this long without a state
 PUSH_SPACING_S = 240                    # waiting runs only find out that no GPU is free
 
