@@ -6,7 +6,7 @@
  "round": 1,
  "job": {
   "id": "v3-r1",
-  "ref": "asicgen-verifier"
+  "ref": "asicgen-verifier@v9"
  },
  "jobs": [
   {

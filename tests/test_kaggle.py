@@ -86,3 +86,11 @@ def test_wait_asks_once_for_the_state_of_an_ended_job(monkeypatch):
     monkeypatch.setattr(kaggle, "_replies", _answers(kaggle.RateLimited("429"), kaggle.RateLimited("429"), {"job": "j"}))
     monkeypatch.setattr(kaggle.time, "sleep", lambda s: None)
     assert kaggle.wait("r", "j") == {"job": "j"}
+
+
+def test_a_ref_can_name_a_version(monkeypatch):
+    monkeypatch.setenv("KAGGLE_OWNER", "me")
+    kaggle.owner.cache_clear()
+    assert kaggle._name("a@v9") == dict(userName="me", kernelSlug="a", versionLabel="v9")
+    assert kaggle._name("a") == dict(userName="me", kernelSlug="a")
+    kaggle.owner.cache_clear()

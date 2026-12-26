@@ -127,7 +127,7 @@ def _full(ref):
 def submit(job_id, model, requests, context=8192, seed=0, limit_s=5400, kernel=KERNEL, adapter=None):
     """Start a job. Kaggle stops it after limit_s, which bounds the GPU hours used.
 
-    A new job replaces one running in the same kernel, so parallel runs need their own.
+    A new job in the same kernel hides the one before, which still runs and keeps its place, so parallel runs need their own.
     adapter is {"url": release download address, "sha256": {file name: hash}}.
     A model from MODELS gets the same prompts and as many samples as the others, but room to reason first, the temperature
     that its makers recommend, and a kernel of its own.
@@ -203,8 +203,10 @@ def release_adapter(tag, repo="RatChakraborty/JaneStreetASICProtocolEmulator"):
 
 
 def _name(ref):
+    """A ref may name an older version of a kernel, as in "asicgen-verifier@v9"."""
+    ref, _, version = ref.partition("@")
     user, slug = _full(ref).split("/")
-    return dict(userName=user, kernelSlug=slug)
+    return dict(userName=user, kernelSlug=slug, **({"versionLabel": version} if version else {}))
 
 
 def status(ref):
