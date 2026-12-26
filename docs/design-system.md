@@ -289,6 +289,19 @@ flow. `designs/generated_c1` is the 12-instruction table with four lanes. Its fi
 netlist errors. The build with a 15.4 ns target reaches 15.5 ns in the slow corner with no open problems, against 16.6 ns
 needed, and uses 352,190 um^2 of cells. The other one, at 16.6 ns, has one antenna violation. Precheck and programs on the netlist are still to come.
 
+Full check of both chips with the optimizer's settings, through layout, Tiny Tapeout's precheck, and programs on the final netlist:
+
+| | Four lanes, written directly | Generated table with 12 instructions |
+|---|---|---|
+| Slowest path | 13.43 ns | 14.08 ns |
+| Cell area | 361,089 um² | 355,729 um² |
+| Routing, wiring and antenna violations | 0 | 0 |
+| Slew warnings, slow corner | 13 | 18 |
+| Precheck | passed | passed |
+| Programs on the netlist | 26 of 26 | 14 of 14, without Manchester, which is too slow in this design |
+
+The two program sets differ, so these counts do not compare how general the designs are. The hidden protocols will do that.
+
 The Manchester transmitter is one or two clocks too slow between bytes in both. The hidden protocols were compiled once from
 the reference solutions to check the generator, with 8 of 11 passing on both tables. Their results must not guide tables.
 The choice of table is still open and belongs to the models and the instruction search.
