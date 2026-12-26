@@ -9,6 +9,7 @@ import os
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def _turn(kind, pause=0.0, wait=True):
 
 
 def _cli(*args, timeout=180):
-    _turn(args[1], wait=args[1] != "status")
+    _turn(args[1])
     # In the cloud session the proxy supplies the real credential.
     env = {"KAGGLE_USERNAME": "proxy", "KAGGLE_KEY": "0" * 32, **os.environ}
     r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
@@ -79,6 +80,24 @@ def _cli(*args, timeout=180):
             _turn(args[1], pause=REFUSED_S)
         raise kind(f"kaggle {' '.join(args[:2])}: {text[-1500:]}")
     return r.stdout
+
+
+def _call(method, **body):
+    """One request to Kaggle's kernel service. The command line tool repeats refused requests up to ten times, which keeps
+    the limit in force, so everything that is polled goes out here, once."""
+    _turn(method, wait=method != "GetKernelSessionStatus")
+    key = f"{os.environ.get('KAGGLE_USERNAME', 'proxy')}:{os.environ.get('KAGGLE_KEY', '0' * 32)}"
+    q = urllib.request.Request(f"https://api.kaggle.com/v1/kernels.KernelsApiService/{method}", json.dumps(body).encode(), {
+        "Content-Type": "application/json", "Authorization": "Basic " + base64.b64encode(key.encode()).decode()})
+    try:
+        return json.load(urllib.request.urlopen(q, timeout=120))
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            _turn(method, pause=max(REFUSED_S, int(e.headers.get("Retry-After") or 0) + 5))
+            raise RateLimited(f"kaggle {method}: 429") from e
+        raise RuntimeError(f"kaggle {method}: {e.code} {e.read()[-500:]}") from e
+    except OSError as e:
+        raise RuntimeError(f"kaggle {method}: {e!r}") from e
 
 
 @functools.cache
@@ -177,25 +196,32 @@ def release_adapter(tag, repo="RatChakraborty/JaneStreetASICProtocolEmulator"):
                                  for n in ("adapter_model.safetensors", "adapter_config.json")})
 
 
+def _name(ref):
+    user, slug = _full(ref).split("/")
+    return dict(userName=user, kernelSlug=slug)
+
+
 def status(ref):
-    return _cli("kernels", "status", _full(ref)).strip()
+    return _call("GetKernelSessionStatus", **_name(ref)).get("status", "")
 
 
 def _replies(ref, job_id):
     """Replies of a finished job. NotReady if there are none or they belong to another job."""
-    with tempfile.TemporaryDirectory() as td:
-        _cli("kernels", "output", _full(ref), "-p", td, timeout=600)
-        path = Path(td, "replies.json")
-        if not path.exists():
-            logs = "".join(p.read_text(errors="replace")[-3000:] for p in Path(td).glob("*.log"))
-            raise NotReady("job wrote no replies\n" + logs)
-        d = json.loads(path.read_text())
+    d = _call("ListKernelSessionOutput", **_name(ref))
+    log = str(d.get("log") or "")[-3000:]
+    url = next((f["url"] for f in d.get("files") or [] if f["fileName"] == "replies.json"), None)
+    if not url:
+        raise NotReady("job wrote no replies\n" + log)
+    try:
+        d = json.load(urllib.request.urlopen(url, timeout=300))
+    except OSError as e:
+        raise RuntimeError(f"replies of {ref}: {e!r}") from e
     if d["job"] != job_id:
         raise NotReady(f"output is from job {d['job']}, not {job_id}")
     return d
 
 
-def wait(ref, job_id, poll_s=120, limit_s=7200):
+def wait(ref, job_id, poll_s=240, limit_s=7200):
     """Poll until the job ends. The job keeps running if this process stops.
     Finished replies are looked for first, because Kaggle can refuse the job's state for hours. The state is only
     needed to notice a job that ended without replies."""
@@ -205,6 +231,9 @@ def wait(ref, job_id, poll_s=120, limit_s=7200):
             return _replies(ref, job_id)
         except NotReady:
             misses = 0
+        except RateLimited:               # Kaggle answers again at some point, so this is no failure
+            time.sleep(poll_s / 2)
+            continue
         except (RuntimeError, subprocess.TimeoutExpired):
             misses += 1
             if misses > 8:
