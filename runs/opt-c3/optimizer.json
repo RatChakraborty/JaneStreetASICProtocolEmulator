@@ -1,0 +1,126 @@
+{
+ "design": "designs/generated_c3",
+ "batch": 6,
+ "rounds": 4,
+ "round": 0,
+ "job": {
+  "tag": "opt-c3-r0",
+  "points": {
+   "opt-c3-r0-0": {
+    "clock_ns": 16.1,
+    "density": 40,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.08,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.03,
+    "repair_pct": 43,
+    "SYNTH_STRATEGY": "DELAY 3",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-c3-r0-1": {
+    "clock_ns": 16.3,
+    "density": 44,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.87,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.63,
+    "repair_pct": 10,
+    "SYNTH_STRATEGY": "DELAY 3",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-c3-r0-2": {
+    "clock_ns": 14.6,
+    "density": 46,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.35,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.73,
+    "repair_pct": 32,
+    "SYNTH_STRATEGY": "DELAY 0",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": false
+   },
+   "opt-c3-r0-3": {
+    "clock_ns": 14.6,
+    "density": 37,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.09,
+    "repair_pct": 12,
+    "SYNTH_STRATEGY": "DELAY 1",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": false
+   },
+   "opt-c3-r0-4": {
+    "clock_ns": 16.8,
+    "density": 36,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.15,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.05,
+    "repair_pct": 15,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": false
+   },
+   "opt-c3-r0-5": {
+    "clock_ns": 16.4,
+    "density": 50,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.82,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.04,
+    "repair_pct": 35,
+    "SYNTH_STRATEGY": "DELAY 2",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": false
+   }
+  }
+ },
+ "builds": [
+  {
+   "name": "first",
+   "round": null,
+   "point": {
+    "clock_ns": 15.0,
+    "density": 45,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+    "repair_pct": 43,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "cost": 14.140165312148039,
+   "metrics": {
+    "antenna__violating__nets": 0.0,
+    "design__die__area": 1225260.0,
+    "design__instance__area__stdcell": 352371.0,
+    "design__instance__count__stdcell": 24784.0,
+    "design__instance__utilization": 0.384779,
+    "design__lvs_error__count": 0.0,
+    "design__max_cap_violation__count": 0.0,
+    "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": 0.0,
+    "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": 0.0,
+    "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": 0.0,
+    "design__max_slew_violation__count": 7.0,
+    "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": 0.0,
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": 7.0,
+    "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": 2.0,
+    "ir__drop__worst": 0.000554,
+    "power__total": 0.011689761653542519,
+    "route__drc_errors": 0.0,
+    "route__wirelength": 1180954.0,
+    "timing__hold__ws": 0.1389768894858435,
+    "timing__hold__ws__corner:nom_fast_1p32V_m40C": 0.1389768894858435,
+    "timing__hold__ws__corner:nom_slow_1p08V_125C": 0.6821761126849757,
+    "timing__hold__ws__corner:nom_typ_1p20V_25C": 0.34720705071576635,
+    "timing__hold_vio__count": 0.0,
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 0.0,
+    "timing__hold_vio__count__corner:nom_slow_1p08V_125C": 0.0,
+    "timing__hold_vio__count__corner:nom_typ_1p20V_25C": 0.0,
+    "timing__setup__ws": 1.0360201878519615,
+    "timing__setup__ws__corner:nom_fast_1p32V_m40C": 9.102550082439613,
+    "timing__setup__ws__corner:nom_slow_1p08V_125C": 1.0360201878519615,
+    "timing__setup__ws__corner:nom_typ_1p20V_25C": 6.30135428339043,
+    "timing__setup_vio__count": 0.0,
+    "timing__setup_vio__count__corner:nom_fast_1p32V_m40C": 0.0,
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 0.0,
+    "timing__setup_vio__count__corner:nom_typ_1p20V_25C": 0.0
+   },
+   "reached_ns": 13.964,
+   "problems": []
+  }
+ ]
+}

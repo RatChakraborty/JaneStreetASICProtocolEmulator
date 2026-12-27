@@ -3,9 +3,9 @@
  "samples": 8,
  "rounds": 6,
  "parents": 3,
- "round": 4,
+ "round": 5,
  "job": {
-  "id": "design-1-r4",
+  "id": "design-1-r5",
   "ref": "asicgen-designer"
  },
  "jobs": [
@@ -98,6 +98,29 @@
     "slots": 3,
     "ready": 1798360621.1664813,
     "tokens_per_second": 54.6,
+    "server": ""
+   }
+  },
+  {
+   "id": "design-1-r4",
+   "log": {
+    "engine": "llama.cpp",
+    "seconds": {
+     "engine": 19,
+     "downloaded": 297,
+     "started": 547,
+     "done": 3162
+    },
+    "notes": [
+     "b13729: ['cudart-llama-b13729-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13729-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+     "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+     "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  132K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+     "memory.used [MiB]\n12757 MiB\n13141 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n"
+    ],
+    "llama_cpp": "b13729",
+    "slots": 3,
+    "ready": 1798374574.537069,
+    "tokens_per_second": 57.1,
     "server": ""
    }
   }
@@ -2164,6 +2187,689 @@
    "parent": "t19",
    "round": 3,
    "text": "The unused `bit_out` is the problem, and it points at the real fix: manchester is the only program whose bit budget is two pins per byte, so it needed `set TX (and d 1)` as its own word, which lands one clock late and flattens the mid-bit edge. The compiler matched the first half against `inv_lsb_wait` but had no single-word instruction for the second half's set, so the pair never fused.\n\nChanges:\n\n- Replace `bit_out` with `nrz_bit`: `(set P0 (xor (and R0 1) 1)) (adv E0) (set P0 (and R0 1)) (let R0 (shr R0 1)) (adv E0)`. One word, both edges inside the instruction's own timing, so the whole bit is emitted from a single clock and no gap can swallow the mid-bit edge. It is also the general \"two-edge, differential bit\" shape (NRZ-M, RZ pairs, wake/pulse patterns), not a manchester special case.\n- Drop `inv_lsb_wait`. Its only consumer was the first half of manchester, which `nrz_bit` now covers whole; `inv_lsb_wait` was competing with it for the same text match, which is likely why the second half went unmatched. Keeping one canonical way to write the bit is worth more than the extra alias.\n- Add `75` to `small` in place of `8`. I2C writes `(adv 75)` about ten times in each of `i2c_write` and `i2c_read`, each spilling to a second word; `8` mostly appears as a repeat count, which is cheaper to encode than a timing constant.\n\nEverything else stays: lanes at 4 (max, and each extra lane is worth -20000), `pin_slots` 8 so P and R operands pack into one word, fifo 8 for the host round-trips in the rx-style programs, and the shift-drive / shift-accumulate / drive-and-wait families that carried the other eleven programs.\n\n```json\n{\"lanes\": 4, \"fast_loops\": true, \"pin_slots\": 8, \"fifo\": 8, \"small\": [0, 1, 3, 4, 6, 7, 75],\n\"instructions\": [{\"name\": \"out_msb\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"}, {\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"}, {\"name\": \"out_msb_wait\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1)) (adv E0)\"}, {\"name\": \"out_lsb_wait\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv E0)\"}, {\"name\": \"oe_msb_inv_wait\", \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1)) (adv E0)\"}, {\"name\": \"oe_lsb_inv_wait\", \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1)) (adv E0)\"}, {\"name\": \"nrz_bit\", \"semantics\": \"(set P0 (xor (and R0 1) 1)) (adv E0) (set P0 (and R0 1)) (let R0 (shr R0 1)) (adv E0)\"}, {\"name\": \"in_acc_hi\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"}, {\"name\": \"in_acc_lo\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"}, {\"name\": \"drive_wait\", \"semantics\": \"(set P0 E0) (adv E1)\"}, {\"name\": \"odrive_wait\", \"semantics\": \"(oe P0 E0) (adv E1)\"}, {\"name\": \"pulse_wait\", \"semantics\": \"(set P0 E0) (adv E1) (set P0 E2) (adv E3)\"}]}\n```"
+  },
+  {
+   "ok": true,
+   "cost": 24690,
+   "table": {
+    "lanes": 4,
+    "fast_loops": true,
+    "pin_slots": 8,
+    "fifo": 8,
+    "small": [
+     0,
+     1,
+     4,
+     6,
+     7,
+     8,
+     75
+    ],
+    "instructions": [
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "out_msb",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "oe_msb_inv",
+      "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "in_msb",
+      "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+     },
+     {
+      "name": "in_lsb",
+      "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+     },
+     {
+      "name": "push_in",
+      "semantics": "(push (in P0))"
+     },
+     {
+      "name": "set_eq",
+      "semantics": "(set P0 (eq R0 K0))"
+     }
+    ]
+   },
+   "feedback": "Cost 24690. One lane 44305 um^2 and 22672 for its queues, logic delay 5267 ps, whole chip about 392416 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 36 words, passes\nprogram i2c_read: 45 words, passes\nprogram onewire_write: 29 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 17 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 23 words, passes",
+   "measured": {
+    "ok": true,
+    "passed": 14,
+    "of": 15,
+    "failed": {
+     "manchester_tx": "no mid-bit edge"
+    },
+    "words": {
+     "uart_tx": 16,
+     "uart_rx": 16,
+     "spi_master": 25,
+     "spi_slave": 18,
+     "i2c_write": 36,
+     "i2c_read": 45,
+     "onewire_write": 29,
+     "onewire_read": 16,
+     "ws2812": 18,
+     "manchester_tx": 17,
+     "usb_ls_tx": 37,
+     "can_tx": 35,
+     "nec_ir": 35,
+     "jtag_shift": 23,
+     "swd_request": 33
+    },
+    "total_words": 399,
+    "lane_um2": 44305,
+    "logic_ps": 5267
+   },
+   "held_out_cost": 10754,
+   "id": "t32",
+   "parent": "new",
+   "round": 4,
+   "text": "Analysis: baseline already covers the simple I/O, so the best general wins are fused bit-serial idioms and host sampling. I keep the first lane as is, use four lanes to pay the -20000-per-extra-lane benefit while staying well under area, and use the deeper FIFO for host margin. The small-constant set is biased to the common bit/shift constants plus the I2C half-bit timing constant. The added instructions are mostly reusable serial primitives: LSB/MSB output with shift, inverted open-drain MSB output for I2C-like buses, MSB/LSB input accumulation, direct pin-to-host sampling, and LSB comparison-to-pin for countdown/flag protocols.\n\n```json\n{\n  \"lanes\": 4,\n  \"fast_loops\": true,\n  \"pin_slots\": 8,\n  \"fifo\": 8,\n  \"small\": [0, 1, 4, 6, 7, 8, 75],\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"\n    },\n    {\n      \"name\": \"out_msb\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"\n    },\n    {\n      \"name\": \"oe_msb_inv\",\n      \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\"\n    },\n    {\n      \"name\": \"in_msb\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"\n    },\n    {\n      \"name\": \"in_lsb\",\n      \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"\n    },\n    {\n      \"name\": \"push_in\",\n      \"semantics\": \"(push (in P0))\"\n    },\n    {\n      \"name\": \"set_eq\",\n      \"semantics\": \"(set P0 (eq R0 K0))\"\n    }\n  ]\n}\n```"
+  },
+  {
+   "ok": true,
+   "cost": 23706,
+   "table": {
+    "lanes": 4,
+    "fast_loops": true,
+    "pin_slots": 16,
+    "fifo": 4,
+    "small": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     7,
+     8
+    ],
+    "instructions": [
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "out_msb",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "set_lsb_inv",
+      "semantics": "(set P0 (xor (and R0 1) 1))"
+     },
+     {
+      "name": "out_lsb_inv",
+      "semantics": "(set P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "oe_msb_inv",
+      "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "oe_lsb_inv",
+      "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "sample_shift_r7",
+      "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+     },
+     {
+      "name": "sample_shift_l",
+      "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+     },
+     {
+      "name": "toggle_clear",
+      "semantics": "(let R0 (xor R0 1)) (let R1 0)"
+     },
+     {
+      "name": "pair_complement",
+      "semantics": "(set P0 (xor R0 1)) (set P1 R0)"
+     },
+     {
+      "name": "dec_is_zero",
+      "semantics": "(set P0 (eq R0 0)) (let R0 (sub R0 1))"
+     }
+    ]
+   },
+   "feedback": "Cost 23706. One lane 54435 um^2 and 11448 for its queues, logic delay 5830 ps, whole chip about 388040 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 32 words, passes\nprogram jtag_shift: 25 words, passes\nNever used by any program: out_lsb_inv",
+   "measured": {
+    "ok": true,
+    "passed": 14,
+    "of": 15,
+    "failed": {
+     "manchester_tx": "no mid-bit edge"
+    },
+    "words": {
+     "uart_tx": 16,
+     "uart_rx": 16,
+     "spi_master": 25,
+     "spi_slave": 18,
+     "i2c_write": 44,
+     "i2c_read": 58,
+     "onewire_write": 27,
+     "onewire_read": 16,
+     "ws2812": 18,
+     "manchester_tx": 13,
+     "usb_ls_tx": 32,
+     "can_tx": 35,
+     "nec_ir": 35,
+     "jtag_shift": 25,
+     "swd_request": 32
+    },
+    "total_words": 410,
+    "lane_um2": 54435,
+    "logic_ps": 5830
+   },
+   "held_out_cost": 9623,
+   "id": "t33",
+   "parent": "new",
+   "round": 4,
+   "text": "Short analysis: I\u2019m biasing toward parallelism and headroom: 4 lanes fit the memory/chip limit and let independent protocol halves run; 16 pin slots avoid capping odd protocols at 8; small constants are chosen for the repeated shift/mask/timing literals; the added instructions fuse the common \u201cemit one bit and shift\u201d and \u201csample one bit into an accumulator\u201d idioms, plus the Manchester inverse-LSB edge that the baseline missed. FIFO depth is kept at 4 to control area unless host streaming proves to be the bottleneck.\n\n```json\n{\n  \"lanes\": 4,\n  \"fast_loops\": true,\n  \"pin_slots\": 16,\n  \"fifo\": 4,\n  \"small\": [0, 1, 2, 3, 4, 7, 8],\n  \"instructions\": [\n    {\n      \"name\": \"out_lsb\",\n      \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"\n    },\n    {\n      \"name\": \"out_msb\",\n      \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"\n    },\n    {\n      \"name\": \"set_lsb_inv\",\n      \"semantics\": \"(set P0 (xor (and R0 1) 1))\"\n    },\n    {\n      \"name\": \"out_lsb_inv\",\n      \"semantics\": \"(set P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\"\n    },\n    {\n      \"name\": \"oe_msb_inv\",\n      \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\"\n    },\n    {\n      \"name\": \"oe_lsb_inv\",\n      \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\"\n    },\n    {\n      \"name\": \"sample_shift_r7\",\n      \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"\n    },\n    {\n      \"name\": \"sample_shift_l\",\n      \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"\n    },\n    {\n      \"name\": \"toggle_clear\",\n      \"semantics\": \"(let R0 (xor R0 1)) (let R1 0)\"\n    },\n    {\n      \"name\": \"pair_complement\",\n      \"semantics\": \"(set P0 (xor R0 1)) (set P1 R0)\"\n    },\n    {\n      \"name\": \"dec_is_zero\",\n      \"semantics\": \"(set P0 (eq R0 0)) (let R0 (sub R0 1))\"\n    }\n  ]\n}\n```"
+  },
+  {
+   "ok": false,
+   "cost": 100000000.0,
+   "table": {
+    "lanes": 6,
+    "fast_loops": true,
+    "pin_slots": 8,
+    "fifo": 4,
+    "small": [
+     0,
+     1,
+     3,
+     4,
+     6,
+     8,
+     75
+    ],
+    "instructions": [
+     {
+      "name": "inv_out_lsb",
+      "semantics": "(set P0 (xor (and R0 1) 1))"
+     },
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R1 (shr R0 1))"
+     }
+    ]
+   },
+   "feedback": "The table is not valid: lanes must be 1 to 4",
+   "id": "t34",
+   "parent": "t26",
+   "round": 4,
+   "text": "**What I changed and why**\n\nCost decomposes as: one lane's area + its two queues + 10\u00b7(total program words) + 15000\u00b7fails \u2212 20000\u00b7(lanes\u22121). Two terms dominate:\n\n1. **The manchester failure is worth 15000** \u2014 far more than any word saving. It fails on timing, not code: the repeat body is 6 words, so the interval before the second `(adv 3)` is 3 words for a 3\u2011clock distance (\"fewer clocks than the distance\"), so the mid\u2011bit edge never lands. Both intervals must be \u22642 words. Two single\u2011word instructions fix it and are generally useful: `inv_out_lsb` for `(set P (xor (and R0 1) 1))` and `out_lsb` retargeted with a *separate* shift destination (`(set P0 (and R0 1)) (let R1 (shr R0 1))` \u2014 3+3+3 = 9 operand bits, fits), which also covers uart_tx.\n\n2. **Every added instruction costs ~194 um\u00b2 (measured: 44740 vs 42804 for 10), while a word is only 10 um\u00b2.** So an added instruction must save \u226520 words to pay for itself. Re-checking the repeats: `out_msb` saves 2\u00d75 = 10 words, `in_acc_lsb` 3\u00d73 = 9, `in_acc_msb` 4, the adv/oe merges only 1 word each (~27 total across four instructions). All are net losses \u2014 I dropped all eight.\n\n3. **Lanes are worth \u221220000 each**, and area allows 6 (12000 + 6\u00d7~83k \u2248 509k < 560k); with only two instructions a lane is smaller than last round, so 6 should still fit the 32 tiles.\n\n4. **Small constants**: counted occurrences in E position \u2014 0 (~30), 1 (~18), 75 (~18, the i2c bit clock), 8 (repeat count in 10 programs), then 3/4/6. So `[0,1,3,4,6,8,75]` replaces last round's `7` (now hidden inside `out_msb`/`out_lsb`) with `8`, and drops the rarely\u2011used `7`.\n\n```json\n{\"lanes\": 6, \"fast_loops\": true, \"pin_slots\": 8, \"fifo\": 4, \"small\": [0, 1, 3, 4, 6, 8, 75], \"instructions\": [{\"name\": \"inv_out_lsb\", \"semantics\": \"(set P0 (xor (and R0 1) 1))\"}, {\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R1 (shr R0 1))\"}]}\n```"
+  },
+  {
+   "ok": true,
+   "cost": 19661,
+   "table": {
+    "lanes": 4,
+    "fast_loops": true,
+    "pin_slots": 8,
+    "fifo": 4,
+    "small": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     7,
+     75
+    ],
+    "instructions": [
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "out_msb",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "in_acc_msb",
+      "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+     },
+     {
+      "name": "in_acc_lsb",
+      "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+     },
+     {
+      "name": "inv_out_lsb",
+      "semantics": "(set P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "nrz_msb_oe",
+      "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "pulse",
+      "semantics": "(set P0 E1) (adv K0) (set P0 E2)"
+     },
+     {
+      "name": "nrz_m_bit",
+      "semantics": "(set P0 (xor (and R0 1) 1)) (adv K0) (set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)"
+     },
+     {
+      "name": "diff_pair",
+      "semantics": "(set P0 E1) (set P1 (xor E1 1))"
+     },
+     {
+      "name": "adv_set",
+      "semantics": "(adv E0) (set P0 E1)"
+     },
+     {
+      "name": "adv_oe",
+      "semantics": "(adv E0) (oe P0 E1)"
+     },
+     {
+      "name": "push_in",
+      "semantics": "(push (in P0))"
+     }
+    ]
+   },
+   "feedback": "Cost 19661. One lane 50665 um^2 and 11448 for its queues, logic delay 5947 ps, whole chip about 372960 um^2.\nprogram uart_tx: 17 words, passes\nprogram uart_rx: 17 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 19 words, passes\nprogram i2c_write: 28 words, passes\nprogram i2c_read: 35 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 11 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 39 words, passes\nprogram jtag_shift: 26 words, passes\nNever used by any program: inv_out_lsb, pulse, diff_pair",
+   "measured": {
+    "ok": true,
+    "passed": 14,
+    "of": 15,
+    "failed": {
+     "manchester_tx": "no mid-bit edge"
+    },
+    "words": {
+     "uart_tx": 17,
+     "uart_rx": 17,
+     "spi_master": 25,
+     "spi_slave": 19,
+     "i2c_write": 28,
+     "i2c_read": 35,
+     "onewire_write": 27,
+     "onewire_read": 16,
+     "ws2812": 18,
+     "manchester_tx": 11,
+     "usb_ls_tx": 39,
+     "can_tx": 35,
+     "nec_ir": 33,
+     "jtag_shift": 26,
+     "swd_request": 27
+    },
+    "total_words": 373,
+    "lane_um2": 50665,
+    "logic_ps": 5947
+   },
+   "held_out_cost": 5596,
+   "id": "t35",
+   "parent": "t26",
+   "round": 4,
+   "text": "Manchester's failure is unchanged by word-count tuning, so the compiler is almost certainly collapsing the two half-bit writes (the xor'd LSB set and the plain LSB set land in the same interval), which is exactly a \"no mid-bit edge\" symptom. Since matching is textual, I give the compiler a fused NRZ-M bit primitive that emits both levels around its own timing split, plus a general level/time/level pulse for other protocols. I also add the I\u00b2C open-drain MSB-out+shift pattern (16 occurrences across i2c_write/i2c_read), the differential pair drive used by NRZI/USB, and widen small constants to 5 with 2 and 8 (repeat counts and short adv gaps). Lane area grows a little but stays far under the 560000 ceiling at 4 lanes.\n\n```json\n{\"lanes\": 4, \"fast_loops\": true, \"pin_slots\": 8, \"fifo\": 4, \"small\": [0, 1, 2, 3, 4, 7, 75],\n\"instructions\": [\n {\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"},\n {\"name\": \"out_msb\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"},\n {\"name\": \"in_acc_msb\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"},\n {\"name\": \"in_acc_lsb\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"},\n {\"name\": \"inv_out_lsb\", \"semantics\": \"(set P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\"},\n {\"name\": \"nrz_msb_oe\", \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\"},\n {\"name\": \"pulse\", \"semantics\": \"(set P0 E1) (adv K0) (set P0 E2)\"},\n {\"name\": \"nrz_m_bit\", \"semantics\": \"(set P0 (xor (and R0 1) 1)) (adv K0) (set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)\"},\n {\"name\": \"diff_pair\", \"semantics\": \"(set P0 E1) (set P1 (xor E1 1))\"},\n {\"name\": \"adv_set\", \"semantics\": \"(adv E0) (set P0 E1)\"},\n {\"name\": \"adv_oe\", \"semantics\": \"(adv E0) (oe P0 E1)\"},\n {\"name\": \"push_in\", \"semantics\": \"(push (in P0))\"}\n]}\n```"
+  },
+  {
+   "ok": true,
+   "cost": 14709,
+   "table": {
+    "lanes": 4,
+    "fast_loops": true,
+    "pin_slots": 8,
+    "fifo": 4,
+    "small": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8
+    ],
+    "instructions": [
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "out_lsb_adv",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv E0)"
+     },
+     {
+      "name": "inv_lsb",
+      "semantics": "(set P0 (xor (and R0 1) 1))"
+     },
+     {
+      "name": "out_msb",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "out_msb_adv",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1)) (adv E0)"
+     },
+     {
+      "name": "in_acc",
+      "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+     },
+     {
+      "name": "in_rev",
+      "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+     },
+     {
+      "name": "half_lo",
+      "semantics": "(adv E0) (oe P0 K0) (wait P0 K1)"
+     },
+     {
+      "name": "oe_msb_inv",
+      "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "oe_lsb_inv",
+      "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+     }
+    ]
+   },
+   "feedback": "Cost 14709. One lane 45502 um^2 and 11448 for its queues, logic delay 5762 ps, whole chip about 352308 um^2.\nprogram uart_tx: 15 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 24 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 41 words, passes\nprogram i2c_read: 53 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 17 words, passes\nprogram manchester_tx: 12 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 25 words, passes",
+   "measured": {
+    "ok": true,
+    "passed": 14,
+    "of": 15,
+    "failed": {
+     "manchester_tx": "no mid-bit edge"
+    },
+    "words": {
+     "uart_tx": 15,
+     "uart_rx": 16,
+     "spi_master": 24,
+     "spi_slave": 18,
+     "i2c_write": 41,
+     "i2c_read": 53,
+     "onewire_write": 27,
+     "onewire_read": 16,
+     "ws2812": 17,
+     "manchester_tx": 12,
+     "usb_ls_tx": 37,
+     "can_tx": 35,
+     "nec_ir": 35,
+     "jtag_shift": 25,
+     "swd_request": 31
+    },
+    "total_words": 402,
+    "lane_um2": 45502,
+    "logic_ps": 5762
+   },
+   "held_out_cost": 653,
+   "id": "t36",
+   "parent": "t18",
+   "round": 4,
+   "text": "**What I change and why**\n\n1. **Drop `in_msb` and fix the text-match bug.** It never fired because I wrote the statements in the wrong order \u2014 the compiler matches text, and every program writes `(let R (or (in P) (shl R 1)))` (spi_master, spi_slave, i2c_read) or `(let R (or (shl (in P) 7) (shr R 1)))` (uart_rx, onewire_read, jtag_shift). Two instructions in the programs' exact order replace it; each occurrence saves 1\u20132 words.\n2. **Fuse the bit-shift + advance pattern.** `out_lsb_adv`/`out_msb_adv` fold `(set P \u2026) (let R \u2026) (adv e)` into one word. This directly attacks the clock-starved case: manchester_tx only has 3 clocks per half-bit, and its loop body (plus loop/repeat overhead) was eating the whole half-period, so the mid-bit edge never landed. With the body down to ~3 words per bit the 3-clock halves fit. It also trims uart_tx (register-deadline `(adv bit)`), spi_master and ws2812.\n3. **Fuse the I\u00b2C half-period** `(adv e)(oe P 0)(wait P 1)` into one instruction (`half_lo`) \u2014 it occurs ~6 times across i2c_write/i2c_read, the two longest programs (47/63 words), saving ~2 words each. Likewise `oe_msb_inv`/`oe_lsb_inv` collapse the open-drain data-bit statements that repeat in both i2c programs and onewire_write.\n4. **FIFO back to 4.** Every program passed with depth 4 in the baseline run; depth 8 costs 11224 um\u00b2 of lane area for no measured benefit.\n5. **Small constants:** swap 7 for 6 \u2014 jtag_shift's three `(adv 6)`s become single words; 7 is barely used.\n\nExpected: manchester's body becomes short enough to pass (\u221215000 if it does), average words drop from ~28 to ~25, and the FIFO cut removes ~11k.\n\n```json\n{\"lanes\": 4, \"fast_loops\": true, \"pin_slots\": 8, \"fifo\": 4, \"small\": [0, 1, 2, 3, 4, 6, 8], \"instructions\": [{\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"}, {\"name\": \"out_lsb_adv\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv E0)\"}, {\"name\": \"inv_lsb\", \"semantics\": \"(set P0 (xor (and R0 1) 1))\"}, {\"name\": \"out_msb\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"}, {\"name\": \"out_msb_adv\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1)) (adv E0)\"}, {\"name\": \"in_acc\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"}, {\"name\": \"in_rev\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"}, {\"name\": \"half_lo\", \"semantics\": \"(adv E0) (oe P0 K0) (wait P0 K1)\"}, {\"name\": \"oe_msb_inv\", \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\"}, {\"name\": \"oe_lsb_inv\", \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\"}]}\n```"
+  },
+  {
+   "ok": true,
+   "cost": 26077,
+   "table": {
+    "lanes": 4,
+    "fast_loops": true,
+    "pin_slots": 8,
+    "fifo": 8,
+    "small": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     7,
+     8
+    ],
+    "instructions": [
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "out_msb",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "in_lsb",
+      "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+     },
+     {
+      "name": "in_msb",
+      "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+     },
+     {
+      "name": "inv_lsb",
+      "semantics": "(set P0 (xor (and R0 1) 1))"
+     },
+     {
+      "name": "edge_half",
+      "semantics": "(set P0 (xor (and R0 1) 1)) (adv K0) (set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)"
+     }
+    ]
+   },
+   "feedback": "Cost 26077. One lane 45453 um^2 and 22672 for its queues, logic delay 5528 ps, whole chip about 397008 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 47 words, passes\nprogram i2c_read: 61 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 10 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 27 words, passes\nNever used by any program: inv_lsb",
+   "measured": {
+    "ok": true,
+    "passed": 14,
+    "of": 15,
+    "failed": {
+     "manchester_tx": "no mid-bit edge"
+    },
+    "words": {
+     "uart_tx": 16,
+     "uart_rx": 16,
+     "spi_master": 25,
+     "spi_slave": 18,
+     "i2c_write": 47,
+     "i2c_read": 61,
+     "onewire_write": 30,
+     "onewire_read": 16,
+     "ws2812": 18,
+     "manchester_tx": 10,
+     "usb_ls_tx": 38,
+     "can_tx": 35,
+     "nec_ir": 35,
+     "jtag_shift": 27,
+     "swd_request": 32
+    },
+    "total_words": 424,
+    "lane_um2": 45453,
+    "logic_ps": 5528
+   },
+   "held_out_cost": 11865,
+   "id": "t37",
+   "parent": "t18",
+   "round": 4,
+   "text": "Measured result is good on area/lanes (4 lanes, whole chip 387 532 < 560 000, delay 5561 ps well under 9000), so I keep the geometry and spend the round on the two things that still cost: the manchester failure and word count.\n\nKey observation about `in_msb`: the compiler matches **text**, and no training program writes `(or (shl R 1) (in P))`. The programs write two different accumulation texts:\n- left-accum `(let q (or (in P) (shl q 1)))` \u2014 spi_master, spi_slave, i2c_read (3 programs)\n- right-accum `(let q (or (shl (in P) 7) (shr q 1)))` \u2014 uart_rx, onewire_read, jtag_shift (3 programs)\n\nSo I replace the single input instruction with both text forms. Each is 3\u20134 words expanded today and becomes 1 word, and both are genuinely generic (any LSB-first or MSB-first receiver). I keep `out_lsb`/`out_msb` (the two shift-and-drive texts) and `inv_lsb`, which already cut manchester and ws2812.\n\nFor manchester, the remaining failure is not word count (13 words) but the fact that the two half-bit writes land on deadline boundaries, so the checker sees no edge *inside* the bit. I add `edge_half`: one instruction that writes the inverted bit, waits K, writes the bit and shifts \u2014 the whole half-bit pair inside one instruction so the second write cannot collapse onto the deadline. That is the general \"drive, wait, drive\" shape that open-drain/timed buses (1-Wire reset+sample, SMBus, PS/2-style) also need.\n\n```json\n{\"lanes\": 4, \"fast_loops\": true, \"pin_slots\": 8, \"fifo\": 8, \"small\": [0, 1, 2, 3, 4, 7, 8], \"instructions\": [{\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"}, {\"name\": \"out_msb\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"}, {\"name\": \"in_lsb\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"}, {\"name\": \"in_msb\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"}, {\"name\": \"inv_lsb\", \"semantics\": \"(set P0 (xor (and R0 1) 1))\"}, {\"name\": \"edge_half\", \"semantics\": \"(set P0 (xor (and R0 1) 1)) (adv K0) (set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)\"}]}\n```"
+  },
+  {
+   "ok": true,
+   "cost": 14146,
+   "table": {
+    "lanes": 4,
+    "fast_loops": true,
+    "pin_slots": 8,
+    "fifo": 4,
+    "small": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8
+    ],
+    "instructions": [
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "out_msb",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "out_inv_lsb",
+      "semantics": "(set P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "set_inv_lsb",
+      "semantics": "(set P0 (xor (and R0 1) 1))"
+     },
+     {
+      "name": "in_lsb_shift",
+      "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+     },
+     {
+      "name": "in_msb_shift",
+      "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+     },
+     {
+      "name": "oe_lsb_inv_shift",
+      "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "oe_msb_inv_shift",
+      "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "pull_set_inv_lsb",
+      "semantics": "(pull R0) (set P0 (xor (and R0 1) 1))"
+     },
+     {
+      "name": "set_pair_inv",
+      "semantics": "(set P0 (xor E0 1)) (set P1 E0)"
+     }
+    ]
+   },
+   "feedback": "Cost 14146. One lane 44865 um^2 and 11448 for its queues, logic delay 5502 ps, whole chip about 349760 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 33 words, passes\nprogram jtag_shift: 25 words, passes\nNever used by any program: out_inv_lsb, pull_set_inv_lsb",
+   "measured": {
+    "ok": true,
+    "passed": 14,
+    "of": 15,
+    "failed": {
+     "manchester_tx": "no mid-bit edge"
+    },
+    "words": {
+     "uart_tx": 16,
+     "uart_rx": 16,
+     "spi_master": 25,
+     "spi_slave": 18,
+     "i2c_write": 44,
+     "i2c_read": 58,
+     "onewire_write": 27,
+     "onewire_read": 16,
+     "ws2812": 18,
+     "manchester_tx": 13,
+     "usb_ls_tx": 33,
+     "can_tx": 35,
+     "nec_ir": 35,
+     "jtag_shift": 25,
+     "swd_request": 32
+    },
+    "total_words": 411,
+    "lane_um2": 44865,
+    "logic_ps": 5502
+   },
+   "held_out_cost": 53,
+   "id": "t38",
+   "parent": "t22",
+   "round": 4,
+   "text": "**What I changed and why**\n\n1. **fifo 8 \u2192 4.** The cost term counts *one* lane with its two queues, so depth 8 costs 11 224 um\u00b2 for nothing: no training program needs more than one outstanding byte (they all pull/push a byte at a time), and every program passed at depth 4 in the baseline. Biggest safe win (\u221211 224).\n\n2. **Keep 4 lanes** (max) \u2014 the per-extra-lane bonus (\u221220 000 each) is the only reason the chip is worth having; whole chip \u2248 4\u00b7(43.8k + 28.1k + 11.4k) \u2248 334 k, well under 560 k.\n\n3. **Instructions: keep the bit-serial primitives that actually matched** (out_lsb / out_msb / in_lsb_shift / in_msb_shift / oe_lsb_inv_shift / oe_msb_inv_shift) \u2014 they are the sequences that repeat in uart, spi, i2c, onewire, ws2812, jtag.\n\n4. **Aim at manchester (the 15 000 failure).** Its only problem is that it is the clock-starved program: 3+3 clocks per bit with a body of pull / set / adv / set+shr / adv. At depth 4 the halves collapse when the body needs as many clocks as the deadline distance, so the two levels never become distinct. So I attack the *word count between the two deadlines*: a shift-free `set_inv_lsb` for the first half (my previous `out_lsb_inv` folded the shift in, which is exactly the pattern that does **not** appear there), and a fused `pull_set_inv_lsb` so the first half is one word, giving 4 words per 6-clock bit instead of 5\u20136 \u2014 real slack instead of zero.\n\n5. Constants: `[0,1,2,3,4,6,8]` \u2014 3 (manchester), 4 (spi) and 6 (jtag) are all E-operand literals in real programs; 7 now lives inside instructions where K operands are free.\n\n```json\n{\"lanes\": 4, \"fast_loops\": true, \"pin_slots\": 8, \"fifo\": 4, \"small\": [0, 1, 2, 3, 4, 6, 8],\n\"instructions\": [\n {\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"},\n {\"name\": \"out_msb\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"},\n {\"name\": \"out_inv_lsb\", \"semantics\": \"(set P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\"},\n {\"name\": \"set_inv_lsb\", \"semantics\": \"(set P0 (xor (and R0 1) 1))\"},\n {\"name\": \"in_lsb_shift\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"},\n {\"name\": \"in_msb_shift\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"},\n {\"name\": \"oe_lsb_inv_shift\", \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\"},\n {\"name\": \"oe_msb_inv_shift\", \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\"},\n {\"name\": \"pull_set_inv_lsb\", \"semantics\": \"(pull R0) (set P0 (xor (and R0 1) 1))\"},\n {\"name\": \"set_pair_inv\", \"semantics\": \"(set P0 (xor E0 1)) (set P1 E0)\"}\n]}\n```"
+  },
+  {
+   "ok": true,
+   "cost": 14967,
+   "table": {
+    "lanes": 4,
+    "fast_loops": true,
+    "pin_slots": 8,
+    "fifo": 4,
+    "small": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8
+    ],
+    "instructions": [
+     {
+      "name": "out_lsb",
+      "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "out_msb",
+      "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "out_lsb_inv",
+      "semantics": "(set P0 (xor (and R0 1) 1))"
+     },
+     {
+      "name": "in_lsb_shift",
+      "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+     },
+     {
+      "name": "in_msb_shift",
+      "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+     },
+     {
+      "name": "oe_lsb_inv_shift",
+      "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+     },
+     {
+      "name": "oe_msb_inv_shift",
+      "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))"
+     },
+     {
+      "name": "push_in",
+      "semantics": "(push (in P0))"
+     },
+     {
+      "name": "pair_out",
+      "semantics": "(set P0 (xor R0 1)) (set P1 R0)"
+     },
+     {
+      "name": "set_eq",
+      "semantics": "(set P0 (eq R0 K0))"
+     }
+    ]
+   },
+   "feedback": "Cost 14967. One lane 45723 um^2 and 11448 for its queues, logic delay 5403 ps, whole chip about 353192 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 43 words, passes\nprogram i2c_read: 57 words, passes\nprogram onewire_write: 26 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 33 words, passes\nprogram jtag_shift: 24 words, passes",
+   "measured": {
+    "ok": true,
+    "passed": 14,
+    "of": 15,
+    "failed": {
+     "manchester_tx": "no mid-bit edge"
+    },
+    "words": {
+     "uart_tx": 16,
+     "uart_rx": 16,
+     "spi_master": 25,
+     "spi_slave": 18,
+     "i2c_write": 43,
+     "i2c_read": 57,
+     "onewire_write": 26,
+     "onewire_read": 16,
+     "ws2812": 18,
+     "manchester_tx": 13,
+     "usb_ls_tx": 33,
+     "can_tx": 35,
+     "nec_ir": 35,
+     "jtag_shift": 24,
+     "swd_request": 32
+    },
+    "total_words": 407,
+    "lane_um2": 45723,
+    "logic_ps": 5403
+   },
+   "held_out_cost": 911,
+   "id": "t39",
+   "parent": "t22",
+   "round": 4,
+   "text": "## Analysis\n\n**What the two measurements tell me.** Reverse-engineering the cost from both reports: `cost = lane_area + fifo_area + 110\u00b7avg_words + 15000\u00b7fails \u2212 20000\u00b7(lanes\u22121)`. Round 1: 43520 + 22672 + 2869 + 15000 \u2212 60000 = 24061 \u2713 (baseline: 42804 + 11448 + 3227 + 15000 = 72479 \u2713). So the three levers are queue area, word count, and failures.\n\n**Biggest single win: the FIFO.** Depth 8 costs 11336 per queue vs 5724 for depth 4 \u2014 +11224 um\u00b2 \u2014 and it bought *zero* words: the 352\u2192313 word drop came entirely from the new instructions (verified per program: uart_rx 19\u219216 = exactly the 4\u21921 collapse of `(let t (in RX))(let t2 (shl t 7))(let t3 (shr d 1))(let d (or \u2026))`). The no-instruction baseline ran all eleven passing programs on depth 4, so depth 4 is proven; drop it and take back 11224.\n\n**The `small` list must hold exactly 7.** I gave eight entries; if the generator clamped it, `8` (the `repeat 8` count in eleven programs) fell out and cost a word each. Also `7` no longer needs a slot at all \u2014 it is now hardwired inside out_msb / out_lsb / in_lsb_shift (confirmed: the word savings match 7 being absorbed). So use `[0,1,2,3,4,6,8]`.\n\n**New instructions, aimed at the sequences still left.** `out_*`/`in_*`/`oe_*` shifts are exhausted. Remaining repeats are small but free (\u2248100 um\u00b2 each of lane area, no delay risk): `(push (in P))` in i2c_write/i2c_read/onewire_write, the inverted-LSB *set* (manchester, and any push-pull inverting driver), `(set P (xor R 1)) (set P1 R)` as a differential pair driver (usb_ls_tx, twice, and generally RS-485/LVDS), and `(set P (eq R K))` for comparator-driven pins (jtag TMS). I deliberately avoided fusing anything containing `adv`/`wait`: it would save a few more words but touches the deadline semantics that the one stubborn failure lives in.\n\n**manchester_tx** fails identically at 19 words and 13 words and with two unrelated tables \u2014 \"no mid-bit edge\" is a property of relative-`adv` deadlines after a host-FIFO stall, not of my instructions, so I am not spending area chasing it.\n\n```json\n{\"lanes\": 4, \"fast_loops\": true, \"pin_slots\": 8, \"fifo\": 4, \"small\": [0, 1, 2, 3, 4, 6, 8],\n\"instructions\": [\n  {\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"},\n  {\"name\": \"out_msb\", \"semantics\": \"(set P0 (shr R0 7)) (let R0 (shl R0 1))\"},\n  {\"name\": \"out_lsb_inv\", \"semantics\": \"(set P0 (xor (and R0 1) 1))\"},\n  {\"name\": \"in_lsb_shift\", \"semantics\": \"(let R0 (or (shl (in P0) 7) (shr R0 1)))\"},\n  {\"name\": \"in_msb_shift\", \"semantics\": \"(let R0 (or (in P0) (shl R0 1)))\"},\n  {\"name\": \"oe_lsb_inv_shift\", \"semantics\": \"(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))\"},\n  {\"name\": \"oe_msb_inv_shift\", \"semantics\": \"(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))\"},\n  {\"name\": \"push_in\", \"semantics\": \"(push (in P0))\"},\n  {\"name\": \"pair_out\", \"semantics\": \"(set P0 (xor R0 1)) (set P1 R0)\"},\n  {\"name\": \"set_eq\", \"semantics\": \"(set P0 (eq R0 K0))\"}\n]}\n```"
   }
  ],
  "note": "In rounds 0 to 3 the cost left out the queues, so depth 8 looked free. All stored costs and feedback now include them. One round was added."

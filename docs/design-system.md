@@ -364,15 +364,19 @@ less than the search's table, but the agent has not proposed it. Rounds up to 3 
 gets one more round, six in all.
 
 In round 3, still with the old cost, the agent proposed queues of 4 itself, and seven of eight tables were valid. The best one, `t26`, costs 551
-less than the search's table and 312 less on the held-out families. The lead is small and comes from synthesis estimates. `t26` has not been laid
-out. Round 4 is the first to run with the corrected cost.
+less than the search's table and 312 less on the held-out families. The lead is small and comes from synthesis estimates. Layout confirms it for
+speed and area, by about 1% each. Round 4 is the first to run with the corrected cost.
 
-Both chips after layout, with the same settings. Both pass routing, precheck and their 14 programs on the final netlist:
+The chips after layout, with the same settings. All pass routing, precheck and their 14 programs on the final netlist:
 
 | | Slowest path | Cell area | Slew warnings, slow corner |
 |---|---|---|---|
 | Instruction search (`generated_c1`) | 14.08 ns | 355,729 µm² | 18 |
 | Design agent (`generated_c2`, from `t18`) | 13.39 ns | 410,194 µm² | 22 |
+| Design agent (`generated_c3`, from `t26`) | 13.96 ns | 352,371 µm² | 7 |
+
+One layout per chip cannot tell a 1% difference from chance, because other settings move the period by more than that. `runs/opt-c3` searches the layout
+settings of `generated_c3`.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
