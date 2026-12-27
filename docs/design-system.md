@@ -336,6 +336,7 @@ instruction search found, so the two can be compared.
 
 | Table | Cost shown to the agent | Cost on the three held-out families | Lane, µm² | Queues, µm² | Logic delay | Words, all programs |
 |---|---|---|---|---|---|---|
+| Design agent, best table after round 3 (`t26`) | 13,681 | -512 | 44,740 | 11,448 | 5.94 ns | 362 |
 | Instruction search (`generated_c1`) | 14,232 | -200 | 45,199 | 11,448 | 5.69 ns | 368 |
 | Design agent, best table after round 2 (`t18`, from `t10`) | 23,873 | 9,569 | 43,084 | 22,672 | 5.56 ns | 444 |
 | Design agent, best table after round 1 (`t10`) | 24,762 | 10,450 | 44,368 | 22,672 | 5.64 ns | 390 |
@@ -350,6 +351,10 @@ cost. All of the agent's tables therefore use queues of 8 words, and `t10` and `
 not. The mistake was in the measurement and showed only in layout. `t18` with queues of 4 would cost 12,649, slightly
 less than the search's table, but the agent has not proposed it. Rounds up to 3 ran with the old cost. Its stored results are corrected, and it
 gets one more round, six in all.
+
+In round 3, still with the old cost, the agent proposed queues of 4 itself, and seven of eight tables were valid. The best one, `t26`, costs 551
+less than the search's table and 312 less on the held-out families. The lead is small and comes from synthesis estimates. `t26` has not been laid
+out. Round 4 is the first to run with the corrected cost.
 
 Both chips after layout, with the same settings. Both pass routing, precheck and their 14 programs on the final netlist:
 
