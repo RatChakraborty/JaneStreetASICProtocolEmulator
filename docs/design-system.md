@@ -26,8 +26,8 @@ with a directly designed four-lane chip under one frozen evaluator.
 
 | Run | Design source | Question answered |
 |---|---|---|
-| A0 | Pipeline with an untuned coder | Baseline |
-| A1 | Pipeline with our tuned coder | Did training help? |
+| A0 | Pipeline with an untuned coder | Baseline. Stopped on December 27, before any module was written |
+| A1 | Pipeline with our tuned coder | Did training help? Not run, because A0 stopped |
 | A-Q4 | The same pipeline with plain Qwen4-35B-A3B as architect, verifier and coder | What do better models add? |
 | B | Directly designed four-lane engine | Does the pipeline beat a direct design? |
 | C | Design table chosen by a model and turned into a chip by a generator | Does a narrower job make the models useful? |
@@ -346,6 +346,9 @@ estimates and has not been laid out.
 
 Seven of eight tables in round 2 are valid, and three of them (`t18`, `t19`, `t22`) cost less than the search's table. `t18` gives up
 short programs for a smaller lane, so it needs 76 more words than the search's table and saves 2,115 µm² per lane. Two rounds are left.
+
+`designs/generated_c2` is the chip from `t18`, with the same layout settings as `generated_c1`. It goes through the full layout check while the
+agent continues.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),

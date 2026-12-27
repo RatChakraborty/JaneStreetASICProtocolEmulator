@@ -1,0 +1,33 @@
+{
+ "lanes": 4,
+ "fast_loops": true,
+ "pin_slots": 8,
+ "fifo": 8,
+ "small": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  7,
+  8
+ ],
+ "instructions": [
+  {
+   "name": "out_lsb",
+   "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+  },
+  {
+   "name": "out_msb",
+   "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+  },
+  {
+   "name": "in_msb",
+   "semantics": "(let R0 (or (shl R0 1) (in P0)))"
+  },
+  {
+   "name": "inv_lsb",
+   "semantics": "(set P0 (xor (and R0 1) 1))"
+  }
+ ]
+}
