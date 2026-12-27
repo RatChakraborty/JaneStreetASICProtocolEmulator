@@ -337,11 +337,15 @@ instruction search found, so the two can be compared.
 | Base instructions only | 61,031 | 46,727 | 42,804 | 5.61 ns | 459 |
 | Instruction search (`generated_c1`) | 2,784 | -11,648 | 45,199 | 5.69 ns | 368 |
 | Design agent, best table after round 1 (`t10`) | 2,090 | -12,222 | 44,368 | 5.64 ns | 390 |
+| Design agent, best table after round 2 (`t18`, from `t10`) | 1,201 | -13,103 | 43,084 | 5.56 ns | 444 |
 
 Lower is better, and extra lanes are credited, so a cost can be negative. In the first round all eight replies were empty because
 the reasoning used up every token. With a longer limit, five of eight tables in round 1 are valid and pass 14 of 15 programs. All
 of them still miss Manchester. `t10` was written without a parent table. Its lead over the search is small, comes from synthesis
-estimates and has not been laid out. Three rounds are left.
+estimates and has not been laid out.
+
+Seven of eight tables in round 2 are valid, and three of them (`t18`, `t19`, `t22`) cost less than the search's table. `t18` gives up
+short programs for a smaller lane, so it needs 76 more words than the search's table and saves 2,115 µm² per lane. Two rounds are left.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
