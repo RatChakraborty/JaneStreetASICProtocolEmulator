@@ -15,6 +15,7 @@ Status: in progress. See the README for setup.
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
 | Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist, now as part of every layout run (`layout/gates.py`) |
+| Chip improver | Written and tested without a model (`asicgen/improver.py`). A live run with Qwen4 waits for GPU time |
 | Processor generator (Track C) | Working (`asicgen/gen`). A table with only the base instructions runs 14 of 15 training protocols |
 | Repair adapter (Track C) | 3,064 examples and a held-out set of 60 built (`runs/repair-1`). The plain 32B model already repairs 72% of the held-out bugs, so harder examples are needed before training |
 | Layout optimizer | Written (`asicgen/optimizer.py`). In 24 layouts, `opt-1` brought the four-lane design from 16.28 ns to 13.43 ns with no rule violations |
@@ -462,6 +463,23 @@ The run therefore has no plain control. Against those earlier answers, the write
 14.5, but plain Qwen4 would reach 18 or more by chance in 6% of cases. All failures of the write adapter ran into the limit of 14,000
 tokens, and every module that it finished was right. A second run (`runs/adapters-test-2`) asks for the plain answers
 again and gives the plain model and the write adapter up to two more tries at all 32 modules.
+
+**Chip improver** (`asicgen/improver.py`). Qwen4-35B-A3B rewrites the modules of a finished chip to make it smaller or faster. The layout
+optimizer only changes the flow's settings, so this fills the gap between a finished layout and the Verilog.
+
+1. The model gets one module, its place in the chip, the share of logic on each source line, the signals along its longest path, and
+   what happened to earlier rewrites. Larger modules get more tries.
+2. Yosys has to prove that the rewrite behaves the same in every clock, given the same registers. Ports, resets and instances of
+   other modules may not change. A failed proof names the registers or outputs that differ.
+3. The whole chip is synthesized with each proven rewrite. The cost is the mean of area and slowest path, relative to the original,
+   and neither may get more than 0.5% worse.
+4. The best rewrites are combined one after the other. Each combination has to help and to pass all of the chip's visible programs.
+   The next round starts from the result.
+
+Programs and manuals stay valid, because nothing changes from clock to clock. That also limits the agent: it cannot add a pipeline
+stage or an instruction. It works on any design directory, so chips from every track can go through it, and the comparison has to give
+each the same number of rounds. The proof takes about 15 seconds for a lane of the four-lane chip and the synthesis of a whole chip about 20.
+Proven rewrites are also training data for an adapter later. No live run has happened yet.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
