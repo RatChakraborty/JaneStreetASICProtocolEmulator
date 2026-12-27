@@ -503,6 +503,7 @@ again and gave the plain model and the write adapter more tries at the modules. 
 The better / worse column compares only items that both answered. No adapter is shown to beat the plain model, and the 18 of 24 in the first run was luck.
 The test is too small to rule out a modest gain in reading contracts. The adapters learned from a small set of the model's own short answers,
 so this says little about adapters trained on more data. The design agent, the improver and Track A therefore keep the plain Qwen4.
+This track is paused since December 27, 2026, and the GPU hours go to the improver and the combined system.
 
 **Chip improver** (`asicgen/improver.py`). Qwen4-35B-A3B rewrites the modules of a finished chip to make it smaller or faster. The layout
 optimizer only changes the flow's settings, so this fills the gap between a finished layout and the Verilog.
