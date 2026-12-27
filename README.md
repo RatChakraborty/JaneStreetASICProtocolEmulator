@@ -85,3 +85,7 @@ python -m asicgen.train.watch coder-a1
 | `tools/protohost.py` | Loads programs and exchanges values from the demo board |
 | `runs/` | State and results of each run |
 | `contracts/` | Module contracts with reference models and test scenarios |
+
+## License
+
+[Apache 2.0](LICENSE). `layout/vendor/` holds files from Tiny Tapeout under the same license.

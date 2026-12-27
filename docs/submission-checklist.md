@@ -23,7 +23,7 @@ agent's chip (`designs/generated_c2`).
 | Item | State |
 |---|---|
 | Public repository | Met |
-| Open source | **Missing.** The repository has no license file |
+| Open source | Met. Apache 2.0 |
 | RTL and tests | Met |
 | Architecture and instruction set documentation | Track B has a manual (`ISA.md`). Generated chips have a short data sheet and need a manual |
 | Assembler or toolchain, with example programs | Track B has 15 example programs and `asm.py`. For generated chips the compiler exists, but has no command for users |
@@ -48,7 +48,7 @@ agent's chip (`designs/generated_c2`).
 
 ## Order of work
 
-1. Choose a license, and confirm that the submission form arrived
+1. Confirm that the submission form arrived
 2. Decide by about January 8 which chip to enter
 3. SPI modes 1 to 3, I2C target and 100 kHz, USB receive, an Ethernet frame, and two protocols at once
 4. A fair test of how well others can program the chip, with a stronger model than the 32B one

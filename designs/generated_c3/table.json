@@ -1,0 +1,57 @@
+{
+ "lanes": 4,
+ "fast_loops": true,
+ "pin_slots": 8,
+ "fifo": 4,
+ "small": [
+  0,
+  1,
+  3,
+  4,
+  6,
+  7,
+  75
+ ],
+ "instructions": [
+  {
+   "name": "out_lsb",
+   "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+  },
+  {
+   "name": "out_msb",
+   "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+  },
+  {
+   "name": "in_acc_msb",
+   "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+  },
+  {
+   "name": "in_acc_lsb",
+   "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+  },
+  {
+   "name": "inv_out_lsb",
+   "semantics": "(set P0 (xor (and R0 1) 1))"
+  },
+  {
+   "name": "adv_set",
+   "semantics": "(adv E0) (set P0 E1)"
+  },
+  {
+   "name": "adv_oe",
+   "semantics": "(adv E0) (oe P0 E1)"
+  },
+  {
+   "name": "set_adv",
+   "semantics": "(set P0 E1) (adv E0)"
+  },
+  {
+   "name": "oe_adv",
+   "semantics": "(oe P0 E1) (adv E0)"
+  },
+  {
+   "name": "push_in",
+   "semantics": "(push (in P0))"
+  }
+ ]
+}
