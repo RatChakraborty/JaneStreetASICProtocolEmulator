@@ -334,23 +334,29 @@ is not trained on it alone. The next set has to come from modules that a model w
 back to the model. CAN, SWD and infrared are not shown and count only in the final choice. The model is not told what the
 instruction search found, so the two can be compared.
 
-| Table | Cost shown to the agent | Cost on the three held-out families | Lane, µm² | Logic delay | Words, all programs |
-|---|---|---|---|---|---|
-| Base instructions only | 61,031 | 46,727 | 42,804 | 5.61 ns | 459 |
-| Instruction search (`generated_c1`) | 2,784 | -11,648 | 45,199 | 5.69 ns | 368 |
-| Design agent, best table after round 1 (`t10`) | 2,090 | -12,222 | 44,368 | 5.64 ns | 390 |
-| Design agent, best table after round 2 (`t18`, from `t10`) | 1,201 | -13,103 | 43,084 | 5.56 ns | 444 |
+| Table | Cost shown to the agent | Cost on the three held-out families | Lane, µm² | Queues, µm² | Logic delay | Words, all programs |
+|---|---|---|---|---|---|---|
+| Instruction search (`generated_c1`) | 14,232 | -200 | 45,199 | 11,448 | 5.69 ns | 368 |
+| Design agent, best table after round 2 (`t18`, from `t10`) | 23,873 | 9,569 | 43,084 | 22,672 | 5.56 ns | 444 |
+| Design agent, best table after round 1 (`t10`) | 24,762 | 10,450 | 44,368 | 22,672 | 5.64 ns | 390 |
+| Base instructions only | 72,479 | 58,175 | 42,804 | 11,448 | 5.61 ns | 459 |
 
 Lower is better, and extra lanes are credited, so a cost can be negative. In the first round all eight replies were empty because
-the reasoning used up every token. With a longer limit, five of eight tables in round 1 are valid and pass 14 of 15 programs. All
-of them still miss Manchester. `t10` was written without a parent table. Its lead over the search is small, comes from synthesis
-estimates and has not been laid out.
+the reasoning used up every token. With a longer limit, five of eight tables in round 1 and seven of eight in round 2 are valid. They pass 14
+of 15 programs and miss Manchester.
 
-Seven of eight tables in round 2 are valid, and three of them (`t18`, `t19`, `t22`) cost less than the search's table. `t18` gives up
-short programs for a smaller lane, so it needs 76 more words than the search's table and saves 2,115 µm² per lane. Two rounds are left.
+**Correction.** The first version of this cost counted the lane without its queues to and from the host, and the task did not say what they
+cost. All of the agent's tables therefore use queues of 8 words, and `t10` and `t18` seemed to beat the search. With the queues counted they do
+not. The mistake was in the measurement and showed only in layout. `t18` with queues of 4 would cost 12,649, slightly
+less than the search's table, but the agent has not proposed it. Rounds up to 3 ran with the old cost. Its stored results are corrected, and it
+gets one more round, six in all.
 
-`designs/generated_c2` is the chip from `t18`, with the same layout settings as `generated_c1`. It goes through the full layout check while the
-agent continues.
+Both chips after layout, with the same settings. Both pass routing, precheck and their 14 programs on the final netlist:
+
+| | Slowest path | Cell area | Slew warnings, slow corner |
+|---|---|---|---|
+| Instruction search (`generated_c1`) | 14.08 ns | 355,729 µm² | 18 |
+| Design agent (`generated_c2`, from `t18`) | 13.39 ns | 410,194 µm² | 22 |
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
@@ -494,7 +500,7 @@ Proven rewrites are also training data for an adapter later. No live run has hap
 
 Laying out both versions shows what the improver is worth after routing, and the generated chip remains as a fallback. A person still commits
 the chips to the repository, where the layout runs, and the generator is written by hand. The layout result does not go back to the design agent
-yet. `runs/system-1` continues the design agent's run `design-1`, which has two rounds left.
+yet. `runs/system-1` continues the design agent's run `design-1`.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden

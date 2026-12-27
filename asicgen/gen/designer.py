@@ -22,6 +22,7 @@ KERNEL = "asicgen-designer"
 SRAM_UM2, HOST_UM2, ROOM_UM2 = 28127, 12000, 560000   # room: what fits next to four memories at a routable density
 LATE_PS = 9000                                         # more logic delay than this did not survive layout at 16.6 ns
 WORD_UM2, FAIL_UM2 = 110, 15000
+QUEUE_UM2 = {4: 5724, 8: 11336}                          # one queue of that depth, and a lane has two
 
 TASK = """You choose the design table of the processor. A generator turns the table into the chip and a compiler that covers programs
 with the fewest instruction words, so you never write Verilog or programs. The table:
@@ -30,7 +31,7 @@ with the fewest instruction words, so you never write Verilog or programs. The t
   both directions of one, at the same time.
 - fast_loops: true adds loops without a closing instruction, two deep.
 - pin_slots: 8 or 16, the number of different pins that one lane's program can use.
-- fifo: 4 or 8, the depth of each lane's queues from and to the host.
+- fifo: 4 or 8, the depth of each lane's two queues from and to the host. One of 4 takes {q4} um^2 and one of 8 takes {q8}.
 - small: 7 different constants that fit into an E operand. Any other constant in an E operand costs one more word.
 - instructions: added instructions, up to {room}, written in the language with operands P0.. (pin, {pbits} bits), R0.. (register, 3 bits),
   K0.. (constant 0 to 30, 5 bits, larger ones cost one more word) and E0.. (register or small constant, 4 bits; a computed value costs
@@ -49,7 +50,7 @@ Training programs, in the language:
 
 After fabrication, users write programs for protocols that are not in this list, so instructions have to be useful in general.
 
-Cost to minimize, in um^2: area of one lane + {word} per program word on average + {fail} per training program that fails on the
+Cost to minimize, in um^2: area of one lane with its two queues + {word} per program word on average + {fail} per training program that fails on the
 generated chip + 20 per ps of logic delay beyond {late}. The whole chip, with {sram} per lane's memory, has to stay under {space}.
 Among designs within that limit more lanes are better, and each lane beyond the first counts as -20000.
 
@@ -81,14 +82,15 @@ def grade(d):
     if not m["ok"]:
         return dict(ok=False, cost=1e7, table=d, feedback="The generated lane does not synthesize: " + m["log"][-500:])
     t = table.Table(d)
-    chip = t.lanes * (m["lane_um2"] + SRAM_UM2) + HOST_UM2
+    lane = m["lane_um2"] + 2 * QUEUE_UM2[t.d["fifo"]]
+    chip = t.lanes * (lane + SRAM_UM2) + HOST_UM2
     shown = seen(PROGRAMS)
 
     def cost(names):
         have = [m["words"][n] for n in names if n in m["words"]]
-        return (m["lane_um2"] + WORD_UM2 * sum(have) / max(1, len(have)) + FAIL_UM2 * sum(n in m["failed"] for n in names)
+        return (lane + WORD_UM2 * sum(have) / max(1, len(have)) + FAIL_UM2 * sum(n in m["failed"] for n in names)
                 + 20 * max(0, m["logic_ps"] - LATE_PS) - 20000 * (t.lanes - 1) + 1e6 * (chip > ROOM_UM2))
-    lines = [f"Cost {cost(shown):.0f}. One lane {m['lane_um2']} um^2, logic delay {m['logic_ps']} ps, whole chip about {chip} um^2"
+    lines = [f"Cost {cost(shown):.0f}. One lane {m['lane_um2']} um^2 and {2 * QUEUE_UM2[t.d["fifo"]]} for its queues, logic delay {m['logic_ps']} ps, whole chip about {chip} um^2"
              + (", which does not fit." if chip > ROOM_UM2 else ".")]
     lines += [f"program {n}: {m['words'].get(n, '-')} words, " + (f"FAILS: {m['failed'][n][:200]}" if n in m["failed"] else "passes")
               for n in shown]
@@ -126,7 +128,7 @@ class Designer:
         return LANGUAGE + "\n\n" + TASK.format(
             room=32 - len(table.Table({}).instrs) - 4, pbits="3 or 4", base="; ".join(mine.show(p) for p in mine.BASE.values()),
             programs="\n".join(f"{n}: {unparse(('loop', PROGRAMS[n]['prog']))[6:-1]}" for n in seen(PROGRAMS)),
-            word=WORD_UM2, fail=FAIL_UM2, late=LATE_PS, sram=SRAM_UM2, space=ROOM_UM2, first=self.s["base"]["feedback"])
+            word=WORD_UM2, q4=QUEUE_UM2[4], q8=QUEUE_UM2[8], fail=FAIL_UM2, late=LATE_PS, sram=SRAM_UM2, space=ROOM_UM2, first=self.s["base"]["feedback"])
 
     def requests(self):
         first = [{"role": "system", "content": RULES}, {"role": "user", "content": self.task()}]

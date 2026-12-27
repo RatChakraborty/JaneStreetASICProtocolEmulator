@@ -1,7 +1,7 @@
 {
  "model": "qwen4-35b",
  "samples": 8,
- "rounds": 5,
+ "rounds": 6,
  "parents": 3,
  "round": 3,
  "job": {
@@ -81,11 +81,11 @@
  ],
  "base": {
   "ok": true,
-  "cost": 61031,
+  "cost": 72479,
   "table": {
    "instructions": []
   },
-  "feedback": "Cost 61031. One lane 42804 um^2, logic delay 5612 ps, whole chip about 82931 um^2.\nprogram uart_tx: 18 words, passes\nprogram uart_rx: 19 words, passes\nprogram spi_master: 29 words, passes\nprogram spi_slave: 22 words, passes\nprogram i2c_write: 47 words, passes\nprogram i2c_read: 63 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 19 words, passes\nprogram ws2812: 20 words, passes\nprogram manchester_tx: 19 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 29 words, passes",
+  "feedback": "Cost 72479. One lane 42804 um^2 and 11448 for its queues, logic delay 5612 ps, whole chip about 94379 um^2.\nprogram uart_tx: 18 words, passes\nprogram uart_rx: 19 words, passes\nprogram spi_master: 29 words, passes\nprogram spi_slave: 22 words, passes\nprogram i2c_write: 47 words, passes\nprogram i2c_read: 63 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 19 words, passes\nprogram ws2812: 20 words, passes\nprogram manchester_tx: 19 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 29 words, passes",
   "measured": {
    "ok": true,
    "passed": 14,
@@ -114,7 +114,7 @@
    "lane_um2": 42804,
    "logic_ps": 5612
   },
-  "held_out_cost": 46727
+  "held_out_cost": 58175
  },
  "pool": [
   {
@@ -199,7 +199,7 @@
   },
   {
    "ok": true,
-   "cost": 22281,
+   "cost": 44953,
    "table": {
     "lanes": 3,
     "fast_loops": true,
@@ -253,7 +253,7 @@
      }
     ]
    },
-   "feedback": "Cost 22281. One lane 44852 um^2, logic delay 6109 ps, whole chip about 230937 um^2.\nprogram uart_tx: 12 words, passes\nprogram uart_rx: 15 words, passes\nprogram spi_master: 21 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 32 words, passes\nprogram i2c_read: 37 words, passes\nprogram onewire_write: 26 words, passes\nprogram onewire_read: 14 words, passes\nprogram ws2812: 15 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 36 words, passes\nprogram jtag_shift: 24 words, passes\nNever used by any program: out_lsb_inv",
+   "feedback": "Cost 44953. One lane 44852 um^2 and 22672 for its queues, logic delay 6109 ps, whole chip about 298953 um^2.\nprogram uart_tx: 12 words, passes\nprogram uart_rx: 15 words, passes\nprogram spi_master: 21 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 32 words, passes\nprogram i2c_read: 37 words, passes\nprogram onewire_write: 26 words, passes\nprogram onewire_read: 14 words, passes\nprogram ws2812: 15 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 36 words, passes\nprogram jtag_shift: 24 words, passes\nNever used by any program: out_lsb_inv",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -282,7 +282,7 @@
     "lane_um2": 44852,
     "logic_ps": 6109
    },
-   "held_out_cost": 8152,
+   "held_out_cost": 30824,
    "id": "t8",
    "parent": "new",
    "round": 1,
@@ -290,7 +290,7 @@
   },
   {
    "ok": true,
-   "cost": 7112,
+   "cost": 29784,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -332,7 +332,7 @@
      }
     ]
    },
-   "feedback": "Cost 7112. One lane 49270 um^2, logic delay 5643 ps, whole chip about 321588 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 28 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 39 words, passes\nprogram i2c_read: 49 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 27 words, passes\nNever used by any program: out_lsb_inv, oe_bit",
+   "feedback": "Cost 29784. One lane 49270 um^2 and 22672 for its queues, logic delay 5643 ps, whole chip about 412276 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 28 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 39 words, passes\nprogram i2c_read: 49 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 27 words, passes\nNever used by any program: out_lsb_inv, oe_bit",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -361,7 +361,7 @@
     "lane_um2": 49270,
     "logic_ps": 5643
    },
-   "held_out_cost": -6990,
+   "held_out_cost": 15682,
    "id": "t9",
    "parent": "new",
    "round": 1,
@@ -369,7 +369,7 @@
   },
   {
    "ok": true,
-   "cost": 2090,
+   "cost": 24762,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -427,7 +427,7 @@
      }
     ]
    },
-   "feedback": "Cost 2090. One lane 44368 um^2, logic delay 5635 ps, whole chip about 301980 um^2.\nprogram uart_tx: 13 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 26 words, passes\nprogram spi_slave: 20 words, passes\nprogram i2c_write: 40 words, passes\nprogram i2c_read: 55 words, passes\nprogram onewire_write: 26 words, passes\nprogram onewire_read: 14 words, passes\nprogram ws2812: 15 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 35 words, passes\nprogram jtag_shift: 24 words, passes\nNever used by any program: out_lsb_n, in_acc_l, bit_n, bit_test",
+   "feedback": "Cost 24762. One lane 44368 um^2 and 22672 for its queues, logic delay 5635 ps, whole chip about 392668 um^2.\nprogram uart_tx: 13 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 26 words, passes\nprogram spi_slave: 20 words, passes\nprogram i2c_write: 40 words, passes\nprogram i2c_read: 55 words, passes\nprogram onewire_write: 26 words, passes\nprogram onewire_read: 14 words, passes\nprogram ws2812: 15 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 35 words, passes\nprogram jtag_shift: 24 words, passes\nNever used by any program: out_lsb_n, in_acc_l, bit_n, bit_test",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -456,7 +456,7 @@
     "lane_um2": 44368,
     "logic_ps": 5635
    },
-   "held_out_cost": -12222,
+   "held_out_cost": 10450,
    "id": "t10",
    "parent": "new",
    "round": 1,
@@ -548,7 +548,7 @@
   },
   {
    "ok": true,
-   "cost": 25608,
+   "cost": 48280,
    "table": {
     "lanes": 3,
     "fast_loops": true,
@@ -614,7 +614,7 @@
      }
     ]
    },
-   "feedback": "Cost 25608. One lane 47931 um^2, logic delay 5984 ps, whole chip about 240174 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 36 words, passes\nprogram i2c_read: 45 words, passes\nprogram onewire_write: 26 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 16 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 27 words, passes\nNever used by any program: set_oe, adv_mul, pull_oe",
+   "feedback": "Cost 48280. One lane 47931 um^2 and 22672 for its queues, logic delay 5984 ps, whole chip about 308190 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 36 words, passes\nprogram i2c_read: 45 words, passes\nprogram onewire_write: 26 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 16 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 27 words, passes\nNever used by any program: set_oe, adv_mul, pull_oe",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -643,7 +643,7 @@
     "lane_um2": 47931,
     "logic_ps": 5984
    },
-   "held_out_cost": 11561,
+   "held_out_cost": 34233,
    "id": "t13",
    "parent": "new",
    "round": 1,
@@ -725,7 +725,7 @@
   },
   {
    "ok": true,
-   "cost": 12408,
+   "cost": 35080,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -783,7 +783,7 @@
      }
     ]
    },
-   "feedback": "Cost 12408. One lane 54511 um^2, logic delay 5489 ps, whole chip about 342552 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 27 words, passes\nNever used by any program: oe_wait, wait_adv, adv_wait",
+   "feedback": "Cost 35080. One lane 54511 um^2 and 22672 for its queues, logic delay 5489 ps, whole chip about 433240 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 27 words, passes\nNever used by any program: oe_wait, wait_adv, adv_wait",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -812,7 +812,7 @@
     "lane_um2": 54511,
     "logic_ps": 5489
    },
-   "held_out_cost": -1749,
+   "held_out_cost": 20923,
    "id": "t15",
    "parent": "new",
    "round": 1,
@@ -820,7 +820,7 @@
   },
   {
    "ok": true,
-   "cost": 7237,
+   "cost": 29909,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -866,7 +866,7 @@
      }
     ]
    },
-   "feedback": "Cost 7237. One lane 49542 um^2, logic delay 5243 ps, whole chip about 322676 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 33 words, passes\nprogram i2c_read: 41 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 28 words, passes\nNever used by any program: oe_rel_wait_0",
+   "feedback": "Cost 29909. One lane 49542 um^2 and 22672 for its queues, logic delay 5243 ps, whole chip about 413364 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 33 words, passes\nprogram i2c_read: 41 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 28 words, passes\nNever used by any program: oe_rel_wait_0",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -895,7 +895,7 @@
     "lane_um2": 49542,
     "logic_ps": 5243
    },
-   "held_out_cost": -6718,
+   "held_out_cost": 15954,
    "id": "t16",
    "parent": "new",
    "round": 2,
@@ -903,7 +903,7 @@
   },
   {
    "ok": true,
-   "cost": 27547,
+   "cost": 50219,
    "table": {
     "lanes": 3,
     "fast_loops": true,
@@ -945,7 +945,7 @@
      }
     ]
    },
-   "feedback": "Cost 27547. One lane 49650 um^2, logic delay 5571 ps, whole chip about 245331 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 17 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 24 words, passes",
+   "feedback": "Cost 50219. One lane 49650 um^2 and 22672 for its queues, logic delay 5571 ps, whole chip about 313347 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 17 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 24 words, passes",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -974,7 +974,7 @@
     "lane_um2": 49650,
     "logic_ps": 5571
    },
-   "held_out_cost": 13427,
+   "held_out_cost": 36099,
    "id": "t17",
    "parent": "new",
    "round": 2,
@@ -982,7 +982,7 @@
   },
   {
    "ok": true,
-   "cost": 1201,
+   "cost": 23873,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -1016,7 +1016,7 @@
      }
     ]
    },
-   "feedback": "Cost 1201. One lane 43084 um^2, logic delay 5561 ps, whole chip about 296844 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 19 words, passes\nprogram spi_master: 27 words, passes\nprogram spi_slave: 20 words, passes\nprogram i2c_write: 47 words, passes\nprogram i2c_read: 63 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 19 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 30 words, passes\nNever used by any program: in_msb",
+   "feedback": "Cost 23873. One lane 43084 um^2 and 22672 for its queues, logic delay 5561 ps, whole chip about 387532 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 19 words, passes\nprogram spi_master: 27 words, passes\nprogram spi_slave: 20 words, passes\nprogram i2c_write: 47 words, passes\nprogram i2c_read: 63 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 19 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 38 words, passes\nprogram jtag_shift: 30 words, passes\nNever used by any program: in_msb",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -1045,7 +1045,7 @@
     "lane_um2": 43084,
     "logic_ps": 5561
    },
-   "held_out_cost": -13103,
+   "held_out_cost": 9569,
    "id": "t18",
    "parent": "t10",
    "round": 2,
@@ -1053,7 +1053,7 @@
   },
   {
    "ok": true,
-   "cost": 1970,
+   "cost": 24642,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -1119,7 +1119,7 @@
      }
     ]
    },
-   "feedback": "Cost 1970. One lane 44412 um^2, logic delay 5630 ps, whole chip about 302156 um^2.\nprogram uart_tx: 12 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 23 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 40 words, passes\nprogram i2c_read: 52 words, passes\nprogram onewire_write: 22 words, passes\nprogram onewire_read: 14 words, passes\nprogram ws2812: 14 words, passes\nprogram manchester_tx: 10 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 35 words, passes\nprogram jtag_shift: 23 words, passes\nNever used by any program: bit_out",
+   "feedback": "Cost 24642. One lane 44412 um^2 and 22672 for its queues, logic delay 5630 ps, whole chip about 392844 um^2.\nprogram uart_tx: 12 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 23 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 40 words, passes\nprogram i2c_read: 52 words, passes\nprogram onewire_write: 22 words, passes\nprogram onewire_read: 14 words, passes\nprogram ws2812: 14 words, passes\nprogram manchester_tx: 10 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 35 words, passes\nprogram jtag_shift: 23 words, passes\nNever used by any program: bit_out",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -1148,7 +1148,7 @@
     "lane_um2": 44412,
     "logic_ps": 5630
    },
-   "held_out_cost": -12288,
+   "held_out_cost": 10384,
    "id": "t19",
    "parent": "t10",
    "round": 2,
@@ -1222,7 +1222,7 @@
   },
   {
    "ok": true,
-   "cost": 9640,
+   "cost": 32312,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -1280,7 +1280,7 @@
      }
     ]
    },
-   "feedback": "Cost 9640. One lane 52000 um^2, logic delay 5627 ps, whole chip about 332508 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 37 words, passes\nprogram i2c_read: 46 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 16 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 33 words, passes\nprogram jtag_shift: 23 words, passes\nNever used by any program: oe_bit",
+   "feedback": "Cost 32312. One lane 52000 um^2 and 22672 for its queues, logic delay 5627 ps, whole chip about 423196 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 37 words, passes\nprogram i2c_read: 46 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 16 words, passes\nprogram manchester_tx: 15 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 33 words, passes\nprogram jtag_shift: 23 words, passes\nNever used by any program: oe_bit",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -1309,7 +1309,7 @@
     "lane_um2": 52000,
     "logic_ps": 5627
    },
-   "held_out_cost": -4223,
+   "held_out_cost": 18449,
    "id": "t21",
    "parent": "t9",
    "round": 2,
@@ -1317,7 +1317,7 @@
   },
   {
    "ok": true,
-   "cost": 1389,
+   "cost": 24061,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -1363,7 +1363,7 @@
      }
     ]
    },
-   "feedback": "Cost 1389. One lane 43520 um^2, logic delay 5422 ps, whole chip about 298588 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 25 words, passes",
+   "feedback": "Cost 24061. One lane 43520 um^2 and 22672 for its queues, logic delay 5422 ps, whole chip about 389276 um^2.\nprogram uart_tx: 16 words, passes\nprogram uart_rx: 16 words, passes\nprogram spi_master: 25 words, passes\nprogram spi_slave: 18 words, passes\nprogram i2c_write: 44 words, passes\nprogram i2c_read: 58 words, passes\nprogram onewire_write: 27 words, passes\nprogram onewire_read: 16 words, passes\nprogram ws2812: 18 words, passes\nprogram manchester_tx: 13 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 25 words, passes",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -1392,7 +1392,7 @@
     "lane_um2": 43520,
     "logic_ps": 5422
    },
-   "held_out_cost": -12740,
+   "held_out_cost": 9932,
    "id": "t22",
    "parent": "t15",
    "round": 2,
@@ -1400,7 +1400,7 @@
   },
   {
    "ok": true,
-   "cost": 7034,
+   "cost": 29706,
    "table": {
     "lanes": 4,
     "fast_loops": true,
@@ -1430,7 +1430,7 @@
      }
     ]
    },
-   "feedback": "Cost 7034. One lane 48816 um^2, logic delay 5590 ps, whole chip about 319772 um^2.\nprogram uart_tx: 15 words, passes\nprogram uart_rx: 20 words, passes\nprogram spi_master: 30 words, passes\nprogram spi_slave: 23 words, passes\nprogram i2c_write: 48 words, passes\nprogram i2c_read: 64 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 20 words, passes\nprogram ws2812: 21 words, passes\nprogram manchester_tx: 14 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 29 words, passes\nNever used by any program: adv_out_lsb",
+   "feedback": "Cost 29706. One lane 48816 um^2 and 22672 for its queues, logic delay 5590 ps, whole chip about 410460 um^2.\nprogram uart_tx: 15 words, passes\nprogram uart_rx: 20 words, passes\nprogram spi_master: 30 words, passes\nprogram spi_slave: 23 words, passes\nprogram i2c_write: 48 words, passes\nprogram i2c_read: 64 words, passes\nprogram onewire_write: 30 words, passes\nprogram onewire_read: 20 words, passes\nprogram ws2812: 21 words, passes\nprogram manchester_tx: 14 words, FAILS: no mid-bit edge\nprogram usb_ls_tx: 37 words, passes\nprogram jtag_shift: 29 words, passes\nNever used by any program: adv_out_lsb",
    "measured": {
     "ok": true,
     "passed": 14,
@@ -1459,11 +1459,12 @@
     "lane_um2": 48816,
     "logic_ps": 5590
    },
-   "held_out_cost": -7407,
+   "held_out_cost": 15265,
    "id": "t23",
    "parent": "t15",
    "round": 2,
    "text": "Two things dominate the score once lanes are maxed: the 15 000 penalty per failing program, and lane area (counted at full weight) versus 110/word. My previous table bought 36 words (\u22484 000) with ~11 700 \u00b5m\u00b2 of extra lane area \u2014 a bad trade, so I strip the instruction set back to a few fused statements.\n\nManchester is not a word-count problem, it is a clock-pressure problem: half-bit is 3 clocks at 60 MHz, and the statements between the two `(adv 3)` \u2014 `(set TX (and d 1))` (two words, operands overflow) plus `(let d (shr d 1))` \u2014 plus the repeat counter cannot retire in under three clocks, so the mid-bit edge drifts onto the boundary. So I keep `out_lsb` (it removes the operand-overflow word) and add statements that absorb the `(adv)` into the same word, which is the general fix for any tight half-bit protocol. I keep 4 lanes / 16 pin slots / 8-deep FIFOs for flexibility; they fit the chip budget.\n\n```json\n{\"lanes\": 4, \"fast_loops\": true, \"pin_slots\": 16, \"fifo\": 8, \"small\": [0, 1, 2, 3, 4, 6, 8],\n \"instructions\": [\n   {\"name\": \"out_lsb\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1))\"},\n   {\"name\": \"out_lsb_adv\", \"semantics\": \"(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv E0)\"},\n   {\"name\": \"adv_out_lsb\", \"semantics\": \"(adv E0) (set P0 (and R0 1))\"}\n ]}\n```"
   }
- ]
+ ],
+ "note": "In rounds 0 to 3 the cost left out the queues, so depth 8 looked free. All stored costs and feedback now include them. One round was added."
 }

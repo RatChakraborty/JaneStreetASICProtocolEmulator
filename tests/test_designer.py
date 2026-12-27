@@ -33,3 +33,12 @@ def test_rounds_feed_measurements_back_and_hide_the_held_out(tmp_path, monkeypat
     assert "whole chip about" in text and "lanes must be 1 to 4" in text
     assert not any(n in text for n, p in PROGRAMS.items() if p["family"] in HELD_OUT)
     assert d.step() == "finished" and d.s["chosen"] == "t0"
+
+
+def test_deeper_queues_cost_area(monkeypatch):
+    monkeypatch.setattr(designer.measure, "measure", lambda d, workers: dict(
+        ok=True, lane_um2=40000, logic_ps=5000, passed=15, of=15, failed={}, total_words=150, words=dict.fromkeys(PROGRAMS, 10), log=""))
+    small, deep = (designer.grade(dict(lanes=4, fifo=n)) for n in (4, 8))
+    more = 2 * (designer.QUEUE_UM2[8] - designer.QUEUE_UM2[4])
+    assert deep["cost"] - small["cost"] == more == deep["held_out_cost"] - small["held_out_cost"]
+    assert "for its queues" in deep["feedback"]
