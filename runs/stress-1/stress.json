@@ -1,8 +1,8 @@
 {
  "generated_c3": {
-  "batches": 13,
-  "programs": 513,
-  "hours": 0.0834,
+  "batches": 16,
+  "programs": 631,
+  "hours": 0.1113,
   "differences": [],
   "not_compiled": [
    "random_1011: a loop body is longer than 127 words",
@@ -11,20 +11,22 @@
    "random_1247: a loop body is longer than 127 words",
    "random_1399: a loop body is longer than 127 words",
    "random_1415: a loop body is longer than 127 words",
-   "random_1430: 290 words, but a lane's memory holds 256"
+   "random_1430: 290 words, but a lane's memory holds 256",
+   "random_1594: a loop body is longer than 127 words",
+   "random_1600: 274 words, but a lane's memory holds 256"
   ]
  },
  "four_lane": {
-  "batches": 14,
-  "programs": 14000,
-  "hours": 0.1526,
+  "batches": 17,
+  "programs": 17000,
+  "hours": 0.1993,
   "differences": [],
-  "clocks": 5600000
+  "clocks": 6800000
  },
  "generated_c1": {
-  "batches": 12,
-  "programs": 474,
-  "hours": 0.0722,
+  "batches": 13,
+  "programs": 514,
+  "hours": 0.0833,
   "differences": [],
   "not_compiled": [
    "random_1011: a loop body is longer than 127 words",

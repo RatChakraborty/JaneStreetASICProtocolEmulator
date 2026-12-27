@@ -4,10 +4,11 @@
 
 Track B: the lane's Verilog and its Python model step through random instruction words, and every register, pin and FIFO signal has to
 agree in every clock. Generated chips: random programs in the timed-I/O language are compiled and run on the whole chip through its host
-link, and the host has to receive what the language's simulator computes. No program is used twice. runs/RUN/stress.json counts them and keeps
+link, and the host has to receive what the language's simulator computes. No program is used twice. runs/RUN/stress.json counts them, updated at the end, and keeps
 every difference, and a stopped run goes on where it was."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -70,13 +71,18 @@ def chips(log, end, jobs=2):
 def main():
     run, end = sys.argv[1], time.time() + float(sys.argv[2]) * 3600
     path = ROOT / "runs" / run / "stress.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    log = Log(path)
+    live = ROOT / ".cache" / f"{run}.json"             # not in git, which would see a change every few seconds
+    for f in (path, live):
+        f.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and not live.exists():
+        shutil.copy(path, live)
+    log = Log(live)
     ts = [threading.Thread(target=f, args=(log, end)) for f in (lanes, chips)]
     for t in ts:
         t.start()
     for t in ts:
         t.join()
+    shutil.copy(live, path)
     print("finished:", {k: (v["programs"], len(v["differences"])) for k, v in log.s.items()})
 
 
