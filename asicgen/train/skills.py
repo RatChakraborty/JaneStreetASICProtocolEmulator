@@ -5,7 +5,7 @@
     python -m asicgen.train.skills RUN prepare SOURCE [...]   training data from the right answers of these runs, to be pushed
     python -m asicgen.train.skills RUN train COMMIT           trains the adapters on that data, as of a pushed commit
     python -m asicgen.train.skills RUN test TRAINED           held-out items, answered with and without adapters
-    python -m asicgen.train.skills RUN control TRAINED TEST   plain answers for the items of an earlier test, and more modules to write
+    python -m asicgen.train.skills RUN control TRAINED TEST [HOURS]   plain answers for the items of an earlier test, and more modules to write
     python -m asicgen.train.skills RUN step                   collects whichever job the run has
 
 Skills: write a module from its contract, repair a broken module, and read a contract exactly (what is this output now?), which is
@@ -223,7 +223,7 @@ def control(run, trained, earlier, hours=4):
             reqs += [dict(kaggle.request(f"{x['id']}#{a or 'plain'}", x["messages"], temperature=1.0, max_tokens=14000), adapter=a)
                      for a in arms for x in rows[i:i + SLOTS]]
     _save(run, dict(kind="test", trained=trained, earlier=earlier,
-                    job=ask(run, reqs, TESTER, slots=SLOTS, seed=1, limit_s=int(hours * 3600), adapters=dict(kernel=TRAINER, names=names))))
+                    job=ask(run, reqs, TESTER, slots=SLOTS, seed=1, limit_s=int(float(hours) * 3600), adapters=dict(kernel=TRAINER, names=names))))
     return f"submitted {len(reqs)} answers"
 
 
