@@ -30,7 +30,10 @@ def lookup(login=None):
     if r and r.returncode == 0:
         d = json.loads(r.stdout)
     elif login:
-        d = json.load(urllib.request.urlopen(f"https://api.github.com/users/{login}", timeout=60))
+        try:
+            d = json.load(urllib.request.urlopen(f"https://api.github.com/users/{login}", timeout=60))
+        except OSError as e:
+            raise SystemExit(f"GitHub does not tell who {login} is: {e}") from None
     else:
         raise SystemExit("Not signed in to GitHub here. Run `gh auth login`, or give --login YOUR_GITHUB_NAME")
     if d.get("type", "User") != "User" or AI.search(d["login"]) or d["login"].lower() == OWNER.lower():

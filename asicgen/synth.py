@@ -1,11 +1,13 @@
 """Synthesis to the real SG13CMOS5L cells. Area excludes routing and clock tree."""
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,7 +41,9 @@ def liberty():
         data = urllib.request.urlopen(LIB_URL, timeout=60).read()
         if hashlib.sha256(data).hexdigest() != LIB_SHA256:
             raise RuntimeError("cell library changed upstream: review it, then update LIB_SHA256")
-        path.write_bytes(data)
+        tmp = path.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
+        tmp.write_bytes(data)
+        os.replace(tmp, path)                  # several runs may start at once, and none may read half a file
     return path
 
 
