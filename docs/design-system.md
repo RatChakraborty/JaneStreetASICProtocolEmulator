@@ -443,6 +443,23 @@ whether the adapters help. One of the joint adapter's steps had an invalid gradi
 The adapter test (`runs/adapters-test-1`) has six hours: 32 modules to write, twice, 32 questions on contracts, and the 30 repairs with
 the most bugs, each for the plain model, the skill's own adapter and the joint one.
 
+Result, with 188 of 378 answers inside the time limit:
+
+| Skill | Own adapter | Joint adapter | All four adapters at once |
+|---|---|---|---|
+| Write a module | 18 of 24 | 15 of 24 | 7 of 24 |
+| Read a contract | 19 of 24 | 16 of 20 | 21 of 24 |
+| Repair a module | 14 of 16 | 14 of 16 | 14 of 16 |
+
+The last column was meant to be the plain model. The worker sent an empty list of adapters for it, and `llama-server` then applies
+every loaded adapter at full strength. The low score for writing gave the mistake away: plain Qwen4 had been right in 58 of
+96 earlier answers on the same 24 modules, which predicts 14.5 of 24. The worker now gives every adapter a scale, and a test checks it.
+
+The run therefore has no plain control. Against those earlier answers, the write adapter's 18 of 24 is better than the expected
+14.5, but plain Qwen4 would reach 18 or more by chance in 6% of cases. All failures of the write adapter ran into the limit of 14,000
+tokens, and every module that it finished was right. A second run (`runs/adapters-test-2`) asks for the plain answers
+again and gives the plain model and the write adapter up to two more tries at all 32 modules.
+
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
 protocol, and four families are kept for tests. A model writes each module several times. Its wrong answers, which are real

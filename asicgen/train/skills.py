@@ -5,6 +5,7 @@
     python -m asicgen.train.skills RUN prepare SOURCE [...]   training data from the right answers of these runs, to be pushed
     python -m asicgen.train.skills RUN train COMMIT           trains the adapters on that data, as of a pushed commit
     python -m asicgen.train.skills RUN test TRAINED           held-out items, answered with and without adapters
+    python -m asicgen.train.skills RUN control TRAINED TEST   plain answers for the items of an earlier test, and more modules to write
     python -m asicgen.train.skills RUN step                   collects whichever job the run has
 
 Skills: write a module from its contract, repair a broken module, and read a contract exactly (what is this output now?), which is
@@ -100,7 +101,7 @@ def _save(run, s):
 
 def ask(run, reqs, kernel, **kw):
     m = model_test.MODELS[BASE]
-    return kaggle.submit_gguf(run, m["repo"], m["revision"], m["files"], reqs, m["template"], kernel=kernel, limit_s=21600, **kw)
+    return kaggle.submit_gguf(run, m["repo"], m["revision"], m["files"], reqs, m["template"], kernel=kernel, **{"limit_s": 21600, **kw})
 
 
 def collect(run):
@@ -206,6 +207,26 @@ def test(run, trained):
     return f"submitted {len(reqs)} answers"
 
 
+def control(run, trained, earlier, hours=4):
+    """The first test asked for plain answers in a way that switched all adapters on, so its plain arm is asked again here."""
+    names = list(json.loads(_file(trained).read_text())["done"])
+    xs, pick = items(True), random.Random(1)
+    with gzip.open(_file(earlier).parent / "answers.json.gz", "rt") as f:
+        asked = sorted({k.split("#")[0] for k in json.load(f)})
+    write = [x for k, x in sorted(xs.items()) if k.startswith("write/")]
+    other = [xs[k] for k in asked if not k.startswith("write/")]
+    pick.shuffle(write)
+    pick.shuffle(other)
+    reqs = []
+    for rows, arms in ((write, (None, "write")), (other, (None,)), (write, (None, "write"))):
+        for i in range(0, len(rows), SLOTS):
+            reqs += [dict(kaggle.request(f"{x['id']}#{a or 'plain'}", x["messages"], temperature=1.0, max_tokens=14000), adapter=a)
+                     for a in arms for x in rows[i:i + SLOTS]]
+    _save(run, dict(kind="test", trained=trained, earlier=earlier,
+                    job=ask(run, reqs, TESTER, slots=SLOTS, seed=1, limit_s=int(hours * 3600), adapters=dict(kernel=TRAINER, names=names))))
+    return f"submitted {len(reqs)} answers"
+
+
 def _grouped(xs, key):
     out = collections.defaultdict(list)
     for x in xs:
@@ -258,6 +279,11 @@ def step(run):
                 json.dump(graded, f)
             flat = {k: [x["right"] for x in v] for k, v in graded.items()}
             s["result"] = compare(flat if held else {k + "#plain": v for k, v in flat.items()})
+            if s.get("earlier"):
+                with gzip.open(_file(s["earlier"]).parent / "answers.json.gz", "rt") as f:
+                    for k, v in json.load(f).items():
+                        flat.setdefault(k, []).extend(x["right"] for x in v)
+                s["pooled"] = compare(flat)
         _save(run, s)
     return "finished: " + json.dumps(s.get("result") or s["done"])
 
@@ -265,11 +291,12 @@ def step(run):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
-    ap.add_argument("action", choices=["trial", "collect", "prepare", "train", "test", "step", "start"])
+    ap.add_argument("action", choices=["trial", "collect", "prepare", "train", "test", "control", "step", "start"])
     ap.add_argument("sources", nargs="*")
     a = ap.parse_args()
     # "start KIND ..." is the form that the waiting loops use.
     if a.action == "start":
         a.action, *a.sources = a.sources
     print(dict(trial=lambda: trial(a.run), collect=lambda: collect(a.run), prepare=lambda: prepare(a.run, a.sources), train=lambda: train(a.run, *a.sources),
-               test=lambda: test(a.run, *a.sources), step=lambda: step(a.run))[a.action]())
+               test=lambda: test(a.run, *a.sources), control=lambda: control(a.run, *a.sources),
+               step=lambda: step(a.run))[a.action]())

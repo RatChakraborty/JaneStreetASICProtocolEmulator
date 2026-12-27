@@ -1,7 +1,11 @@
+import ast
 import base64
+import gzip
 import json
 import lzma
 import re
+import time
+import types
 
 import pytest
 
@@ -70,3 +74,38 @@ def test_padding_adds_nothing_to_learn():
     exec(source[source.index("def pad("):source.index("def load_rows(")], space)
     assert space["pad"]([1, 2, 3], [-100, 2, 3], 4, 9) == ([1, 2, 3, 9], [-100, 2, 3, -100])
     assert space["pad"]([1, 2], [1, 2], 2, 9) == ([1, 2], [1, 2])
+
+
+def test_control_asks_the_plain_model(monkeypatch, tmp_path):
+    sent = []
+    monkeypatch.setattr(kaggle, "_push", lambda script, kernel, limit, models, kernels=(): sent.append((script, limit)))
+    monkeypatch.setattr(kaggle, "owner", lambda: "me")
+    monkeypatch.setattr(skills, "_file", lambda run: tmp_path / run / "skills.json")
+    skills._save("t", dict(done=dict(write={}, all={})))
+    read = next(k for k in skills.items(True) if k.startswith("read/"))
+    skills._save("old", {})
+    with gzip.open(tmp_path / "old" / "answers.json.gz", "wt") as f:
+        json.dump({read + "#read": [], read + "#four": []}, f)
+    skills.control("x", "t", "old")
+    job = unpack(sent[0][0])
+    assert sent[0][1] == 4 * 3600
+    assert [r["id"] for r in job["requests"] if r["id"].startswith("read/")] == [read + "#plain"]
+    assert all(r["id"].endswith("#" + (r["adapter"] or "plain")) for r in job["requests"])
+
+
+def test_worker_gives_every_adapter_a_scale():
+    """An empty list would switch all adapters on, so the plain model has to ask for zeros."""
+    source = (skills.ROOT / "asicgen" / "worker" / "llama.py").read_text()
+    ask = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == "ask")
+    bodies = []
+
+    def request(url, data, headers):
+        bodies.append(json.loads(data))
+        raise OSError("no server")
+    space = dict(JOB=dict(deadline_s=1e12, template={}), T0=0, ADAPTERS=["write", "all"], PORT=1, json=json, time=time, note=lambda x: None,
+                 urllib=types.SimpleNamespace(request=types.SimpleNamespace(Request=request, urlopen=None)))
+    exec(compile(ast.Module([ask], []), "ask", "exec"), space)
+    for adapter in (None, "write", "all"):
+        space["ask"](dict(id="x", messages=[], temperature=1, max_tokens=1, adapter=adapter))
+    assert [[x["scale"] for x in b["lora"]] for b in bodies] == [[0, 0], [1, 0], [0, 1]]
+    assert [x["id"] for x in bodies[0]["lora"]] == [0, 1]

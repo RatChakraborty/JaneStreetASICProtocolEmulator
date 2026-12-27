@@ -115,8 +115,8 @@ def ask(item):
         return
     body = dict(messages=r["messages"], temperature=r["temperature"], top_p=0.95, top_k=20, min_p=0.0,
                 max_tokens=r["max_tokens"], chat_template_kwargs=JOB["template"])
-    if ADAPTERS:                          # adapters that are not listed keep scale 0
-        body["lora"] = [dict(id=ADAPTERS.index(r["adapter"]), scale=1.0)] if r.get("adapter") else []
+    if ADAPTERS:                          # every scale is given, because an empty list means all adapters at full strength
+        body["lora"] = [dict(id=i, scale=float(n == r.get("adapter"))) for i, n in enumerate(ADAPTERS)]
     t = time.time()
     try:
         q = urllib.request.Request(f"http://127.0.0.1:{PORT}/v1/chat/completions", json.dumps(body).encode(),
