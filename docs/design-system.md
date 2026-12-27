@@ -270,7 +270,8 @@ The stricter I2C checker found that the 400 kHz programs kept SCL low for 1.25 u
 The programs of the generated chips come from the corpus and still have the old timing.
 
 **Stress test.** `tools/stress.py` runs new random programs for as long as it is told, on the lane against its Python model and on whole generated chips
-against the simulator of the language. The results are in `runs/stress-1/stress.json`.
+against the simulator of the language. The results are in `runs/stress-1/stress.json`: 909,000 programs on the lane (363 million clocks),
+30,997 on `generated_c3` and 30,795 on `generated_c1`, without a difference. Another 848 did not compile for the generated chips and were not run.
 
 ## 7. Track C: generated processors and one shared adapter base
 
