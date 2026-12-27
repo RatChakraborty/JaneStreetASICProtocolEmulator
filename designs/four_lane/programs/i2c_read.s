@@ -1,4 +1,4 @@
-; 400 kHz, start, address, one byte with NACK, stop
+; 375 kHz, since SCL has to stay low for 1.3 us; start, address, one byte with NACK, stop
 lane 0
 pin SDA uio0 od
 pin SCL uio1 od
@@ -7,7 +7,7 @@ reg n r2
 reg q r3
   set SDA, 1
   set SCL, 1
-  tick 75
+  tick 80
   pull d
   set SDA, 0
   set SCL, 0 t

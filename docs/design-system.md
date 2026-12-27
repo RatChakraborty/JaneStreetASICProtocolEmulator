@@ -261,6 +261,17 @@ The programs are by the design's author, so the comparison still needs the progr
 Random programs run in lockstep on the RTL and on a Python model written from the ISA document. This found a deadline
 counter that wrapped after 65535 clocks and could stop a lane forever.
 
+**Added protocols.** After the comparison, eight more programs were written for this chip: SPI modes 1 to 3, a 100 kHz I2C controller with a repeated
+start, an I2C target, a low-speed USB receiver, a 10 Mb/s Ethernet frame, and four protocols at the same time on the four lanes. Their checkers
+(`asicgen/bench/extra.py`) test the limits of the standards and reject twelve deliberately broken programs. All eight run on the unchanged RTL, but
+their author knew the checkers and the chip, so they show what the hardware can do and say nothing about how easy it is to program.
+
+The stricter I2C checker found that the 400 kHz programs kept SCL low for 1.25 us where the standard asks for 1.3. The four-lane programs now run at 375 kHz.
+The programs of the generated chips come from the corpus and still have the old timing.
+
+**Stress test.** `tools/stress.py` runs new random programs for as long as it is told, on the lane against its Python model and on whole generated chips
+against the simulator of the language. The results are in `runs/stress-1/stress.json`.
+
 ## 7. Track C: generated processors and one shared adapter base
 
 Tracks A and B go on unchanged. Track C gives the models smaller jobs with exact checks.

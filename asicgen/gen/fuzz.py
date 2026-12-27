@@ -3,6 +3,7 @@
 The simulator is the reference model: what a program gives the host must be the same on both. TASKS has the form the
 chip bench reads, so the chip is driven through its real host link.
 """
+import functools
 import random
 
 from ..tio.lang import OPS, normalize
@@ -55,6 +56,21 @@ def make(seed):
     return prog, dict(name=f"random_{seed}", pins={"GO": "in", "DONE": "out"}, host_in=values, expect=out, limit=60_000, check=check)
 
 
-ALL = {f"random_{k}": make(k) for k in range(160)}
-PROGS = {n: x[0] for n, x in ALL.items()}
-TASKS = {n: x[1] for n, x in ALL.items()}
+class _Made(dict):
+    """The listed programs, and any other random_N as soon as somebody asks for it."""
+    def __init__(self, part, names):
+        self.part = part
+        super().__init__({n: _all(n)[part] for n in names})
+
+    def __missing__(self, name):
+        self[name] = _all(name)[self.part]
+        return self[name]
+
+
+@functools.lru_cache(400)
+def _all(name):
+    return make(int(name.removeprefix("random_")))
+
+
+NAMES = [f"random_{k}" for k in range(160)]
+PROGS, TASKS = _Made(0, NAMES), _Made(1, NAMES)

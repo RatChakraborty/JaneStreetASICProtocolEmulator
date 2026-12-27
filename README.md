@@ -55,6 +55,7 @@ programs on its RTL, and to let the programming agent write the 11 unseen protoc
 
 ```bash
 python designs/four_lane/check.py
+python designs/four_lane/check.py --extra      # USB receive, Ethernet, I2C target, SPI modes 1 to 3, four at once
 ```
 
 ```bash

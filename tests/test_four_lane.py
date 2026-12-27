@@ -1,11 +1,12 @@
 """The four-lane design: RTL against its Python model, and its programs against the visible protocols."""
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 
-from asicgen.bench import chipbench, hidden, visible
+from asicgen.bench import chipbench, extra, hidden, visible
 
 HERE = Path(__file__).resolve().parent.parent / "designs" / "four_lane"
 sys.path.insert(0, str(HERE))
@@ -35,7 +36,7 @@ def test_lockstep_catches(old, new, tmp_path):
     assert lockstep.main(400, 0, tmp_path / "lane.sv")[0]
 
 
-GROUPS = [(which, names[i::3]) for which, names in (("visible", list(visible.TASKS)), ("hidden", list(hidden.TASKS))) for i in range(3)]
+GROUPS = [(which, names[i::3]) for which, names in (("visible", list(visible.TASKS)), ("hidden", list(hidden.TASKS)), ("extra", list(extra.TASKS))) for i in range(3)]
 
 
 @pytest.mark.parametrize("which,names", GROUPS)
@@ -44,6 +45,36 @@ def test_programs(which, names):
     progs = {n: asm.assemble((where / f"{n}.s").read_text()) for n in names}
     res = chipbench.run(HERE, names, jobs=2, which=which, programs=progs)
     assert {n: r["reason"] for n, r in res.items() if not r["passed"]} == {}
+
+
+BROKEN = [("spi_mode1", "ck1 t", "ck1 inv t"), ("spi_mode3", "set SCK, 1\n", "set SCK, 0\n"),
+          ("i2c_target", "0x42", "0x21"), ("i2c_target", "  bz d, send", "  jmp send"),
+          ("i2c_100k", "tick 300", "tick 230"), ("i2c_100k", "  eq r5, left, 1", "  li r5, 0"),
+          ("usb_ls_rx", "eq r5, ones, 6\n  li ones, 0\n  bnz", "li r5, 0\n  li ones, 0\n  bnz"),
+          ("usb_ls_rx", "add lim, lim, 40", "add lim, lim, 48"), ("ethernet_tx", "li d, 0x0608", "li d, 0x0600"),
+          ("ethernet_tx", "adv 600", "adv 500"), ("four_at_once", "li d, 0x14", "li d, 0x15"), ("four_at_once", "0x2F1B", "0x2F1C")]
+
+
+def test_extra_checkers_reject_broken_programs():
+    """Each of these changes breaks the protocol, so a checker that still passes would prove nothing."""
+    let_through = []
+
+    def one(b):
+        name, old, new = b
+        text = (HERE / "extra" / f"{name}.s").read_text()
+        assert old in text, b
+        res = chipbench.run(HERE, [name], which="extra", programs={name: asm.assemble(text.replace(old, new))})
+        if res[name]["passed"]:
+            let_through.append(b)
+    with ThreadPoolExecutor(3) as ex:
+        list(ex.map(one, BROKEN))
+    assert not let_through
+
+
+def test_ethernet_program_is_up_to_date():
+    sys.path.insert(0, str(HERE / "extra"))
+    import ethernet
+    assert ethernet.program(extra.ARP) == (HERE / "extra" / "ethernet_tx.s").read_text()
 
 
 @pytest.mark.parametrize("line,error", [
