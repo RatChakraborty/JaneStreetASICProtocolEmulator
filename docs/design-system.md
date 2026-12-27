@@ -508,7 +508,10 @@ the chips to the repository, where the layout runs, and the generator is written
 yet. `runs/system-1` continues the design agent's run `design-1`.
 
 **Runs by teammates.** `docs/teammate-run.md` explains how others run a waiting experiment on their own Kaggle account with
-`tools/run_experiment.py`. `tools/check_result.py` computes what comes back again. `docs/submission-checklist.md` compares the chips with the
+`tools/run_experiment.py`, which can commit every step to a branch under the teammate's own name. `tools/check_result.py` computes the results
+again. Track A with Qwen4 (`tracka`), the improver on Track B's chip (`improve`) and the hidden protocols on that chip with Qwen4 (`hidden`) are meant
+to run this way, so `runs/arch-q4` is not continued here. For a fair comparison every other chip has to be programmed by Qwen4 with the same budget too.
+`runs/improve-c1` applies the improver to the generated chip `generated_c1` and waits for GPU time. `docs/submission-checklist.md` compares the chips with the
 competition's rules.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an

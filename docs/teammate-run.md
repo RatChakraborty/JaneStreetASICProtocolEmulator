@@ -24,8 +24,10 @@ The person who sent you this file may have told you which one. If not, take the 
 | Name | What it does | GPU time, estimated |
 |---|---|---|
 | `improve` | Qwen4 rewrites parts of our finished chip to make it smaller or faster. A rewrite stays only if it is proven to behave the same. This has not been run yet | about 3 hours |
+| `hidden` | Qwen4 reads the manual of our finished chip and writes programs for 11 protocols that the chip was not designed for | 4 to 9 hours |
 | `design` | Qwen4 designs a processor from an empty table, in 5 rounds, and sees each result measured. It shows whether our first run was luck | about 5 hours |
 | `architect` | Qwen4 finishes an instruction set and plans the whole chip in blocks, without our hand-written generator | 2 to 6 hours |
+| `tracka` | The same, and then Qwen4 also writes the tests and the Verilog of every module. Needs `--push`, see below | 15 to 30 hours |
 
 Run one experiment at a time on an account.
 
@@ -83,6 +85,19 @@ The script submits a private job to your Kaggle account, waits, checks the answe
 that say `waiting for Kaggle` are normal, and jobs can stay in Kaggle's queue for hours. If it stops, or if you restart the computer, run the same
 command again. If you use up your weekly GPU hours, run it again after Kaggle resets them.
 
+## With write access to the repository
+
+The script can also commit every step under your own GitHub name and push it to the branch `results-alex`. Sign in with `gh auth login` first.
+Then there is no file to send back.
+
+```bash
+python tools/contributor.py setup
+```
+
+```bash
+python tools/run_experiment.py run improve alex --push
+```
+
 ## Send back
 
 At the end the script writes `team-improve-alex-results.zip` in the project folder. Send that file to the person who gave you this one.
@@ -112,7 +127,7 @@ If you are an assistant that was given this file, your job is to run one experim
    report the error instead of working around it.
 4. Never edit the files in `runs/` or the zip by hand, and never fill in missing results. A failed run is a valid result.
 5. Do not give the model extra hints, and do not show it other designs in this repository.
-6. Do not push, open pull requests or issues, or publish anything.
+6. Do not open pull requests or issues. Push only through `--push`, and only if the user asks for it. Commits carry the user's name and no mention of an assistant.
 7. Run the experiment as a long background process and look at it now and then. Do not start a second copy of it.
 8. At the end, tell the user where the zip file is, what the last lines of output say, and every problem that came up.
 
@@ -122,4 +137,10 @@ This computes the costs, proofs, area, speed and programs again and reports ever
 
 ```bash
 python tools/check_result.py team-improve-alex-results.zip --save
+```
+
+For pushed runs, name the branch:
+
+```bash
+python tools/check_result.py results-alex
 ```

@@ -1,4 +1,7 @@
-"""Check a teammate's result by computing it again: python tools/check_result.py RESULTS.zip [--save]
+"""Check a teammate's result by computing it again:
+
+    python tools/check_result.py RESULTS.zip [--save]
+    python tools/check_result.py results-NAME            every run on that branch on GitHub
 
 Replies of the model cannot be proven to be genuine, but everything that follows from them is recomputed here: costs of tables and
 instruction sets, equivalence proofs, whole-chip area and delay, and the programs on the changed chip. --save keeps a run
@@ -6,8 +9,12 @@ that passes under runs/."""
 import argparse
 import hashlib
 import json
+import io
 import re
+import subprocess
 import sys
+import tarfile
+import tempfile
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -96,11 +103,85 @@ def architect(s):
     return bad
 
 
+def hidden(s):
+    """Run every program that counts as a solution again, on the design in this repository."""
+    from asicgen import programmer
+    from asicgen.bench import chipbench
+    if s["design"] != "designs/four_lane" or s["hash"] != programmer.Programmer.digest(s["design"]):
+        return ["the programs were written for another design"]
+    right = {n: next((c for c in cs if c["passed"]), None) for n, cs in s["tasks"].items()}
+    jobs, bad = {}, []
+    if set(right) != set(chipbench.tasks_of("hidden")):
+        bad.append("the list of protocols differs")
+    for n, c in right.items():
+        if c:
+            try:
+                jobs[n] = programmer.assemble(ROOT / s["design"], c["source"])
+            except ValueError as e:
+                bad.append(f"{n}: {e}")
+    res = chipbench.run(ROOT / s["design"], sorted(jobs), which="hidden", programs=jobs) if jobs else {}
+    print(f"{len(jobs)} of {len(right)} protocols solved after {s['round']} rounds: {', '.join(sorted(jobs)) or 'none'}")
+    return bad + [f"{n}: {x['reason'][:200]}" for n, x in res.items() if not x["passed"]]
+
+
+def tracka(s, root, run):
+    """The architect's grades, and every module that counts as finished against its frozen tests."""
+    from asicgen import score
+    from track_a import TrackA
+    a = TrackA(run, root)
+    bad = architect(a.part("arch").s)
+    v, c = a.part("verify"), a.part("code")
+    if v.s:
+        print("tests:", {n: m["state"] for n, m in v.s["modules"].items()})
+    if c.s:
+        for n, m in c.s["modules"].items():
+            good = [x for x in m["pool"] if x["correctness"] == 1 and x["synth"]]
+            if good:
+                x = min(good, key=lambda x: x["area_um2"])
+                again = score.score(x["rtl"], *c.spec(n))
+                if again.correctness != 1 or not again.synth or abs(again.area_um2 - x["area_um2"]) > 0.01:
+                    bad.append(f"{n}: {again.feedback[:200] or 'other area'}")
+        print("modules:", {n: m["state"] for n, m in c.s["modules"].items()})
+    print("now at", s["part"], s.get("why", ""))
+    return bad
+
+
+def branch(name):
+    """Check every run on a teammate's branch. Its files go to a temporary folder, and none of its code runs."""
+    def git(*args):
+        return subprocess.run(["git", *args], capture_output=True, cwd=ROOT, check=True).stdout
+    git("fetch", "-q", "origin", name)
+    names = [x for x in git("ls-tree", "-r", "--name-only", "FETCH_HEAD", "runs/").decode().split()
+             if re.fullmatch(r"runs/team-[a-z0-9-]+/(suites/)?[\w.]+", x)]
+    print(git("log", "-5", "--format=%h %an <%ae> %s", "FETCH_HEAD", "--", "runs/").decode().strip())
+    wrong = 0
+    with tempfile.TemporaryDirectory() as td:
+        if names:
+            tarfile.open(fileobj=io.BytesIO(git("archive", "FETCH_HEAD", *names))).extractall(td, filter="data")
+        for kind, (file, _) in team.EXPERIMENTS.items():
+            for f in sorted(Path(td).glob(f"runs/team-{kind}-*/{file}")):
+                run, s = f.parent.name, json.loads(f.read_text())
+                if not re.fullmatch(rf"team-{kind}-[a-z0-9]+", run):
+                    continue
+                print(f"\n== {run}")
+                if s.get("made_with", {}).get("sources") != team.sources():
+                    print("NOTE: it started from other code than this checkout, so numbers may differ for that reason")
+                bad = tracka(s, Path(td, "runs"), run) if kind == "tracka" else CHECKS[kind](s)
+                print("\n".join("WRONG: " + b for b in bad) or "Everything that can be recomputed agrees.")
+                wrong += len(bad)
+    return bool(wrong)
+
+
+CHECKS = dict(improve=improve, design=design, architect=architect, hidden=hidden)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("zip")
+    ap.add_argument("zip", help="a zip file, or a branch named results-NAME")
     ap.add_argument("--save", action="store_true")
     a = ap.parse_args()
+    if re.fullmatch(r"results-[a-z0-9]+", a.zip):
+        return branch(a.zip)
     about, s = load(a.zip)
     kind, made = about["experiment"], s.get("made_with", {})
     print(about["run"], "at commit", about["commit"][:9], "with", len(s["jobs"]), "GPU jobs")
@@ -109,7 +190,7 @@ def main():
                         ("the code differs from this checkout, so numbers may differ for that reason", about["sources"] != team.sources())):
         if wrong:
             print("NOTE:", note)
-    bad = {"improve": improve, "design": design, "architect": architect}[kind](s)
+    bad = CHECKS[kind](s)
     print("\n".join("WRONG: " + b for b in bad) or "Everything that can be recomputed agrees.")
     if a.save and not bad:
         out = ROOT / "runs" / about["run"]

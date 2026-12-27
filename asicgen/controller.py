@@ -115,7 +115,7 @@ class Run:
         jid = f"{self.dir.name}-r{s['round']}"
         # A tuned run has its own kernel, so it can run next to an untuned one.
         extra = dict(adapter=s["adapter"], context=13000, kernel="asicgen-tuned") if s.get("adapter") else {}
-        s["job"] = dict(id=jid, ref=self.backend.submit(jid, s["model"], reqs, seed=s["round"], **extra))
+        s["job"] = dict(id=jid, ref=self.backend.submit(jid, s["model"], reqs, seed=s.get("seed", 0) + s["round"], **extra))
         self.save()
         return f"submitted {jid} with {sum(r['n'] for r in reqs)} samples"
 

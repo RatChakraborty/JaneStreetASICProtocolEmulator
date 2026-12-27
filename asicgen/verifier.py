@@ -463,7 +463,7 @@ class Verifier:
         if not reqs:
             return "finished"
         jid = f"{self.name}-r{s['round']}"
-        s["job"] = dict(id=jid, ref=self.backend.submit(jid, s["model"], reqs, context=12288, seed=s["round"],
+        s["job"] = dict(id=jid, ref=self.backend.submit(jid, s["model"], reqs, context=12288, seed=s.get("seed", 0) + s["round"],
                                                         kernel=KERNEL))
         self.save()
         return f"submitted {jid} with {sum(r['n'] for r in reqs)} samples"

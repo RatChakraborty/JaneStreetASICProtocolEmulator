@@ -1,5 +1,6 @@
 """A teammate's run from start to a checked result, with a stand-in for Kaggle."""
 import json
+import subprocess
 import sys
 import zipfile
 
@@ -12,6 +13,7 @@ from asicgen.tio.corpus import PROGRAMS
 
 sys.path.insert(0, str(ROOT / "tools"))
 import check_result  # noqa: E402
+import contributor  # noqa: E402
 import run_experiment as team  # noqa: E402
 
 TABLE = {"lanes": 2, "fifo": 4, "instructions": [{"name": "out_lsb", "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"}]}
@@ -118,3 +120,122 @@ def test_other_errors_stop_and_names_differ(tmp_path):
     b = team.agent("design", "team-design-eve", Fake(""), tmp_path)
     team.begin("design", b, "eve")
     assert a.s["seed"] != b.s["seed"]
+
+
+def test_hidden_programs_run_again(run, monkeypatch):
+    from asicgen.bench import chipbench
+    monkeypatch.setattr(chipbench, "build", lambda files, out: None)
+    s = check_result.load(run("hidden", "no program")[1])[1]
+    assert s["model"] == "qwen4-35b" and s["samples"] == 8 and s["round"] == 3 and not check_result.hidden(s)
+    source = (ROOT / "designs/four_lane/programs/uart_tx.s").read_text()
+    monkeypatch.setattr(chipbench, "run", lambda d, names, which, programs: {n: dict(passed=False, reason="nothing sent") for n in names})
+    s["tasks"]["i2s_tx" if "i2s_tx" in s["tasks"] else next(iter(s["tasks"]))].append(dict(passed=True, source=source))
+    assert "nothing sent" in check_result.hidden(s)[0]
+
+
+def test_track_a_goes_from_the_architect_to_the_coder(tmp_path, monkeypatch):
+    import track_a
+    from asicgen.architect import Architect
+    contract = json.loads((ROOT / "contracts" / "sync_fifo" / "contract.json").read_text())
+    plan = [{k: v for k, v in contract.items() if k != "clock_ns"}, {**contract, "name": "other"}]
+    monkeypatch.setattr(Architect, "step", lambda self: "DONE")
+    monkeypatch.setattr(Architect, "spec", lambda self: dict(modules=plan))
+
+    def verified(self):
+        self.s["modules"]["sync_fifo"]["state"], self.s["modules"]["other"]["state"] = "READY", "FAILED"
+        self.save()
+        return "finished"
+    monkeypatch.setattr(track_a.Verifier, "step", verified)
+
+    def coded(self):
+        if self.s["round"]:
+            self.s["modules"]["sync_fifo"]["state"] = "PASS"
+            self.save()
+            return "finished"
+        self.s["round"] = 1
+        self.save()
+        return "submitted x"
+    monkeypatch.setattr(track_a.Run, "step", coded)
+    a = team.agent("tracka", "team-tracka-ann", Fake(""), tmp_path)
+    team.begin("tracka", a, "ann")
+    said = []
+    assert "1 of 2 planned modules" in team.drive("tracka", a, pause=0, tell=lambda x: said.append(team.summary("tracka", a)))
+    assert said[0] == "coder round 1, 1 GENERATE" and a.part("code").s["model"] == a.part("verify").s["model"] == "qwen4-35b"
+    assert a.part("code").s["seed"] == a.s["seed"] and list(a.part("code").s["modules"]) == ["sync_fifo"]
+    assert len(team.folders("tracka", "team-tracka-ann", tmp_path)) == 4
+
+
+def test_a_lost_job_is_sent_again_a_few_times(tmp_path):
+    class Lossy(Fake):
+        def wait(self, ref, jid, **kw):
+            raise RuntimeError("error\njob wrote no replies\n")
+    f = Lossy("")
+    a = team.agent("design", "team-design-bob", f, tmp_path)
+    team.begin("design", a, "bob")
+    with pytest.raises(RuntimeError, match="no replies"):
+        team.drive("design", a, pause=0)
+    assert len(f.seeds) == team.LOST + 1 and len(set(f.seeds)) == 1
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """A clone whose settings and environment name somebody else, as the real one does."""
+    def git(*args, at=tmp_path / "work"):
+        return subprocess.run(["git", *args], cwd=at, capture_output=True, text=True, check=True).stdout.strip()
+    for k in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{k}_NAME", contributor.OWNER)
+        monkeypatch.setenv(f"GIT_{k}_EMAIL", "owner@example.com")
+    git("init", "-q", "--bare", "-b", "main", str(tmp_path / "hub"), at=tmp_path)
+    git("clone", "-q", str(tmp_path / "hub"), str(tmp_path / "work"), at=tmp_path)
+    (tmp_path / "work" / "a").write_text("a")
+    (tmp_path / "work" / ".gitignore").write_text(".claude/settings.local.json\n")
+    git("add", ".")
+    git("commit", "-qm", "first")
+    git("push", "-q", "origin", "HEAD:main")
+    return git
+
+
+def test_commits_carry_the_teammates_name(repo, tmp_path, monkeypatch):
+    root, home = tmp_path / "work", tmp_path / "home"
+    with pytest.raises(SystemExit):
+        contributor.who(root)
+    monkeypatch.setattr(contributor, "lookup", lambda login: ("ann-dev", 42))
+    (home / ".claude").mkdir(parents=True)
+    (home / ".claude" / "settings.json").write_text('{"model": "x", "env": {"A": "1"}}')
+    contributor.setup(everywhere=True, root=root, home=home)
+    kept = json.loads((home / ".claude" / "settings.json").read_text())
+    assert kept["model"] == "x" and kept["env"]["A"] == "1" and kept["attribution"] == dict(commit="", pr="")
+    contributor.switch("results-ann", root)
+    a = team.agent("design", "team-design-ann", Fake(f"```json\n{json.dumps(TABLE)}\n```"), root / "runs")
+    team.begin("design", a, "ann")
+    a.s.update(rounds=2, samples=1)
+    (root / "a").write_text("not part of the run")
+    team.drive("design", a, pause=0, tell=lambda said: team.report("design", a, "team-design-ann", "results-ann", said, root))
+    log = repo("log", "--format=%an|%ae|%cn|%ce|%s|%b", "results-ann", at=tmp_path / "hub").splitlines()
+    assert len(log) == 4 and all(x.startswith("|".join(["ann-dev", "42+ann-dev@users.noreply.github.com"] * 2) + "|Second run") for x in log[:3])
+    assert log[3].startswith(contributor.OWNER) and repo("show", "results-ann:a", at=tmp_path / "hub") == "a"
+    assert "settings.local" not in repo("ls-tree", "-r", "--name-only", "results-ann", at=tmp_path / "hub")
+    repo("clone", "-q", str(tmp_path / "hub"), str(tmp_path / "new"), at=tmp_path)                # a new machine goes on from GitHub
+    contributor.switch("results-ann", tmp_path / "new")
+    assert team.agent("design", "team-design-ann", Fake(""), tmp_path / "new" / "runs").step() == "finished"
+
+
+def test_a_failed_push_is_taken_along_later(repo, tmp_path, monkeypatch):
+    root = tmp_path / "work"
+    monkeypatch.setattr(contributor, "lookup", lambda login: ("ann-dev", 42))
+    contributor.setup(root=root)
+    contributor.switch("results-ann", root)
+    (tmp_path / "hub").rename(tmp_path / "gone")
+    (root / "b").write_text("1")
+    assert contributor.publish(["b"], "one", "results-ann", root, pause=0).startswith("NOT PUSHED YET")
+    (tmp_path / "gone").rename(tmp_path / "hub")
+    assert contributor.publish(["b"], "one", "results-ann", root, pause=0).startswith("saved")
+    assert repo("show", "results-ann:b", at=tmp_path / "hub") == "1"
+
+
+@pytest.mark.parametrize("login,kind", [("claude", "User"), ("RatChakraborty", "User"), ("some-app[bot]", "Bot")])
+def test_only_a_persons_own_account_is_taken(login, kind, monkeypatch):
+    monkeypatch.setattr(contributor, "_has", lambda p: True)
+    monkeypatch.setattr(contributor.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, json.dumps(dict(login=login, id=1, type=kind))))
+    with pytest.raises(SystemExit):
+        contributor.lookup()
