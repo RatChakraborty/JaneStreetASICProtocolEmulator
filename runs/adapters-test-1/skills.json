@@ -1,0 +1,5 @@
+{
+ "kind": "test",
+ "trained": "adapters-1",
+ "job": "asicgen-adapter-test"
+}

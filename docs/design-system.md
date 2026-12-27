@@ -332,6 +332,17 @@ is not trained on it alone. The next set has to come from modules that a model w
 back to the model. CAN, SWD and infrared are not shown and count only in the final choice. The model is not told what the
 instruction search found, so the two can be compared.
 
+| Table | Cost shown to the agent | Cost on the three held-out families | Lane, µm² | Logic delay | Words, all programs |
+|---|---|---|---|---|---|
+| Base instructions only | 61,031 | 46,727 | 42,804 | 5.61 ns | 459 |
+| Instruction search (`generated_c1`) | 2,784 | -11,648 | 45,199 | 5.69 ns | 368 |
+| Design agent, best table after round 1 (`t10`) | 2,090 | -12,222 | 44,368 | 5.64 ns | 390 |
+
+Lower is better, and extra lanes are credited, so a cost can be negative. In the first round all eight replies were empty because
+the reasoning used up every token. With a longer limit, five of eight tables in round 1 are valid and pass 14 of 15 programs. All
+of them still miss Manchester. `t10` was written without a parent table. Its lead over the search is small, comes from synthesis
+estimates and has not been laid out. Three rounds are left.
+
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
 both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They
