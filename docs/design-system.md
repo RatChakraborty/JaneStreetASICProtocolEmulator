@@ -15,6 +15,7 @@ Status: in progress. See the README for setup.
 | Track B | RTL, assembler and model working. 15 of 15 visible and 11 of 11 hidden protocols pass in simulation |
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
 | Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist, now as part of every layout run (`layout/gates.py`) |
+| Combined system | Written and tested without a model (`asicgen/system.py`). `system-1` waits for GPU time |
 | Chip improver | Written and tested without a model (`asicgen/improver.py`). A live run with Qwen4 waits for GPU time |
 | Processor generator (Track C) | Working (`asicgen/gen`). A table with only the base instructions runs 14 of 15 training protocols |
 | Repair adapter (Track C) | 3,064 examples and a held-out set of 60 built (`runs/repair-1`). The plain 32B model already repairs 72% of the held-out bugs, so harder examples are needed before training |
@@ -480,6 +481,20 @@ Programs and manuals stay valid, because nothing changes from clock to clock. Th
 stage or an instruction. It works on any design directory, so chips from every track can go through it, and the comparison has to give
 each the same number of rounds. The proof takes about 15 seconds for a lane of the four-lane chip and the synthesis of a whole chip about 20.
 Proven rewrites are also training data for an adapter later. No live run has happened yet.
+
+**Combined system** (`asicgen/system.py`). It joins the parts into one run that starts without a design and ends with a checked chip:
+
+| Stage | Who does it | What it decides or checks |
+|---|---|---|
+| Design | Qwen4 (`gen/designer.py`) | Proposes tables of lanes, buffers and instructions, and sees each generated chip measured |
+| Build | Generator, no model | Writes the best table as a complete chip. The programs have to pass on its Verilog |
+| Improve | Qwen4 (`improver.py`) | Rewrites modules. Only rewrites that are proven equal and help the whole chip stay |
+| Layout | TinyTapeout flow | The chip as generated and as improved, each with precheck and its programs on the final netlist |
+| Choose | Fixed rule | Smallest sum of area and period, among chips that pass everything at 60 MHz |
+
+Laying out both versions shows what the improver is worth after routing, and the generated chip remains as a fallback. A person still commits
+the chips to the repository, where the layout runs, and the generator is written by hand. The layout result does not go back to the design agent
+yet. `runs/system-1` continues the design agent's run `design-1`, which has two rounds left.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
