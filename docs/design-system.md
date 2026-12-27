@@ -375,8 +375,10 @@ The chips after layout, with the same settings. All pass routing, precheck and t
 | Design agent (`generated_c2`, from `t18`) | 13.39 ns | 410,194 µm² | 22 |
 | Design agent (`generated_c3`, from `t26`) | 13.96 ns | 352,371 µm² | 7 |
 
-One layout per chip cannot tell a 1% difference from chance, because other settings move the period by more than that. `runs/opt-c3` searches the layout
-settings of `generated_c3`.
+One layout per chip cannot tell a 1% difference from chance, because other settings move the period by more than that. `runs/opt-c3` searched the layout
+settings of `generated_c3` with 24 more builds. The fastest reaches 13.45 ns with 372,427 µm² and a hold margin of 0.06 ns. The chosen one reaches 13.52 ns
+with 359,908 µm² and 0.16 ns, because a chip with a hold failure works at no clock speed. Its complete layout gives the same numbers and passes routing,
+precheck and the 14 programs on the final netlist. The other two chips were not tuned themselves, so the table above stays the comparison.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
