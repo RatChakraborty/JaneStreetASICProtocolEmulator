@@ -358,7 +358,11 @@ First round of A-Q4 with the reasoning limit (`runs/arch-q4`): all eight instruc
 round. Their costs run from 54,227 to 71,428, and A0's final choice costs 92,288 under the same grader (lower is better). The best
 one runs the visible programs in 254 words instead of 284. The SPI master, Manchester transmitter and JTAG shifter still miss their
 deadlines, by 3, 3 and 4 clocks instead of 5, 5 and 6. The cost on the held-out programs is the same as A0's, 3,186, so the gain
-shows only on the programs that the architect sees. Two more rounds follow.
+shows only on the programs that the architect sees.
+
+In the second round seven of eight are valid, and the best cost falls to 41,327 with 243 words. It improves one of the first round's
+instruction sets by combining each shift with the wait that follows it. The same three programs still miss their deadlines, by 2, 2 and 3
+clocks. The held-out cost has not changed. One round is left.
 
 **Descriptions that contradict the plan.** The architect's first complete plan passed every wiring check, but five of its ten
 module descriptions could not be built: the deadline unit needs a count that it has no port for, and the execution unit reads bit
