@@ -2,5 +2,178 @@
  "kind": "test",
  "trained": "adapters-1",
  "earlier": "adapters-test-1",
- "job": "asicgen-adapter-test"
+ "job": "asicgen-adapter-test",
+ "log": {
+  "engine": "llama.cpp",
+  "seconds": {
+   "engine": 23,
+   "downloaded": 509,
+   "started": 770,
+   "done": 12000
+  },
+  "notes": [
+   "b13729: ['cudart-llama-b13729-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13729-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+   "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+   "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  168K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+   "memory.used [MiB]\n13029 MiB\n13383 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n",
+   "write/burst_shifter-12#plain: TimeoutError('timed out')",
+   "write/burst_shifter-1#plain: TimeoutError('timed out')",
+   "write/sequencer-1#write: TimeoutError('timed out')",
+   "write/burst_shifter-2#plain: TimeoutError('timed out')",
+   "write/sequencer-8#write: TimeoutError('timed out')",
+   "write/burst_shifter-9#write: TimeoutError('timed out')",
+   "write/burst_shifter-7#write: TimeoutError('timed out')"
+  ],
+  "llama_cpp": "b13729",
+  "slots": 8,
+  "ready": 1798371148.6199088,
+  "tokens_per_second": 88.4,
+  "server": ""
+ },
+ "result": {
+  "right": {
+   "write": {
+    "plain": [
+     22,
+     37
+    ],
+    "write": [
+     14,
+     32
+    ]
+   },
+   "read": {
+    "plain": [
+     17,
+     24
+    ]
+   },
+   "repair": {
+    "plain": [
+     15,
+     16
+    ]
+   }
+  },
+  "against_plain": {
+   "write": {
+    "write": {
+     "better": 5,
+     "worse": 11,
+     "p": 0.9616
+    }
+   }
+  }
+ },
+ "pooled": {
+  "right": {
+   "write": {
+    "plain": [
+     22,
+     37
+    ],
+    "write": [
+     32,
+     56
+    ],
+    "four": [
+     7,
+     24
+    ],
+    "all": [
+     15,
+     24
+    ]
+   },
+   "read": {
+    "plain": [
+     17,
+     24
+    ],
+    "four": [
+     21,
+     24
+    ],
+    "read": [
+     19,
+     24
+    ],
+    "all": [
+     16,
+     20
+    ]
+   },
+   "repair": {
+    "plain": [
+     15,
+     16
+    ],
+    "four": [
+     14,
+     16
+    ],
+    "repair": [
+     14,
+     16
+    ],
+    "all": [
+     14,
+     16
+    ]
+   }
+  },
+  "against_plain": {
+   "write": {
+    "write": {
+     "better": 8,
+     "worse": 12,
+     "p": 0.8684
+    },
+    "four": {
+     "better": 4,
+     "worse": 11,
+     "p": 0.9824
+    },
+    "all": {
+     "better": 6,
+     "worse": 5,
+     "p": 0.5
+    }
+   },
+   "read": {
+    "four": {
+     "better": 4,
+     "worse": 0,
+     "p": 0.0625
+    },
+    "read": {
+     "better": 5,
+     "worse": 3,
+     "p": 0.3633
+    },
+    "all": {
+     "better": 3,
+     "worse": 1,
+     "p": 0.3125
+    }
+   },
+   "repair": {
+    "four": {
+     "better": 0,
+     "worse": 1,
+     "p": 1.0
+    },
+    "repair": {
+     "better": 0,
+     "worse": 1,
+     "p": 1.0
+    },
+    "all": {
+     "better": 0,
+     "worse": 1,
+     "p": 1.0
+    }
+   }
+  }
+ }
 }

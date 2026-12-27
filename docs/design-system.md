@@ -488,8 +488,18 @@ every loaded adapter at full strength. The low score for writing gave the mistak
 
 The run therefore has no plain control. Against those earlier answers, the write adapter's 18 of 24 is better than the expected
 14.5, but plain Qwen4 would reach 18 or more by chance in 6% of cases. All failures of the write adapter ran into the limit of 14,000
-tokens, and every module that it finished was right. A second run (`runs/adapters-test-2`) asks for the plain answers
-again and gives the plain model and the write adapter up to two more tries at all 32 modules.
+tokens, and every module that it finished was right. A second run (`runs/adapters-test-2`) asked for the plain answers
+again and gave the plain model and the write adapter more tries at the modules. It returned 104 of 168 answers inside its time limit. Both runs together:
+
+| Skill | Plain Qwen4 | Own adapter | Joint adapter | Own adapter better / worse than plain | p, one-sided |
+|---|---|---|---|---|---|
+| Write a module | 22 of 37 (59%) | 32 of 56 (57%) | 15 of 24 (62%) | 8 / 12 | 0.87 |
+| Read a contract | 17 of 24 (71%) | 19 of 24 (79%) | 16 of 20 (80%) | 5 / 3 | 0.36 |
+| Repair a module | 15 of 16 (94%) | 14 of 16 (88%) | 14 of 16 (88%) | 0 / 1 | 1.00 |
+
+The better / worse column compares only items that both answered. No adapter is shown to beat the plain model, and the 18 of 24 in the first run was luck.
+The test is too small to rule out a modest gain in reading contracts. The adapters learned from a small set of the model's own short answers,
+so this says little about adapters trained on more data. The design agent, the improver and Track A therefore keep the plain Qwen4.
 
 **Chip improver** (`asicgen/improver.py`). Qwen4-35B-A3B rewrites the modules of a finished chip to make it smaller or faster. The layout
 optimizer only changes the flow's settings, so this fills the gap between a finished layout and the Verilog.
