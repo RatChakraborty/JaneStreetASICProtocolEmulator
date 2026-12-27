@@ -409,6 +409,18 @@ Plain Qwen4's own answers for the training data (`runs/skills-1`, `runs/practice
 Of the 76 failures in repair and reading, 63 reached the token limit. The length limit was checked with an estimate, and the trainer
 drops the texts that turn out longer, so slightly fewer are used. It also means that the adapters see only the model's short reasoning.
 
+Training took 3.7 hours. Mean loss over the first and last quarter of the steps:
+
+| Adapter | Texts used | Steps | First quarter | Last quarter |
+|---|---|---|---|---|
+| Repair | 93 | 40 | 0.412 | 0.387 |
+| Read | 57 | 40 | 0.486 | 0.470 |
+| Write | 155 | 40 | 0.333 | 0.316 |
+| Joint | 305 | 120 | 0.383 | 0.371 |
+
+The texts are the model's own answers, so it already predicts them well and the loss has little room to fall. Only the test shows
+whether the adapters help. One of the joint adapter's steps had an invalid gradient, which the trainer skips.
+
 The adapter test (`runs/adapters-test-1`) has six hours: 32 modules to write, twice, 32 questions on contracts, and the 30 repairs with
 the most bugs, each for the plain model, the skill's own adapter and the joint one.
 
