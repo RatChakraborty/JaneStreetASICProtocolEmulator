@@ -507,6 +507,10 @@ Laying out both versions shows what the improver is worth after routing, and the
 the chips to the repository, where the layout runs, and the generator is written by hand. The layout result does not go back to the design agent
 yet. `runs/system-1` continues the design agent's run `design-1`.
 
+**Runs by teammates.** `docs/teammate-run.md` explains how others run a waiting experiment on their own Kaggle account with
+`tools/run_experiment.py`. `tools/check_result.py` computes what comes back again. `docs/submission-checklist.md` compares the chips with the
+competition's rules.
+
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an
 arbiter and a watchdog, give tasks whose answers a Python model can check. None is one of the evaluation's modules or a hidden
 protocol, and four families are kept for tests. A model writes each module several times. Its wrong answers, which are real

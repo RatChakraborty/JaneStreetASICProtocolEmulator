@@ -167,7 +167,7 @@ class Designer:
             return "finished"
         jid, m = f"{self.name}-r{s['round']}", model_test.MODELS[s["model"]]
         ref = self.backend.submit_gguf(jid, m["repo"], m["revision"], m["files"], self.requests(), m["template"], kernel=KERNEL, context=TOKENS + 10000,
-                                       slots=3, seed=s["round"], limit_s=9000, thinking=TOKENS - 8000)
+                                       slots=3, seed=s.get("seed", 0) + s["round"], limit_s=9000, thinking=TOKENS - 8000)
         s["job"] = dict(id=jid, ref=ref)
         self.save()
         return f"submitted {jid}"
