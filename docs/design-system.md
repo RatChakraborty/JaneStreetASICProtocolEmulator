@@ -412,7 +412,7 @@ about the agents or the compiler. `asicgen/gen/asm.py` adds jumps, labels and lo
 **Correction.** Earlier notes call Manchester code too fast for the generated chips. For the design agent's chips that is wrong. The compiler loads the next
 byte and starts the next loop between two levels, which takes too long there. By hand both fit in the free clocks, and `t43` streams 10 Mb/s from
 the host and sends whole Ethernet frames. The score of 14 of 15 programs stays, because it counts what the compiler writes. On `t43` the SPI modes 1 to 3 run at 6 MHz,
-against 7.5 MHz on `four_lane`. The nine programs also pass with the foundry's memory model.
+against 7.5 MHz on `four_lane`. The nine programs also pass with the foundry's memory model and on the final netlist of the tuned chip.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
