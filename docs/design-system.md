@@ -393,6 +393,9 @@ precheck and the 14 programs on the final netlist. The other chips were not tune
 `runs/opt-t43` tunes the chip from `t43` the same way, with 24 more builds. It starts from the results of `opt-c3` instead of random settings, because the first
 six builds there were wasted on settings that no chip of this kind wants. The rule for the choice was fixed before the first build. A hold margin below
 0.10 ns costs 5 ns for each ns that is missing, and the build with the lowest cost is taken.
+It reaches 13.02 ns with 351,424 µm² and a hold margin of 0.10 ns, against 13.57 ns, 341,399 µm² and 0.11 ns before. The complete layout gives the same numbers
+and passes routing, precheck and the 14 programs on the final netlist, with 15 slew warnings. The value is the best of 24, so part of the gain is luck. Four of
+the six builds in the last batch lie between 13.16 and 13.28 ns.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
