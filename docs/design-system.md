@@ -348,6 +348,7 @@ instruction search found, so the two can be compared.
 
 | Table | Cost shown to the agent | Cost on the three held-out families | Lane, µm² | Queues, µm² | Logic delay | Words, all programs |
 |---|---|---|---|---|---|---|
+| Design agent, best table after round 5, the last (`t43`) | 12,963 | -1,166 | 43,646 | 11,448 | 5.29 ns | 415 |
 | Design agent, best table after round 3 (`t26`) | 13,681 | -512 | 44,740 | 11,448 | 5.94 ns | 362 |
 | Instruction search (`generated_c1`) | 14,232 | -200 | 45,199 | 11,448 | 5.69 ns | 368 |
 | Design agent, best table after round 2 (`t18`, from `t10`) | 23,873 | 9,569 | 43,084 | 22,672 | 5.56 ns | 444 |
@@ -367,6 +368,11 @@ gets one more round, six in all.
 In round 3, still with the old cost, the agent proposed queues of 4 itself, and seven of eight tables were valid. The best one, `t26`, costs 551
 less than the search's table and 312 less on the held-out families. The lead is small and comes from synthesis estimates. Layout confirms it for
 speed and area, by about 1% each. Round 4 is the first to run with the corrected cost.
+
+The last two rounds ran with the corrected cost. The best table of round 4 costs 14,146. In round 5 the agent proposed `t43`, which costs 9% less than the
+search's table and is also best on the held-out families. Its lane is smaller and faster, but its programs are 13% longer. It still misses
+the Manchester timing. `designs/system-1_t43` is the chip, and its 14 programs pass on the Verilog. The combined system (`runs/system-1`) now waits for
+GPU hours to improve it.
 
 The chips after layout, with the same settings. All pass routing, precheck and their 14 programs on the final netlist:
 

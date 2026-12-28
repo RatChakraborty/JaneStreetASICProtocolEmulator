@@ -1,8 +1,16 @@
 {
- "stage": "DESIGN",
+ "stage": "IMPROVE",
  "designer": "design-1",
  "model": "qwen4-35b",
  "finalists": 1,
- "chips": [],
- "chosen": null
+ "chips": [
+  {
+   "table": "t43",
+   "design": "designs/system-1_t43",
+   "layouts": {},
+   "failed": {}
+  }
+ ],
+ "chosen": null,
+ "dropped": []
 }

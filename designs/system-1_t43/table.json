@@ -1,0 +1,57 @@
+{
+ "lanes": 4,
+ "fast_loops": true,
+ "pin_slots": 8,
+ "fifo": 4,
+ "small": [
+  0,
+  1,
+  2,
+  3,
+  6,
+  7,
+  8
+ ],
+ "instructions": [
+  {
+   "name": "out_lsb",
+   "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1))"
+  },
+  {
+   "name": "out_msb",
+   "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+  },
+  {
+   "name": "rx_lsb",
+   "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+  },
+  {
+   "name": "rx_msb",
+   "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 1)))"
+  },
+  {
+   "name": "set_lsb_inv",
+   "semantics": "(set P0 (xor (and R0 1) 1))"
+  },
+  {
+   "name": "set_msb_inv",
+   "semantics": "(set P0 (xor (shr R0 7) 1))"
+  },
+  {
+   "name": "od_lsb_inv",
+   "semantics": "(oe P0 (xor (and R0 1) 1)) (let R0 (shr R0 1))"
+  },
+  {
+   "name": "od_msb_inv",
+   "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1))"
+  },
+  {
+   "name": "oe_inv",
+   "semantics": "(oe P0 (xor R0 E1))"
+  },
+  {
+   "name": "set_inv",
+   "semantics": "(set P0 (xor R0 E1))"
+  }
+ ]
+}
