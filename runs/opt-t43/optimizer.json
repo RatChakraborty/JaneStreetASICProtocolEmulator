@@ -1,0 +1,457 @@
+{
+ "design": "designs/system-1_t43",
+ "batch": 6,
+ "rounds": 4,
+ "round": 0,
+ "job": {
+  "tag": "opt-t43-r0",
+  "points": {
+   "opt-t43-r0-0": {
+    "clock_ns": 14.5,
+    "density": 42,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "repair_pct": 50,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-r0-1": {
+    "clock_ns": 14.8,
+    "density": 46,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.9,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.83,
+    "repair_pct": 48,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-r0-2": {
+    "clock_ns": 14.5,
+    "density": 43,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "repair_pct": 50,
+    "SYNTH_STRATEGY": "DELAY 2",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-r0-3": {
+    "clock_ns": 14.6,
+    "density": 39,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.39,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.82,
+    "repair_pct": 18,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-r0-4": {
+    "clock_ns": 14.8,
+    "density": 48,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.79,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.18,
+    "repair_pct": 14,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-r0-5": {
+    "clock_ns": 14.5,
+    "density": 44,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "repair_pct": 50,
+    "SYNTH_STRATEGY": "DELAY 1",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   }
+  }
+ },
+ "min_hold": 0.1,
+ "like": {
+  "run": "opt-c3",
+  "builds": [
+   {
+    "point": {
+     "clock_ns": 15.0,
+     "density": 45,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+     "repair_pct": 43,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.140165312148039
+   },
+   {
+    "point": {
+     "clock_ns": 16.1,
+     "density": 40,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.08,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.03,
+     "repair_pct": 43,
+     "SYNTH_STRATEGY": "DELAY 3",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 15.741563295070977
+   },
+   {
+    "point": {
+     "clock_ns": 16.3,
+     "density": 44,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.87,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.63,
+     "repair_pct": 10,
+     "SYNTH_STRATEGY": "DELAY 3",
+     "after_routing": false,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 16.34024210844526
+   },
+   {
+    "point": {
+     "clock_ns": 14.6,
+     "density": 46,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.35,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.73,
+     "repair_pct": 32,
+     "SYNTH_STRATEGY": "DELAY 0",
+     "after_routing": false,
+     "PL_TIMING_DRIVEN": false
+    },
+    "cost": 17.735415133426383
+   },
+   {
+    "point": {
+     "clock_ns": 14.6,
+     "density": 37,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.09,
+     "repair_pct": 12,
+     "SYNTH_STRATEGY": "DELAY 1",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": false
+    },
+    "cost": 16.11534354893308
+   },
+   {
+    "point": {
+     "clock_ns": 16.8,
+     "density": 36,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.15,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.05,
+     "repair_pct": 15,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": false,
+     "PL_TIMING_DRIVEN": false
+    },
+    "cost": 17.184901195858505
+   },
+   {
+    "point": {
+     "clock_ns": 16.4,
+     "density": 50,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.82,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.04,
+     "repair_pct": 35,
+     "SYNTH_STRATEGY": "DELAY 2",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": false
+    },
+    "cost": 16.371588687570572
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 44,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+     "repair_pct": 50,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.942394109023626
+   },
+   {
+    "point": {
+     "clock_ns": 15.7,
+     "density": 45,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+     "repair_pct": 49,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.230210163398688
+   },
+   {
+    "point": {
+     "clock_ns": 14.9,
+     "density": 50,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+     "repair_pct": 37,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.015539504242607
+   },
+   {
+    "point": {
+     "clock_ns": 14.9,
+     "density": 44,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 25,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.96774750202327
+   },
+   {
+    "point": {
+     "clock_ns": 14.8,
+     "density": 46,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.9,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.83,
+     "repair_pct": 48,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.815571827710977
+   },
+   {
+    "point": {
+     "clock_ns": 14.9,
+     "density": 50,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 37,
+     "SYNTH_STRATEGY": "DELAY 1",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.522444403068867
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 46,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.9,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 48,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.842155607051371
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 47,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.92,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 32,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.041737956712014
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 50,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 50,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.320741132910742
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 42,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 50,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.701365206746958
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 36,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 50,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.391566960622997
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 47,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 50,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.044072128322522
+   },
+   {
+    "point": {
+     "clock_ns": 15.4,
+     "density": 43,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.6,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 48,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.969868007413847
+   },
+   {
+    "point": {
+     "clock_ns": 14.7,
+     "density": 43,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.6,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.55,
+     "repair_pct": 50,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.037227676704155
+   },
+   {
+    "point": {
+     "clock_ns": 15.4,
+     "density": 43,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.57,
+     "repair_pct": 48,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.12469053699069
+   },
+   {
+    "point": {
+     "clock_ns": 14.7,
+     "density": 43,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.42,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.55,
+     "repair_pct": 40,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.852299119583012
+   },
+   {
+    "point": {
+     "clock_ns": 14.6,
+     "density": 43,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.23,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "repair_pct": 50,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.922077237432248
+   },
+   {
+    "point": {
+     "clock_ns": 15.0,
+     "density": 44,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.6,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.96,
+     "repair_pct": 48,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 13.888578199426426
+   }
+  ]
+ },
+ "builds": [
+  {
+   "name": "first",
+   "round": null,
+   "point": {
+    "clock_ns": 15.0,
+    "density": 45,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
+    "repair_pct": 43,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "cost": 13.736273548047567,
+   "metrics": {
+    "antenna__violating__nets": 0.0,
+    "design__die__area": 1225260.0,
+    "design__instance__area__stdcell": 341399.0,
+    "design__instance__count__stdcell": 23783.0,
+    "design__instance__utilization": 0.375698,
+    "design__lvs_error__count": 0.0,
+    "design__max_cap_violation__count": 0.0,
+    "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": 0.0,
+    "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": 0.0,
+    "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": 0.0,
+    "design__max_slew_violation__count": 14.0,
+    "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": 2.0,
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": 14.0,
+    "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": 4.0,
+    "ir__drop__worst": 0.000321,
+    "power__total": 0.011636264622211456,
+    "route__drc_errors": 0.0,
+    "route__wirelength": 1181475.0,
+    "timing__hold__ws": 0.11229550940308969,
+    "timing__hold__ws__corner:nom_fast_1p32V_m40C": 0.11229550940308969,
+    "timing__hold__ws__corner:nom_slow_1p08V_125C": 0.680689524012959,
+    "timing__hold__ws__corner:nom_typ_1p20V_25C": 0.3275639852078321,
+    "timing__hold_vio__count": 0.0,
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 0.0,
+    "timing__hold_vio__count__corner:nom_slow_1p08V_125C": 0.0,
+    "timing__hold_vio__count__corner:nom_typ_1p20V_25C": 0.0,
+    "timing__setup__ws": 1.4344259519524327,
+    "timing__setup__ws__corner:nom_fast_1p32V_m40C": 9.180718667368179,
+    "timing__setup__ws__corner:nom_slow_1p08V_125C": 1.4344259519524327,
+    "timing__setup__ws__corner:nom_typ_1p20V_25C": 6.57077877373421,
+    "timing__setup_vio__count": 0.0,
+    "timing__setup_vio__count__corner:nom_fast_1p32V_m40C": 0.0,
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 0.0,
+    "timing__setup_vio__count__corner:nom_typ_1p20V_25C": 0.0
+   },
+   "reached_ns": 13.566,
+   "problems": []
+  }
+ ]
+}

@@ -1,12 +1,13 @@
 """Layout optimizer: searches the flow's settings for the shortest clock period a design really reaches.
 
-    python -m asicgen.optimizer RUN start --design designs/four_lane [--batch 6] [--rounds 4]
+    python -m asicgen.optimizer RUN start --design designs/four_lane [--batch 6] [--rounds 4] [--like RUN] [--min-hold 0.05]
     python -m asicgen.optimizer RUN learn CHANGES_JSON LOG   add a finished build
     python -m asicgen.optimizer RUN step|show|best
 
 Every measurement is a complete layout build on GitHub Actions, up to the timing check on extracted wires. A
 Gaussian process learns the cost from all builds, and each batch takes the points with the most expected
-improvement. Only the flow's settings change. The checks a build has to pass are never part of the search.
+improvement. With --like, the builds of another design's finished search guide this one: its two best points go
+into the first batch, and its costs are shifted by the mean difference at the points both designs have. Only the flow's settings change. The checks a build has to pass are never part of the search.
 """
 import argparse
 import json
@@ -63,12 +64,12 @@ def problems(m):
     return out + (["hold"] if m["timing__hold__ws"] < 0 else [])
 
 
-def cost(p, m):
+def cost(p, m, min_hold=MIN_HOLD):
     """Period in ns plus penalties, or None for a build that gave no timing."""
     if "timing__setup__ws" not in m or "timing__hold__ws" not in m:
         return None
     c = reached(p, m) + 0.3 * math.log2(1 + m.get("route__drc_errors", 0)) + 0.1 * min(5, m.get("antenna__violating__nets", 0))
-    c += 5.0 * max(0.0, MIN_HOLD - m["timing__hold__ws"]) + (2.0 if m.get("design__lvs_error__count", 0) else 0.0)
+    c += 5.0 * max(0.0, min_hold - m["timing__hold__ws"]) + (2.0 if m.get("design__lvs_error__count", 0) else 0.0)
     return c + 0.5 * m.get("design__instance__area__stdcell", 0) / 1e6    # 0.1 ns is worth 0.2 mm^2, so speed decides
 
 
@@ -192,15 +193,26 @@ class Optimizer:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.s, indent=1) + "\n")
 
-    def start(self, design, batch=6, rounds=4):
+    def start(self, design, batch=6, rounds=4, like=None, min_hold=MIN_HOLD):
         if self.s:
             raise RuntimeError("run exists")
-        self.s = dict(design=design, batch=batch, rounds=rounds, round=0, job=None, builds=[])
+        self.s = dict(design=design, batch=batch, rounds=rounds, round=0, job=None, min_hold=min_hold, like=None, builds=[])
+        if like:
+            old = json.loads((self.path.parent.parent / like / "optimizer.json").read_text())["builds"]
+            self.s["like"] = dict(run=like, builds=[dict(point=b["point"], cost=cost(b["point"], b["metrics"], min_hold)) for b in old])
         self.save()
+
+    def known(self):
+        """Points and costs to learn from: this design's builds, then the other design's, shifted to this one's level."""
+        own = [(b["point"], b["cost"]) for b in self.s["builds"]]
+        old = [(b["point"], b["cost"]) for b in (self.s.get("like") or {"builds": []})["builds"] if b["cost"] is not None]
+        d = [c - k for p, c in own for q, k in old if p == q and c is not None]
+        shift = float(np.mean(d)) if d else 0.0
+        return own + [(q, k + shift) for q, k in old if q not in [p for p, _ in own]]
 
     def learn(self, point, m, name, round_=None):
         p = {**DEFAULT, **point}
-        c = cost(p, m)
+        c = cost(p, m, self.s.get("min_hold", MIN_HOLD))
         row = dict(name=name, round=round_, point=p, cost=c, metrics=m)
         if c is not None:
             row |= dict(reached_ns=round(reached(p, m), 3), problems=problems(m))
@@ -218,7 +230,11 @@ class Optimizer:
         if s["round"] >= s["rounds"]:
             self.save()
             return "finished"
-        new = propose([b["point"] for b in s["builds"]], [b["cost"] for b in s["builds"]], s["batch"], seed=s["round"])
+        known, new = self.known(), []
+        if s["round"] == 0 and s.get("like"):
+            mine = [b["point"] for b in s["builds"]]
+            new = [p for p, _ in sorted(known, key=lambda k: 1e9 if k[1] is None else k[1]) if p not in mine][:2]
+        new += propose([p for p, _ in known], [c for _, c in known], s["batch"] - len(new), seed=s["round"])
         tag = f"{self.name}-r{s['round']}"
         points = {f"{tag}-{i}": p for i, p in enumerate(new)}
         self.backend.submit(tag, s["design"], [dict(name=n, changes=changes(p)) for n, p in points.items()])
@@ -247,10 +263,12 @@ def main():
     ap.add_argument("--design", default="designs/four_lane")
     ap.add_argument("--batch", type=int, default=6)
     ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument("--like", help="finished run on a similar design to learn from")
+    ap.add_argument("--min-hold", type=float, default=MIN_HOLD, help="ns; less than this costs 5 ns per ns")
     a = ap.parse_args()
     o = Optimizer(a.run)
     if a.cmd == "start":
-        o.start(a.design, a.batch, a.rounds)
+        o.start(a.design, a.batch, a.rounds, a.like, a.min_hold)
     elif a.cmd == "learn":
         o.learn(json.loads(a.args[0]), metrics(Path(a.args[1]).read_text()), Path(a.args[1]).stem)
     elif a.cmd == "step":

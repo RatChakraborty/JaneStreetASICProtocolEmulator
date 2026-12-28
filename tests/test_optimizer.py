@@ -71,6 +71,21 @@ def test_a_fast_build_with_errors_is_never_the_best(tmp_path):
     assert o.best()["name"] == "good"
 
 
+def test_builds_of_a_similar_design_guide_the_search_but_are_never_its_best(tmp_path):
+    a = search(tmp_path, "a", 4)
+    o = opt.Optimizer("e", a.backend, tmp_path)
+    o.start("d", batch=6, rounds=1, like="a", min_hold=0.12)
+    o.learn(a.s["builds"][0]["point"], opt.metrics(log(a.s["builds"][0]["point"])), "first")
+    assert o.best()["name"] == "first"
+    assert np.isclose(o.s["builds"][0]["cost"] - a.s["builds"][0]["cost"], 5 * 0.02)
+    o.step()
+    assert a.best()["point"] in o.s["job"]["points"].values()
+    o.step()
+    assert o.best()["reached_ns"] <= a.best()["reached_ns"] and len(o.s["builds"]) == 7
+    points = [json.dumps(p) for p, _ in o.known()]
+    assert len(set(points)) == len(points)
+
+
 def test_changes_only_touch_known_settings():
     from pathlib import Path
 

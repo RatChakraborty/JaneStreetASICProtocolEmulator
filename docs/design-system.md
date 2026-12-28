@@ -390,6 +390,10 @@ settings of `generated_c3` with 24 more builds. The fastest reaches 13.45 ns wit
 with 359,908 µm² and 0.16 ns, because a chip with a hold failure works at no clock speed. Its complete layout gives the same numbers and passes routing,
 precheck and the 14 programs on the final netlist. The other chips were not tuned themselves, so the table above stays the comparison.
 
+`runs/opt-t43` tunes the chip from `t43` the same way, with 24 more builds. It starts from the results of `opt-c3` instead of random settings, because the first
+six builds there were wasted on settings that no chip of this kind wants. The rule for the choice was fixed before the first build. A hold margin below
+0.10 ns costs 5 ns for each ns that is missing, and the build with the lowest cost is taken.
+
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
 both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They
