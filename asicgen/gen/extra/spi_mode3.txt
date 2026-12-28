@@ -1,0 +1,13 @@
+; Mode 3 at 6 MHz, 8 bits. SCK idles at 1
+(set CS 1) (set SCK 1)
+loop:
+(pull d) (let q 0) (set CS 0)
+(wait CS 0)               ; true at once: the deadline is now
+rep 8 end
+(adv 5) (set MOSI (shr d 7)) (let d (shl d 1))
+(set SCK 0)
+(adv 5) (let q (or (shl q 1) (in MISO)))
+(set SCK 1)
+end:
+(adv 8) (set CS 1) (push q) (adv 8)
+jmp loop

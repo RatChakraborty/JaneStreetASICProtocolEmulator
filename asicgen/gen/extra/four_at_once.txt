@@ -1,0 +1,36 @@
+; Four protocols at the same time: UART out, UART in, an LED strip and an I2C display.
+; The host starts lane 0 last, and the others give it time for that
+lane 0: UART out, 115200 baud
+(set TX 1)
+loop:
+(pull d) (set TX 0) (adv 521)
+(repeat 8 (set TX (and d 1)) (let d (shr d 1)) (adv 521))
+(set TX 1) (adv 521)
+jmp loop
+lane 1: UART in, 115200 baud
+loop:
+(wait RX 1) (wait RX 0) (adv 260) (let d 0)
+(repeat 8 (adv 521) (let d (or (shr d 1) (shl (in RX) 7))))
+(adv 521) (push d)
+jmp loop
+lane 2: 8 WS2812 LEDs with calculated colors
+(set LED 0) (let c 4660) (adv 2500)
+(repeat 12 (let d c) (let c (add c 12059))
+  (repeat 16 (set LED 1) (adv 24) (set LED (shr d 15)) (let d (shl d 1)) (adv 24) (set LED 0) (adv 27)))
+lane 3: I2C at 375 kHz, switch a display on
+(oe SDA 0) (oe SCL 0) (adv 2500) (oe SDA 1) (adv 80) (oe SCL 1)
+(let d 30720)             ; two bytes in every word: 78 00, 8D 14, AF A5
+(let k 3)
+word:
+(repeat 2
+  (repeat 8 (oe SDA (xor (shr d 15) 1)) (let d (shl d 1)) (adv 80) (oe SCL 0) (wait SCL 1) (adv 80) (oe SCL 1))
+  (oe SDA 0) (adv 80) (oe SCL 0) (wait SCL 1) (adv 80) (oe SCL 1))
+(let k (sub k 1)) (let d 36116) (let t (sub k 1))
+brz k stop
+brz t third
+jmp word
+third:
+(let d 44965)
+jmp word
+stop:
+(oe SDA 1) (adv 80) (oe SCL 0) (wait SCL 1) (adv 80) (oe SDA 0)

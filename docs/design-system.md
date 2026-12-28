@@ -317,7 +317,8 @@ Full check of both chips with the optimizer's settings, through layout, Tiny Tap
 
 The two program sets differ, so these counts do not compare how general the designs are. The hidden protocols will do that.
 
-The Manchester transmitter is one or two clocks too slow between bytes in both. The hidden protocols were compiled once from
+The Manchester transmitter is one or two clocks too slow between bytes in both, as the compiler writes it. (By hand it fits on the chips from the
+design agent, see below.) The hidden protocols were compiled once from
 the reference solutions to check the generator, with 8 of 11 passing on both tables. Their results must not guide tables.
 The choice of table is still open and belongs to the models and the instruction search.
 
@@ -396,6 +397,22 @@ six builds there were wasted on settings that no chip of this kind wants. The ru
 It reaches 13.02 ns with 351,424 µm² and a hold margin of 0.10 ns, against 13.57 ns, 341,399 µm² and 0.11 ns before. The complete layout gives the same numbers
 and passes routing, precheck and the 14 programs on the final netlist, with 15 slew warnings. The value is the best of 24, so part of the gain is luck. Four of
 the six builds in the last batch lie between 13.16 and 13.28 ns.
+
+**The extra protocols on the generated chips.** The eight protocols that were added for `four_lane` also have programs for the generated chips
+(`asicgen/gen/extra`). I wrote them by hand, after the chips were finished and with the checkers at hand, so they show what the hardware can do and say nothing
+about the agents or the compiler. `asicgen/gen/asm.py` adds jumps, labels and loops counted in clocks to the compiler's language.
+
+| | Extra protocols | Manchester stream, by hand |
+|---|---|---|
+| `system-1_t43` | 8 of 8 | passes |
+| `generated_c3` | 8 of 8 | passes |
+| `generated_c2` | 7 of 8, USB receive fails | passes |
+| `generated_c1` | 7 of 8, the Ethernet frame needs 319 of 256 words | fails |
+
+**Correction.** Earlier notes call Manchester code too fast for the generated chips. For the design agent's chips that is wrong. The compiler loads the next
+byte and starts the next loop between two levels, which takes too long there. By hand both fit in the free clocks, and `t43` streams 10 Mb/s from
+the host and sends whole Ethernet frames. The score of 14 of 15 programs stays, because it counts what the compiler writes. On `t43` the SPI modes 1 to 3 run at 6 MHz,
+against 7.5 MHz on `four_lane`. The nine programs also pass with the foundry's memory model.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),

@@ -1,0 +1,25 @@
+; 100 kHz: write a register number, start again, read two bytes. The host gives address, register and read address
+(oe SDA 0) (oe SCL 0) (adv 600)
+(pull d) (oe SDA 1) (adv 300) (oe SCL 1)
+(let n 3)
+send:
+(repeat 8 (oe SDA (xor (shr d 7) 1)) (let d (shl d 1)) (adv 300)
+  (oe SCL 0) (wait SCL 1) (adv 300) (oe SCL 1))
+(oe SDA 0) (adv 300) (oe SCL 0) (wait SCL 1) (adv 40) (push (in SDA)) (adv 260) (oe SCL 1)
+(let n (sub n 1))
+brz n read
+(pull d) (let m (sub n 1))
+brz m again
+jmp send
+again:                    ; repeated start before the last of the three
+(adv 300) (oe SCL 0) (wait SCL 1) (adv 300) (oe SDA 1) (adv 300) (oe SCL 1)
+jmp send
+read:
+(let n 2)
+byte:
+(let q 0)
+(repeat 8 (adv 300) (oe SCL 0) (wait SCL 1) (adv 40) (let q (or (shl q 1) (in SDA))) (adv 260) (oe SCL 1))
+(push q) (let m (eq n 2)) (oe SDA m)      ; acknowledge all but the last byte
+(adv 300) (oe SCL 0) (wait SCL 1) (adv 300) (oe SCL 1) (oe SDA 0)
+djnz n byte
+(oe SDA 1) (adv 300) (oe SCL 0) (wait SCL 1) (adv 300) (oe SDA 0)

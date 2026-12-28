@@ -1,4 +1,4 @@
-"""Run a design's own programs on its finished netlist: python -m layout.gates DESIGN NETLIST CELL_MODEL...
+"""Run a design's own programs on its finished netlist: python -m layout.gates DESIGN NETLIST CELL_MODEL... [--extra]
 
 The netlist is what the flow placed and routed, so this checks synthesis and every later change to the logic. The
 programs and checkers are the ones the RTL has to pass. Delays are left to the flow's timing analysis.
@@ -15,7 +15,16 @@ from asicgen.bench import chipbench
 LIMIT_S = 9000
 
 
-def jobs(design):
+def jobs(design, extra):
+    if extra:                                         # hand-written programs for a generated design
+        from asicgen.gen import asm
+        found, bad = asm.programs(json.loads((design / "table.json").read_text()))
+        if bad:
+            sys.exit(str(bad))
+        for which, js in found.items():
+            for name, j in js.items():
+                yield name, chipbench.check_program(name, j, which)
+        return
     if (design / "jobs.json").exists():               # a generated design comes with its compiled programs
         for name, j in json.loads((design / "jobs.json").read_text()).items():
             yield name, chipbench.check_program(name, j, "visible")
@@ -27,7 +36,8 @@ def jobs(design):
             yield p.stem, chipbench.check_program(p.stem, asm.assemble(p.read_text()), which)
 
 
-def main(design, netlist, *cells):
+def main(*args):
+    design, netlist, *cells = [a for a in args if a != "--extra"]
     models = [m for m in chipbench.MACRO if netlist.endswith(".sv") or m.name != "sram_macro.v"]
     with tempfile.TemporaryDirectory() as td:
         vvp = Path(td, "gates.vvp")
@@ -41,7 +51,7 @@ def main(design, netlist, *cells):
             print(f"{j[0]:14} {'pass' if r['passed'] else 'FAIL'} {time.time() - t:6.0f} s  {r['reason'][:300]}", flush=True)
             return r["passed"]
         with ThreadPoolExecutor(4) as ex:
-            res = list(ex.map(one, jobs(Path(design).resolve())))
+            res = list(ex.map(one, jobs(Path(design).resolve(), "--extra" in args)))
     print(f"{sum(res)} of {len(res)} programs pass on the netlist")
     sys.exit(not all(res))
 

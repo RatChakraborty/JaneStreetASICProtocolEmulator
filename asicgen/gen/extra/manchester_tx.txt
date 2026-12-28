@@ -1,0 +1,17 @@
+; 10 Mb/s, bytes back to back. Between two levels are 3 clocks, and everything else happens in the two that are free
+(set TX 0) (pull d)
+(adv 1500)                ; the host link is slower than the line, so let the FIFO fill first
+byte:
+(set TX (xor (and d 1) 1))
+nop
+rep 7 last
+(set TX (and d 1)) (let d (shr d 1))
+nop
+nop
+(set TX (xor (and d 1) 1))
+nop
+nop
+last:
+(set TX (and d 1)) (let d (shr d 1))
+(pull d)
+jmp byte

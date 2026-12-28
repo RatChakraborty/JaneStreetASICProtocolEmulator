@@ -1,0 +1,56 @@
+; A device at address 0x42. Written bytes go to the host, and reads are answered with the host's values.
+; It holds SCL low while the host has nothing to give or takes nothing.
+(oe SDA 0) (oe SCL 0)
+idle:
+(wait SCL 1) (wait SDA 1) (wait SDA 0) (let t (in SCL))
+brz t idle
+start:                    ; SDA fell while SCL is high
+(let first 1)
+byte:
+(wait SCL 0) (let d 0) (wait SCL 1) (let t (in SDA))
+brz t lo
+hi:                       ; in the first bit, a change of SDA means stop or a new start
+(let t (in SCL))
+brz t one
+(let t (in SDA))
+brz t start
+jmp hi
+lo:
+(let t (in SCL))
+brz t more
+(let t (in SDA))
+brz t lo
+jmp idle
+one:
+(let d 1)
+more:
+(let n 7)
+b:
+(wait SCL 1) (let d (or (shl d 1) (in SDA))) (wait SCL 0)
+djnz n b
+brz first data
+(let first 0) (let rw (and d 1)) (let t (xor (shr d 1) 66))
+brz t ack
+jmp idle
+ack:
+(oe SDA 1) (wait SCL 1) (wait SCL 0)
+brz rw next
+jmp send
+next:
+(oe SDA 0)
+jmp byte
+data:
+(oe SCL 1) (oe SDA 1) (push d)
+(wait SCL 0) (adv 10) (oe SCL 0) (wait SCL 1) (wait SCL 0) (oe SDA 0)
+jmp byte
+send:
+(oe SCL 1) (pull d)
+(oe SDA (xor (shr d 7) 1)) (let d (shl d 1))
+(wait SCL 0) (adv 10) (oe SCL 0)          ; let SDA settle before SCL may rise
+rep 7 sent
+(wait SCL 1) (wait SCL 0)
+(oe SDA (xor (shr d 7) 1)) (let d (shl d 1))
+sent:
+(wait SCL 1) (wait SCL 0) (oe SDA 0) (wait SCL 1) (let t (in SDA)) (wait SCL 0)
+brz t send
+jmp idle

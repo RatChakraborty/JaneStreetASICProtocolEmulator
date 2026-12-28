@@ -1,0 +1,64 @@
+; Low speed. Gives the host the bytes after SYNC two at a time, the first in the low half, because single bytes would come
+; faster than the host link takes them. A packet ends with 256 plus the last byte, or with 512 if no byte is left.
+; The lane looks at DP every 4 clocks from the middle of a bit on. An edge sets the deadline again, so the sender's clock
+; may be off. No edge until 32 clocks after the middle means a 1.
+idle:
+(let last 1) (wait DP 0) (wait DP 1)
+sync:                     ; edges until the 1 at the end of SYNC
+(adv 20) (let c 7)
+s:
+(let t (in DP)) (let t (eq t last))
+brz t sedge
+djnz c s
+(let ones 1) (let d 0) (let n 16) (adv 40)
+jmp next
+sedge:
+(let last (xor last 1))
+brz last sfell
+(wait DP 1)
+jmp sync
+sfell:
+(wait DP 0)
+jmp sync
+edge:
+(let last (xor last 1)) (let bit 0)
+brz last fell
+(wait DP 1)               ; true at once: the deadline is now
+jmp timed
+fell:
+(wait DP 0)
+timed:
+(adv 20)
+middle:
+(let t (in DP)) (let c (in DM)) (let t (or t c))
+brz t end
+brz bit zero
+(let ones (add ones 1)) (let d (or (shr d 1) 32768))
+jmp count
+zero:                     ; unless six 1s came before it
+(let t (eq ones 6)) (let ones 0)
+brz t keep
+jmp next
+keep:
+(let d (shr d 1))
+count:
+djnz n next
+(push d) (let n 16)
+next:
+(let c 6)
+look:
+(let t (in DP)) (let t (eq t last))
+brz t edge
+djnz c look
+(let bit 1) (adv 40)
+jmp middle
+end:
+(let t (eq n 16))
+brz t one
+(push 512)
+jmp done
+one:                      ; a single byte is in the high half
+(push (add (shr d 8) 256))
+done:
+(wait DM 1)
+jmp idle
