@@ -13,12 +13,14 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "designs" / "four_lane")]
 LANE_BATCH, CHIP_BATCH, FIRST = 1000, 40, 1000      # numbers below 1000 are used by the tests
 CHIPS = ("generated_c3", "generated_c1")
+TRIES = 3
 
 
 class Log:
@@ -43,11 +45,17 @@ class Log:
 
 
 def lanes(log, end):
-    name = "four_lane"
+    name, failed = "four_lane", 0
     while time.time() < end:
         t, seed = time.time(), FIRST + log.batches(name)
         r = subprocess.run([sys.executable, str(ROOT / "designs/four_lane/lockstep.py"), str(LANE_BATCH), str(seed)], capture_output=True, text=True)
         good = r.returncode == 0
+        if not good and not r.stdout.startswith("program "):    # it broke before it could compare anything, so try the same seed again
+            failed += 1
+            if failed == TRIES:
+                raise RuntimeError(f"lockstep.py failed {TRIES} times: {(r.stdout + r.stderr)[-600:]}")
+            continue
+        failed = 0
         n = LANE_BATCH if good else 0
         log.add(name, n, time.time() - t, clocks=n * 400, differences=[] if good else [f"seed {seed}: {(r.stdout + r.stderr)[-600:]}"])
 
@@ -77,13 +85,23 @@ def main():
     if path.exists() and not live.exists():
         shutil.copy(path, live)
     log = Log(live)
-    ts = [threading.Thread(target=f, args=(log, end)) for f in (lanes, chips)]
+    broken = []
+
+    def work(f):
+        try:
+            f(log, end)
+        except Exception:                              # a thread would only print it, and the run would still count as finished
+            traceback.print_exc()
+            broken.append(f.__name__)
+    ts = [threading.Thread(target=work, args=(f,)) for f in (lanes, chips)]
     for t in ts:
         t.start()
     for t in ts:
         t.join()
     shutil.copy(live, path)
-    print("finished:", {k: (v["programs"], len(v["differences"])) for k, v in log.s.items()})
+    print("stopped early:" if broken else "finished:", {k: (v["programs"], len(v["differences"])) for k, v in log.s.items()})
+    if broken:
+        sys.exit("these parts failed: " + ", ".join(broken))
 
 
 if __name__ == "__main__":
