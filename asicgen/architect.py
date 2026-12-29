@@ -378,6 +378,8 @@ def main():
     ap.add_argument("--model", default=kaggle.CODER_32B)
     a = ap.parse_args()
     arch = Architect(a.run)
+    if a.action != "start" and not arch.s:
+        ap.error(f"there is no run named {a.run}")
     if a.action == "start":
         arch.start(a.model, samples=a.samples, rounds=a.rounds)
     if a.action == "recheck":

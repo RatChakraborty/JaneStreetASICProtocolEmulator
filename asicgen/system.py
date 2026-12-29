@@ -195,6 +195,8 @@ def main():
     ap.add_argument("--finalists", type=int, default=1, help="chips to improve and lay out")
     a = ap.parse_args()
     s = System(a.run)
+    if a.action != "start" and not s.s:
+        ap.error(f"there is no run named {a.run}")
     if a.action == "start":
         s.start(a.designer, a.model, a.finalists)
     if a.action == "show":

@@ -346,6 +346,10 @@ def main():
     ap.add_argument("--rounds", type=int, default=3)
     a = ap.parse_args()
     imp = Improver(a.run)
+    if a.action != "start" and not imp.s:
+        ap.error(f"there is no run named {a.run}")
+    if a.action in ("start", "write") and not a.path:
+        ap.error(f"{a.action} needs the directory of a design")
     if a.action == "start":
         imp.start(a.path, a.model, a.samples, a.rounds)
     if a.action == "write":
