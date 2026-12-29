@@ -43,3 +43,14 @@ def test_checkers_reject_broken_programs():
 def test_a_program_that_does_not_fit_is_refused():
     with pytest.raises(CompileError):
         asm.assemble(TABLE, "nop\n" * 256, {"TX": "out"})
+
+
+@pytest.mark.parametrize("text,message", [
+    ("(set TX 1", "has no )"), ("(set TX 1))", "without its ("), ("()", "name of an operation"), ("(set RX 1)", "no pin RX"),
+    ("jmp nowhere", "no label nowhere"), ("jmp", "write it as jmp name"), ("nop x", "write it as nop"), ("brz r", "write it as brz r name"),
+    ("a:\nnop\na:\njmp a", "label a is there twice"), ("a:\ndjnz n a", "no statement uses a register n"),
+    ("rep 0 a\nnop\na:", "from 1 to 255"), ("rep 256 a\nnop\na:", "from 1 to 255"), ("a:\nnop\nrep 3 a", "must come later"), ("rep 3 a\na:", "must come later")])
+def test_a_mistake_in_a_program_is_named(text, message):
+    with pytest.raises(CompileError) as e:
+        asm.assemble(TABLE, text, {"TX": "out"})
+    assert message in str(e.value)

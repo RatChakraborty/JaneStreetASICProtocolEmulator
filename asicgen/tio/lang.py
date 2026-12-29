@@ -43,7 +43,7 @@ def normalize(t):
 
 
 def parse(text):
-    """Read the s-expression form. Pins are UPPER case and registers lower case."""
+    """Read the s-expression form. Pins are UPPER case and registers lower case. ValueError if the parentheses do not fit."""
     toks = re.findall(r"[()]|[^\s()]+", re.sub(r";[^\n]*", "", text))
     pos = 0
 
@@ -51,15 +51,21 @@ def parse(text):
         nonlocal pos
         t = toks[pos]
         pos += 1
+        if t == ")":
+            raise ValueError("there is a ) without its (")
         if t != "(":
             if re.fullmatch(r"\d+", t):
                 return ("k", int(t))
             return ("p" if t.isupper() else "r", t)
+        if pos >= len(toks) or toks[pos] in "()":
+            raise ValueError("a ( needs the name of an operation after it")
         op = toks[pos]
         pos += 1
         args = []
-        while toks[pos] != ")":
+        while pos < len(toks) and toks[pos] != ")":
             args.append(item())
+        if pos >= len(toks):
+            raise ValueError(f"({op} has no ) at its end")
         pos += 1
         if op in ("repeat", "loop"):  # bodies are implicit sequences
             n = 1 if op == "repeat" else 0
