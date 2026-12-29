@@ -1,6 +1,8 @@
 import json
+import subprocess
 
 import numpy as np
+import pytest
 
 from asicgen import optimizer as opt
 
@@ -98,3 +100,49 @@ def test_changes_only_touch_known_settings():
         conf = json.loads(Path(td, "src/config.json").read_text())
     assert spec["clock_ns"] == conf["CLOCK_PERIOD"] == 16.6 and conf["PL_RESIZER_HOLD_SLACK_MARGIN"] == 0.2
     assert not any(k.startswith(("ERROR_ON", "RUN_LVS", "TIMING_VIOLATION", "SIGNOFF")) for k in c["config"])
+
+
+def _gh(monkeypatch, *answers):
+    """Actions whose gh gives these answers, either output or (exit code, error). Returns it with the calls and the naps."""
+    answers, calls, naps = list(answers), [], []
+
+    def run(args, **_):
+        calls.append(args[2:])
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return subprocess.CompletedProcess(args, 0, a, "") if isinstance(a, str) else subprocess.CompletedProcess(args, 1, "", a[1])
+    monkeypatch.setattr(opt.subprocess, "run", run)
+    monkeypatch.setattr(opt.time, "sleep", naps.append)
+    return opt.Actions(), calls, naps
+
+
+RUNS = json.dumps({"workflow_runs": [{"display_title": "t", "status": "completed", "id": 1}]})
+JOBS = json.dumps({"jobs": [{"name": "gds a", "id": 2, "conclusion": "success"}, {"name": "gds b", "id": 3, "conclusion": "cancelled"}]})
+COLOURS = (1, "the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway")
+
+
+def test_logs_are_read_with_old_and_new_gh_and_without_a_log(monkeypatch):
+    a, calls, naps = _gh(monkeypatch, RUNS, JOBS, COLOURS, "METRIC x 1", (1, "gh: Not Found (HTTP 404)"))
+    assert a.wait("t") == {"a": "METRIC x 1", "b": ""}
+    assert ["--allow-escape-sequences" in c for c in calls] == [False, False, False, True, False] and naps == []
+
+
+def test_a_short_outage_does_not_end_the_wait(monkeypatch):
+    a, _, naps = _gh(monkeypatch, (1, "gh: Bad Gateway (HTTP 502)"), subprocess.TimeoutExpired("gh", 180), (1, "error connecting to api.github.com"), RUNS,
+                     json.dumps({"jobs": []}))
+    assert a.wait("t") == {} and naps == [opt.PAUSE_S] * 3
+
+
+def test_a_build_is_never_submitted_twice(monkeypatch):
+    a, calls, _ = _gh(monkeypatch, (1, "gh: Bad Gateway (HTTP 502)"))
+    with pytest.raises(RuntimeError, match="502"):
+        a.gh("dispatches", "-X", "POST", stdin="{}")
+    assert len(calls) == 1
+
+
+def test_a_wrong_request_fails_at_once(monkeypatch):
+    a, calls, naps = _gh(monkeypatch, (1, "gh: Bad credentials (HTTP 401)"))
+    with pytest.raises(RuntimeError, match="401"):
+        a.wait("t")
+    assert len(calls) == 1 and naps == []
