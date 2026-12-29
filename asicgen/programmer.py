@@ -17,7 +17,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import kaggle
+from . import files, kaggle
 from .bench import chipbench
 from .contract import ROOT
 
@@ -89,8 +89,7 @@ class Programmer:
         return hashlib.sha256(b"".join(p.read_bytes() for p in fs)).hexdigest()[:16]
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1))
+        files.replace(self.path, json.dumps(self.s, indent=1))
 
     def solved(self, name):
         return next((c for c in self.s["tasks"][name] if c["passed"]), None)

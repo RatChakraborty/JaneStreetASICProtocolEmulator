@@ -10,7 +10,7 @@ import random
 import zlib
 
 from . import contract as contracts
-from . import sandbox
+from . import files, sandbox
 
 RESET = 2
 
@@ -56,8 +56,7 @@ class Suite:
                  info=self.info, source=self.source,
                  scenarios={n: dict(inputs=" ".join(encode(c, v)), outputs=self.table[n])
                             for n, v in self.scenarios.items()})
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(d, indent=1) + "\n")
+        files.replace(path, json.dumps(d, indent=1) + "\n")
 
     @classmethod
     def load(cls, path):

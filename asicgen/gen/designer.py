@@ -10,7 +10,7 @@ import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import isa, kaggle, model_test
+from .. import files, isa, kaggle, model_test
 from ..architect import HELD_OUT, LANGUAGE, RULES, extract_json
 from ..contract import ROOT
 from ..tio import mine
@@ -114,8 +114,7 @@ class Designer:
         self.s = json.loads(self.path.read_text()) if self.path.exists() else None
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     def start(self, model="qwen4-35b", samples=8, rounds=5, parents=3):
         if self.s:
