@@ -43,8 +43,12 @@ class SimResult:
         return sum(s.passed for s in self.scenarios) / len(self.scenarios) if self.scenarios else 0.0
 
 
+# Strings and escaped names come first, because a // or /* inside one starts no comment.
+COMMENT = re.compile(r'("(?:\\.|[^"\\\n])*"|\\\S+)|//[^\n]*|/\*.*?\*/', re.S)
+
+
 def strip_comments(rtl):
-    return re.sub(r"//[^\n]*|/\*.*?\*/", " ", rtl, flags=re.S)
+    return COMMENT.sub(lambda m: m[1] or " ", rtl)
 
 
 def screen(rtl):

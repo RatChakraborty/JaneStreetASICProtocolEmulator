@@ -30,6 +30,15 @@ def test_untrusted_rtl_is_screened():
     assert harness.screen("module m(); // $system in a comment\nendmodule") is None
 
 
+@pytest.mark.parametrize("start,end", [
+    ('wire [15:0] a = "/*";', 'wire [15:0] b = "*/";'), ('wire [15:0] a = "//";', ""), ("wire \\a/* ;", "wire \\b*/ ;"),
+    ("wire \\a//b ;", ""), ('wire [31:0] a = "\\"/*";', 'wire [31:0] b = "*/";')])
+def test_comment_marks_in_strings_and_names_hide_nothing(start, end):
+    hidden = 'initial $writememh("out", q);'
+    assert harness.screen(f"module m(); {start} {hidden} {end} endmodule")
+    assert harness.screen(f"module m(); {start} {end}\n/* {hidden} */ // {hidden}\nendmodule") is None
+
+
 def test_latch_and_comb_loop_are_rejected():
     latch = "module m(input a, input b, output reg q); always @* if (a) q = b; endmodule"
     loop = "module m(input a, output q); wire t = ~(t & a); assign q = t; endmodule"
