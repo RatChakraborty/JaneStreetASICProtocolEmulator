@@ -176,10 +176,8 @@ def _packed(worker, job):
 
 
 def _script(worker, job):
-    job = json.dumps(job)
-    if "'''" in job:
-        raise ValueError("prompt contains a triple quote")
-    return worker.read_text().replace("__JOB__", job)
+    """A worker script with its job as JSON between triple single quotes, so no two of them may follow each other in it."""
+    return worker.read_text().replace("__JOB__", json.dumps(job).replace("''", r"'\u0027"))
 
 
 def _push(script, kernel, limit_s, models, kernels=()):
