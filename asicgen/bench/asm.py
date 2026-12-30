@@ -25,10 +25,44 @@ from ..gen.compiler import BANK, CompileError, Lane, leaves, link, place
 HERE = Path(__file__).parent / "programs"
 SETS = {"extra": list(extra.TASKS), "visible": ["manchester_tx"], "hidden": list(hidden.TASKS)}
 CONTROL = re.compile(r"(jmp|brz|djnz|rep|nop|halt)\b(.*)")
+OPERANDS = {"jmp": ["name"], "brz": ["r", "name"], "djnz": ["r", "name"], "rep": ["N", "name"], "nop": [], "halt": []}
 
 
 def lines(text):
     return [x for x in (re.sub(r";.*", "", x).strip() for x in text.splitlines()) if x]
+
+
+def statements(text):
+    try:
+        return parse(text)
+    except ValueError as e:
+        raise CompileError(f"{e}: {text[:200]}") from None
+
+
+def check(items, regs, pins, pin_of):
+    """Names and numbers that the encoder would trip over, or encode as something else."""
+    for p in pins:
+        if p not in pin_of:
+            raise CompileError(f"the task has no pin {p}, only {', '.join(pin_of)}")
+    at = {}
+    for k, i in enumerate(items):
+        if i[0] == "label" and at.setdefault(i[1], k) != k:
+            raise CompileError(f"label {i[1]} is there twice")
+    for k, (op, *args) in enumerate(items):
+        if op not in OPERANDS:
+            continue
+        line = " ".join([op, *args])
+        if len(args) != len(OPERANDS[op]):
+            raise CompileError(f"{line}: write it as {' '.join([op, *OPERANDS[op]])}")
+        if args and args[-1] not in at:
+            raise CompileError(f"{line}: there is no label {args[-1]}")
+        if op == "rep" and args[0].isdecimal():
+            if not 1 <= int(args[0]) <= 255:
+                raise CompileError(f"{line}: the count must be from 1 to 255")
+        elif len(args) == 2 and args[0] not in regs:
+            raise CompileError(f"{line}: no statement uses a register {args[0]}")
+        if op == "rep" and all(i[0] == "label" for i in items[k + 1:at[args[1]]]):
+            raise CompileError(f"{line}: the label must come later, with something to repeat before it")
 
 
 def lane(t, text, pin_of):
@@ -40,7 +74,7 @@ def lane(t, text, pin_of):
             block.append(x)
             continue
         if block:
-            items.append(parse(" ".join(block)))
+            items.append(statements(" ".join(block)))
             block = []
         items.append(("label", label[1]) if label else (c[1], *c[2].split()))
     items.pop()
@@ -49,6 +83,7 @@ def lane(t, text, pin_of):
     ln.regs, ln.pins = leaves(prog, "r", {}), leaves(prog, "p", {})
     if len(ln.regs) > 8 or len(ln.pins) > t.d["pin_slots"]:
         raise CompileError("too many registers or pins")
+    check(items, ln.regs, ln.pins, pin_of)
     ctl, code = t.control, [t.control["misc"] << 11 | table.MISC["map"] << 9 | s << 5 | pin_of[p] for p, s in ln.pins.items()]
     for i in items:
         if i[0] == "seq":
