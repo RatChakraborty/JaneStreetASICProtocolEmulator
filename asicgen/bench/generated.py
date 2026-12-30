@@ -12,10 +12,11 @@ from pathlib import Path
 from ..gen import table
 from ..gen.asm import assemble
 from ..gen.compiler import CompileError
-from . import chipbench, extra, hidden
+from . import burst, chipbench, extra, hidden
 
 HERE = Path(__file__).parent / "programs"
 SETS = {"extra": list(extra.TASKS), "visible": ["manchester_tx"], "hidden": list(hidden.TASKS)}
+BURST = {"burst": list(burst.TASKS)}                             # only for chips with deep queues
 
 
 def ethernet(frame, small=()):
@@ -80,9 +81,10 @@ def source(d, name):
 
 def programs(d, names=()):
     """({set of checkers: {task: job}}, {task: why it does not fit the chip})."""
-    jobs, bad = {w: {} for w in SETS}, {}
-    for n in names or [n for ns in SETS.values() for n in ns]:
-        which = next(w for w in SETS if n in SETS[w])
+    sets = SETS | (BURST if d.get("fifo") == 128 else {})
+    jobs, bad = {w: {} for w in sets}, {}
+    for n in names or [n for ns in sets.values() for n in ns]:
+        which = next(w for w in sets if n in sets[w])
         try:
             jobs[which][n] = assemble(d, source(d, n), chipbench.tasks_of(which)[n]["pins"])
         except CompileError as e:

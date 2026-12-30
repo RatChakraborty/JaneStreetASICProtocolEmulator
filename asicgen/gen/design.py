@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..contract import ROOT
 from ..tio.corpus import PROGRAMS
-from . import measure, table
+from . import manual, measure, table
 
 SPOTS = [[3.36, 3.78], [363.04, 3.78], [722.72, 3.78], [1082.40, 3.78]]   # memories side by side along the bottom edge
 DEEP = [[363.04 + 359.68 * k, 585.9] for k in range(4)]      # those of deep queues along the top edge, right of the chip's pins
@@ -45,12 +45,15 @@ drives pins at exact clock distances. A host loads programs and exchanges values
 
 ## How to test
 
-Load a compiled program over the host link and start its lane.
+`ISA.md` in the design's directory explains how to write a program. Its first example sends serial data at 115200 baud on `uo[1]`. `python asm.py uart.txt >
+uart.json` translates it, and `tools/protohost.py` loads it over SPI (`ui[0]` clock, `ui[1]` chip select, `ui[2]` data in, `uo[0]` data out) from the
+demo board and exchanges values with it. The clock is 60 MHz, and SPI may run at up to 3.75 MHz.
 
 ## External hardware
 
-An SPI host. Open-drain protocols need pull-up resistors.
+An SPI host, such as the RP2350 on the demo board, and whatever the loaded protocol talks to. Open-drain protocols need pull-up resistors.
 """)
+    manual.write(out)
 
 
 if __name__ == "__main__":

@@ -187,9 +187,9 @@ def assemble(d, text, kinds=None):
         code = lane(t, items, number)
         image += [0] * (k * BANK - len(image)) + code
         words += len(code)
-    push = [k for k, ln in enumerate(lanes) if any(i[0] == "seq" and mine.contains(i, "push") for _, i in ln)]
+    push, pull = ([k for k, ln in enumerate(lanes) if any(i[0] == "seq" and mine.contains(i, op) for _, i in ln)] for op in ("push", "pull"))
     return {"pins": {n: f"{k}{i}" for n, (k, i) in pins.items() if given or n in kinds}, "image": image, "words": words,
-            "lanes": [{"channel": k, "entry": 0} for k in range(len(lanes))], "in": 0, "out": push[0] if push else 0}
+            "lanes": [{"channel": k, "entry": 0} for k in range(len(lanes))], "in": pull[0] if pull else 0, "out": push[0] if push else 0}
 
 
 def listing(d, job):

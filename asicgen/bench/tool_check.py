@@ -50,7 +50,11 @@ async def loopback(dut):
     await Timer(20 * cosim.NS, "ns")
     spi = Spi(dut)
     chip = protohost.Chip(spi, spi)
-    text = "host in 3\nhost out 3\nlane 3\nl: pull r1\nadd r1, r1, 1\npush r1\njmp l\n"
+    generated = Path(os.environ["DESIGN"], "table.json").exists()
+    lane = 0 if generated else 3
+    text = ("lane\nl:\n(pull a) (push (add a 1))\njmp l\n" if generated else
+            "host in 3\nhost out 3\nlane 3\nl: pull r1\nadd r1, r1, 1\npush r1\njmp l\n")
+    free = int(os.environ.get("FREE", 4))
 
     def user():
         chip.load(asm.assemble(text))
@@ -58,9 +62,9 @@ async def loopback(dut):
         for v in (0, 0x1234, 0xFFFF, 0x7FFF, 41):
             chip.send(v)
             got.append(chip.receive())
-        running = chip.status(3)
-        chip.stop(3)
-        return got, running, chip.status(3)
+        running = chip.status(lane)
+        chip.stop(lane)
+        return got, running, chip.status(lane)
     got, running, stopped = await bridge(user)()
     assert got == [1, 0x1235, 0, 0x8000, 42], got
-    assert running == (1, 0, 4) and stopped == (0, 0, 4), (running, stopped)
+    assert running == (1, 0, free) and stopped == (0, 0, free), (running, stopped)

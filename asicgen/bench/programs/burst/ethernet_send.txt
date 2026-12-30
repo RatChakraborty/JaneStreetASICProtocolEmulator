@@ -1,0 +1,25 @@
+; 10BASE-T: the host gives the number of words, then the words of preamble, frame and checksum. Between two levels are 3 clocks
+(set TX 0) (let c 15)      ; a count in a register costs one clock on every chip
+frame:
+(pull n) (let t (shl n 9))
+(adv t)                   ; the host link is slower than the line, so the frame has to be in the queue first
+more:
+(pull d)
+(set TX (xor (and d 1) 1))
+nop
+rep c last
+(set TX (and d 1)) (let d (shr d 1))
+nop
+nop
+(set TX (xor (and d 1) 1))
+nop
+nop
+last:
+(set TX (and d 1)) (let d (shr d 1))
+djnz n more
+nop
+nop
+(set TX 1)                ; end of frame
+(adv 20)
+(wait TX 1) (adv 20) (set TX 0) (adv 580)
+jmp frame

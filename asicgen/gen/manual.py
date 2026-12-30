@@ -41,7 +41,7 @@ The chip has {lanes} identical lanes. Each runs its own program from its own mem
 pin changes, and the lane meets that clock exactly. A lane has 8 registers of 16 bits, can use {slots} pins, and has two queues of {fifo} values, one from the
 host and one to it. This manual and the assembler are made from `table.json`, which also defines the hardware.
 
-`python asm.py PROGRAM` prints the program as JSON for `tools/protohost.py`, and `python asm.py PROGRAM --list` shows every instruction with its address
+`python asm.py PROGRAM > program.json` writes the program for `tools/protohost.py`, whose first lines show how to load it and exchange values. And `python asm.py PROGRAM --list` shows every instruction with its address
 and its clocks.
 
 ## A program
@@ -53,7 +53,8 @@ This sends the host's values as 8N1 serial frames at 115200 baud, 521 clocks per
 
 - `pin NAME uo1` names a chip pin. Pin names are in upper case. All pin lines come before the first `lane`.
 - `lane` starts the program of the next lane, counting from lane 0. Text after `;` is a comment.
-- The host's values go to lane 0. Answers come from the first lane that has a `push`.
+- The host's values go to the first lane that has a `pull`, and answers come from the first lane that has a `push`. The host can also name
+  another lane: `chip.send(5, channel=2)`.
 - Free pins: `ui3` to `ui7` are inputs, `uo1` to `uo7` outputs, and `uio0` to `uio7` work both ways. The others belong to the host link.
 
 ## Statements

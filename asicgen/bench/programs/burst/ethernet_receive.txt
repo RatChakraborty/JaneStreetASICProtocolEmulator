@@ -1,0 +1,24 @@
+; 10BASE-T: 6 clocks per bit, timed from the first edge of a frame. The host gets the first half of every bit after the first, which
+; is the inverse of the bit. A word without an edge in some bit ends the frame and is dropped.
+(let c 15)                ; a count in a register costs one clock on every chip
+(wait RX 0)
+frame:
+(let v 1)
+(wait RX 1) (adv 2)
+word:
+rep c last
+(let d (or (in RX) (shl d 1)))
+nop
+nop
+(let y (in RX))
+(let y (xor y d))
+(let v (and v y))
+last:
+(let d (or (in RX) (shl d 1)))
+brz v end
+(push d)
+(let v 1)
+jmp word
+end:
+(wait RX 0)
+jmp frame

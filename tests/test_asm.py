@@ -83,3 +83,19 @@ def test_a_mistake_in_a_program_is_named(text, message):
     with pytest.raises(CompileError) as e:
         asm.assemble(TABLE, text, {"TX": "out"})
     assert message in str(e.value)
+
+
+DEEP = CHIP.parent / "t43_deep"
+
+
+@pytest.mark.parametrize("name,old,new", [
+    ("ethernet_send", None, None), ("ethernet_receive", None, None), ("ethernet_send", "(shl n 9)", "(shl n 5)"),
+    ("ethernet_send", "djnz n more\n", "nop\ndjnz n more\n"), ("ethernet_receive", "(wait RX 1) (adv 2)", "(wait RX 1) (adv 0)"),
+    ("ethernet_receive", "brz v end\n", "nop\n")])
+def test_deep_queues_carry_ethernet_both_ways(name, old, new):
+    """The programs pass, and the checker notices each mistake."""
+    d = json.loads((DEEP / "table.json").read_text())
+    text = asm.source(d, name)
+    job = asm.assemble(d, text.replace(old, new) if old else text, chipbench.tasks_of("burst")[name]["pins"])
+    assert not old or old in text
+    assert chipbench.run(DEEP, [name], which="burst", programs={name: job})[name]["passed"] == (not old)
