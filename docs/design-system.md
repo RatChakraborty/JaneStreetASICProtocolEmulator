@@ -430,11 +430,14 @@ cost counts area, of which the chip has plenty, and not speed. The search theref
 with 70%, and the program words with 30%, both against the chip without added instructions. The held-out families are not part of the score and are reported at the end.
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
-values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs and timing stay the same.
+values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs keep their clocks.
 A queue of 4 values cannot bridge the 1000 clocks that the host needs for one value, so data faster than the host link had to lie in program memory.
 `designs/t43_deep` is the chip from `t43` with these queues. In simulation it sends Ethernet frames that the host supplies, and it receives three 10BASE-T frames that follow
 each other at the shortest allowed distance, from senders whose clocks are off by 200 millionths. The host decodes and checks what was received
 (`asicgen/bench/burst.py`). `tests/rtl/deep_tb.v` sends a million clocks of random traffic through the queues.
+The first layout with the settings tuned for `t43` passes the routing, LVS, antenna and Tiny Tapeout checks and the start-up program on its netlist (run 52650012085).
+Its slowest path is 14.42 ns, against 13.02 ns for the tuned `t43` and 16.67 ns at the specified 60 MHz. The standard cells take 407,971 µm².
+All 22 hand-written programs pass in simulation, among them all 8 extra and 11 hidden protocols.
 
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
 
