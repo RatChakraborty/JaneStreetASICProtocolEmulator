@@ -1,22 +1,42 @@
-; 10BASE-T: the host gives the number of words, then the words of preamble, frame and checksum. Between two levels are 3 clocks
-(set TX 0) (let c 15)      ; a count in a register costs one clock on every chip
+; 10BASE-T: the host gives the number of words, then the words of preamble, frame and checksum. Between two levels are 3 clocks.
+; As in manchester_tx, every statement between two levels takes its own clock, and the labels bare1, bare2, ... keep them apart
+(set TX 0) (let c 14)
 frame:
 (pull n) (let t (shl n 9))
 (adv t)                   ; the host link is slower than the line, so the frame has to be in the queue first
-more:
 (pull d)
-(set TX (xor (and d 1) 1))
+(let x (xor d 1))
+jmp first
+more:                     ; second half of bit 15
+(set TX d)
+bare1:
+(pull d)
+bare2:
+(let x (xor d 1))
+first:                    ; first half of bit 0
+(set TX x)
 nop
 rep c last
-(set TX (and d 1)) (let d (shr d 1))
-nop
-nop
-(set TX (xor (and d 1) 1))
+(set TX d)
+bare3:
+(let d (shr d 1))
+bare4:
+(let x (xor d 1))
+bare5:
+(set TX x)
 nop
 nop
 last:
-(set TX (and d 1)) (let d (shr d 1))
+(set TX d)                ; second half of bit 14
+bare6:
+(let d (shr d 1))
+bare7:
+(let x (xor d 1))
+bare8:
+(set TX x)                ; first half of bit 15
+nop
 djnz n more
+(set TX d)                ; the last bit
 nop
 nop
 (set TX 1)                ; end of frame

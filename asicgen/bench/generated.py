@@ -22,8 +22,9 @@ BURST = {"burst": list(burst.TASKS)}                             # only for chip
 def ethernet(frame, small=()):
     """Program that sends a frame of up to 60 bytes at 10 Mb/s for every value from the host. Its data lie in program memory.
 
-    Between two levels are 3 clocks: one sets the pin and two are left to load the next word or start the next loop.
-    small lists the constants that the chip loads in one clock."""
+    Between two levels are 3 clocks: one sets the pin and two are left to load the next word or start the next loop. A pin takes bit 0 of
+    a register, and the first level of a word is known here, so no chip needs an added instruction. Labels keep the assembler from
+    joining statements that have to take a clock each. small lists the constants that the chip loads in one clock."""
     data = frame.ljust(60, b"\0")
     data += zlib.crc32(data).to_bytes(4, "little")
     runs = []
@@ -33,26 +34,30 @@ def ethernet(frame, small=()):
             runs[-1][1] += 16              # shifting leaves zeros behind, so they need no word of their own
         else:
             runs.append([w, 16])
-    out = ["""(set TX 0)
+    out = ["""(set TX 0) (let c 15) (let h 3)
 loop:
 (pull d)
 (wait TX 0)               ; true at once: the deadline is now
 rep 31 pre                ; preamble 1 0 1 0 ... 1 1
 (adv 6) (set TX 1) (adv 6) (set TX 0)
 pre:
-(adv 6) (set TX 1) (adv 3) (set TX 0) (adv 3) (set TX 1)"""]
+(adv 6) (set TX 1) (adv h) (set TX 0) (adv h) (set TX 1)"""]
     for k, (w, n) in enumerate(runs):
         out.append(f"""(let d {w}){chr(10) + "nop" if w in small else ""}
-(set TX (xor (and d 1) 1))
-rep {n - 1} b{k}
-(set TX (and d 1)) (let d (shr d 1))
-nop
-nop
-(set TX (xor (and d 1) 1))
+(set TX {1 - w % 2})
+{"nop" + chr(10) + "rep c" if n == 16 else f"rep {n - 1}"} b{k}
+(set TX d)
+s{k}:
+(let d (shr d 1))
+x{k}:
+(let x (xor d 1))
+i{k}:
+(set TX x)
 nop
 nop
 b{k}:
-(set TX (and d 1)) (let d (shr d 1))""")
+(set TX d)
+e{k}:""")
     return "\n".join(out) + """
 nop
 nop

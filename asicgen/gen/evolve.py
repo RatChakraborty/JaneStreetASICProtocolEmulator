@@ -9,7 +9,7 @@ The goal is not the design agent's. By that cost a chip without any added instru
 counts area, of which the chip has plenty, and not speed. Here the score is, in percent of the chip without added instructions,
 70% the clocks that the busiest loop of a program needs, which limit the fastest bit rate it can reach, and 30% the program words, both
 as geometric means over protocol families. The compiler cannot load bytes fast enough for 10 Mb/s Manchester code with any
-table, so that task runs the hand-written program, which tells the tables apart. Area counts little, and delay only above a limit that is known to survive layout.
+table, so that task runs the hand-written program, which needs no added instruction. Area counts little, and delay only above a limit that is known to survive layout.
 """
 import argparse
 import collections
@@ -94,17 +94,6 @@ def score(d, lane, failed, logic_ps, names=SHOWN):
     return round(out, 2)
 
 
-def by_hand(d):
-    """Words of each hand-written program, or a full memory if it does not fit."""
-    out = {}
-    for n, path in BY_HAND.items():
-        try:
-            out[n] = asm.assemble(d, path.read_text(), chipbench.tasks_of("visible")[n]["pins"])["words"]
-        except compiler.CompileError:
-            out[n] = compiler.BANK
-    return out
-
-
 def evaluate(d, names=SHOWN):
     """Synthesize the lane and run the programs on the chip."""
     os.nice(5)
@@ -125,7 +114,7 @@ def evaluate(d, names=SHOWN):
     failed = sorted([*bad, *(n for n, r in res.items() if not r["passed"])])
     now = static(d, names)
     return dict(ok=True, lane=round(s.area_um2), logic_ps=round(s.delay_ps), clocks=sum(c for c, _ in now.values()),
-                words=sum(w for _, w in now.values()), hand=by_hand(d), failed=failed, cost=score(d, s.area_um2, len(failed), s.delay_ps, names))
+                words=sum(w for _, w in now.values()), failed=failed, cost=score(d, s.area_um2, len(failed), s.delay_ps, names))
 
 
 class Area:
@@ -235,10 +224,6 @@ class Evolution:
     def draw(self, rng, seen, area):
         """The most promising of many children that were not measured before."""
         parents, best = [a["table"] for a in self.elite()], None
-        limit = {}                                     # with this many words the program has failed before, so it will again
-        for a in (a for a in self.s["archive"] if a["ok"]):
-            for n in BY_HAND.keys() & set(a["failed"]):
-                limit[n] = min(limit.get(n, compiler.BANK), a["hand"][n])
         weights = [math.exp(-k / 8) for k in range(len(parents))]
         for _ in range(DRAWS):
             pick = rng.choices(parents, weights, k=3)
@@ -246,8 +231,7 @@ class Evolution:
             if key(d) in seen:
                 continue
             try:
-                late = sum(w >= limit.get(n, compiler.BANK) for n, w in by_hand(d).items())
-                guess = score(d, area(d), late, 0) + rng.gauss(0, 0.7)
+                guess = score(d, area(d), 0, 0) + rng.gauss(0, 0.7)
             except (isa.SpecError, ValueError, KeyError):
                 continue
             best = min(best or (guess, d), (guess, d), key=lambda x: x[0])
@@ -258,7 +242,11 @@ class Evolution:
         rng = random.Random(f"{s['seed']}-{s['tried']}-{len(s['archive'])}")
         seen = {key(a["table"]) for a in s["archive"]}
         first = [d for d in {key(d): d for d in s["start"]}.values() if key(d) not in seen]
-        area, saved = None, 0
+        def learn():
+            ok = [(a["table"], a["lane"]) for a in s["archive"] if a["ok"]]
+            return Area().fit(ok[-600:]) if len(ok) >= 4 else None
+
+        area, saved = learn(), 0
         with ProcessPoolExecutor(workers, max_tasks_per_child=1) as ex:
             jobs = {}
             while True:
@@ -284,9 +272,7 @@ class Evolution:
                     if r["ok"] and (not now or r["cost"] < now[0]["cost"]):
                         log(f"{s['tried']:5} {base + (time.time() - t0) / 3600:.2f} h  cost {r['cost']}, lane {r['lane']}, {r['logic_ps']} ps, {r['clocks']} clocks, "
                             f"{r['words']} words, fails {r['failed']}", flush=True)
-                    ok = [(a["table"], a["lane"]) for a in s["archive"] if a["ok"]]
-                    if len(ok) >= 4:
-                        area = Area().fit(ok[-600:])
+                    area = learn()
                 if time.time() - saved > 60:
                     s["hours"], saved = round(base + (time.time() - t0) / 3600, 3), time.time()
                     self.save()

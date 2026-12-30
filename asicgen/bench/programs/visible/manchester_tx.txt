@@ -1,17 +1,37 @@
-; 10 Mb/s, bytes back to back. Between two levels are 3 clocks, and everything else happens in the two that are free
-(set TX 0) (pull d)
+; 10 Mb/s, bytes back to back. Between two levels are 3 clocks. One sets the pin, and everything else happens in the two that are free.
+; A pin takes bit 0 of a register, so no chip needs an added instruction for this. The labels bare1, bare2, ... keep the assembler
+; from joining statements, because every one has to take its own clock
+(set TX 0) (let c 6)
+(pull d)
 (adv 1500)                ; the host link is slower than the line, so let the FIFO fill first
-byte:
-(set TX (xor (and d 1) 1))
+(let x (xor d 1))
+jmp first
+byte:                     ; second half of bit 7
+(set TX d)
+bare1:
+(pull d)
+bare2:
+(let x (xor d 1))
+first:                    ; first half of bit 0
+(set TX x)
 nop
-rep 7 last
-(set TX (and d 1)) (let d (shr d 1))
-nop
-nop
-(set TX (xor (and d 1) 1))
+rep c last
+(set TX d)
+bare3:
+(let d (shr d 1))
+bare4:
+(let x (xor d 1))
+bare5:
+(set TX x)
 nop
 nop
 last:
-(set TX (and d 1)) (let d (shr d 1))
-(pull d)
+(set TX d)                ; second half of bit 6
+bare6:
+(let d (shr d 1))
+bare7:
+(let x (xor d 1))
+bare8:
+(set TX x)                ; first half of bit 7
+nop
 jmp byte

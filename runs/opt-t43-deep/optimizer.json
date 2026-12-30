@@ -3,7 +3,71 @@
  "batch": 6,
  "rounds": 4,
  "round": 0,
- "job": null,
+ "job": {
+  "tag": "opt-t43-deep-r0",
+  "points": {
+   "opt-t43-deep-r0-0": {
+    "clock_ns": 14.5,
+    "density": 41,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.39,
+    "repair_pct": 10,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-deep-r0-1": {
+    "clock_ns": 14.5,
+    "density": 40,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.94,
+    "repair_pct": 19,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-deep-r0-2": {
+    "clock_ns": 14.5,
+    "density": 37,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.27,
+    "repair_pct": 10,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-t43-deep-r0-3": {
+    "clock_ns": 14.5,
+    "density": 38,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.98,
+    "repair_pct": 10,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": false
+   },
+   "opt-t43-deep-r0-4": {
+    "clock_ns": 16.8,
+    "density": 40,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.79,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.03,
+    "repair_pct": 48,
+    "SYNTH_STRATEGY": "DELAY 0",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": false
+   },
+   "opt-t43-deep-r0-5": {
+    "clock_ns": 15.9,
+    "density": 37,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.7,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.3,
+    "repair_pct": 13,
+    "SYNTH_STRATEGY": "DELAY 3",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": false
+   }
+  }
+ },
  "min_hold": 0.1,
  "like": {
   "run": "opt-t43",
