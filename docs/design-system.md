@@ -440,6 +440,8 @@ programs pass on its netlist (run 52679531678). The first layout of `designs/evo
 12 paths miss their hold time by up to 0.13 ns in the fast corner, and the slowest path is 14.60 ns. In the first tuning
 batch (`runs/opt-evolved`), five of the six layouts have routing errors (7 to 270), and the clean one reaches only 16.20 ns. The two chips score almost
 the same (47.55 and 47.9 on the shown programs, 82 on the held-out ones), so tuning goes on with `designs/evolved_e643` (`runs/opt-evolved-e643`).
+With the best settings of its first batch, the full layout of `designs/evolved_e643` (run 52715225010) passes the routing, LVS, antenna, precheck and start-up checks. The slowest
+path is 13.83 ns, the hold slack 0.15 ns, the cells take 453,299 µm², and there are 16 slew warnings. All 22 hand-written programs pass on this netlist (run 52729177302).
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
 values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs keep their clocks.
