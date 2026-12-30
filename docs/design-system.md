@@ -438,7 +438,7 @@ in all against 1295 for `t43_deep`. `designs/evolved_e643` is the first run's be
 layout (run 52664508911) passes the routing, LVS and Tiny Tapeout checks with a slowest path of 13.75 ns, 453,112 µm² of standard cells and one antenna warning, and all 22 hand-written
 programs pass on its netlist (run 52679531678). The first layout of `designs/evolved` itself (run 52671529439) failed:
 12 paths miss their hold time by up to 0.13 ns in the fast corner, and the slowest path is 14.60 ns. In the first tuning
-batch (`runs/opt-evolved`), four of the five layouts that finished have routing errors (7 to 265) and the clean one reaches only 16.20 ns. The two chips score almost
+batch (`runs/opt-evolved`), five of the six layouts have routing errors (7 to 270), and the clean one reaches only 16.20 ns. The two chips score almost
 the same (47.55 and 47.9 on the shown programs, 82 on the held-out ones), so tuning goes on with `designs/evolved_e643` (`runs/opt-evolved-e643`).
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
