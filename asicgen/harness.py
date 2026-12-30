@@ -5,7 +5,9 @@ edge and again just after it, so a design clocked on the wrong edge fails. rst_n
 Every scenario runs in a fresh simulation, so uninitialized state shows up as X.
 """
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -16,7 +18,8 @@ from pathlib import Path
 ALLOWED_DOLLAR = {"$clog2", "$signed", "$unsigned", "$bits"}
 ALLOWED_TICK = {"`default_nettype"}
 MAX_RTL_BYTES = 200_000
-CAP = ["prlimit", "--as=2000000000"]  # some broken designs make the compiler or simulator use all memory
+# Some broken designs make the compiler or simulator use all memory. macOS has no such limit.
+CAP = [] if sys.platform == "darwin" else ["prlimit", "--as=2000000000"]
 
 
 @dataclass
@@ -184,7 +187,16 @@ def _run_one(contract, vvp, work, idx, name, vectors, model_cls, timeout):
     return ScenarioResult(name, True, match=1.0)
 
 
+def _need_tools():
+    """Without this, prlimit reports a missing compiler in the same way as a design that does not compile."""
+    missing = [p for p in (*CAP[:1], "iverilog", "vvp") if not shutil.which(p)]
+    if missing:
+        raise FileNotFoundError(f"{' and '.join(missing)} not found. The evaluator needs Icarus Verilog"
+                                + (" and prlimit from util-linux" if CAP else ""))
+
+
 def simulate(rtl, contract, model_cls, scenarios, timeout=10, jobs=4):
+    _need_tools()
     reason = screen(rtl)
     if reason:
         return SimResult(False, reason)

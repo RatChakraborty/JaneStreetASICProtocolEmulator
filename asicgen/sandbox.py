@@ -2,8 +2,8 @@
 
 Two layers. The parent only passes on source built from an allowlist of syntax, names and
 attributes. The child then gives up the right to open any file or socket, and limits
-memory and time, before it executes the source. This file is also the child's script, so
-it imports nothing from the package.
+memory (except on macOS) and time, before it executes the source. This file is also the
+child's script, so it imports nothing from the package.
 """
 import ast
 import json
@@ -195,7 +195,8 @@ def _child():
     def stop(*_):
         raise TimeoutError("the model is too slow or does not finish")
     signal.signal(signal.SIGALRM, stop)
-    resource.setrlimit(resource.RLIMIT_AS, (1 << 29, 1 << 29))
+    if sys.platform != "darwin":        # macOS refuses this limit
+        resource.setrlimit(resource.RLIMIT_AS, (1 << 29, 1 << 29))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_NOFILE, (0, 0))  # no new files, sockets or programs from here on
     for src in job["sources"]:

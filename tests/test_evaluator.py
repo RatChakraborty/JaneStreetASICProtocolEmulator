@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,16 @@ def test_known_good_design_scores_full_correctness(name):
     s = score.score((RTL / f"{name}.sv").read_text(), c, model, sc)
     assert s.lint and s.synth and s.correctness == 1, s.feedback
     assert s.reward > 0.7 and s.area_um2 > 0 and s.delay_ps > 0
+
+
+def test_a_missing_simulator_is_not_blamed_on_the_design(monkeypatch, tmp_path):
+    prlimit = shutil.which("prlimit")
+    if prlimit:
+        (tmp_path / "prlimit").symlink_to(prlimit)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    c, model, scenarios = contract.load("sync_fifo")
+    with pytest.raises(FileNotFoundError, match="iverilog and vvp"):
+        harness.simulate((RTL / "sync_fifo.sv").read_text(), c, model, scenarios)
 
 
 @pytest.mark.parametrize("name", MODULES)
