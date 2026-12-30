@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+from . import files
+
 ROOT = Path(__file__).resolve().parent.parent
 REPO, WORKFLOW = "RatChakraborty/JaneStreetASICProtocolEmulator", "layout-variants.yaml"
 
@@ -190,8 +192,7 @@ class Optimizer:
         self.s = json.loads(self.path.read_text()) if self.path.exists() else None
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     def start(self, design, batch=6, rounds=4, like=None, min_hold=MIN_HOLD):
         if self.s:

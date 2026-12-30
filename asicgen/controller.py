@@ -14,7 +14,7 @@ import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 
-from . import coder, contract, kaggle, score, suite
+from . import coder, contract, files, kaggle, score, suite
 from .contract import ROOT
 
 
@@ -32,8 +32,7 @@ class Run:
         self.save()
 
     def save(self):
-        self.dir.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     def spec(self, name):
         """(contract, reference model, scenarios) of a module."""
