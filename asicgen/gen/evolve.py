@@ -8,7 +8,8 @@ tables measured so far, picks the ones worth measuring. The held-out families on
 The goal is not the design agent's. By that cost a chip without any added instruction beats every table with four lanes, because it
 counts area, of which the chip has plenty, and not speed. Here the score is, in percent of the chip without added instructions,
 70% the clocks that the busiest loop of a program needs, which limit the fastest bit rate it can reach, and 30% the program words, both
-as geometric means over protocol families. Area counts little, and delay only above a limit that is known to survive layout.
+as geometric means over protocol families. The compiler cannot load bytes fast enough for 10 Mb/s Manchester code with any
+table, so that task runs the hand-written program, which tells the tables apart. Area counts little, and delay only above a limit that is known to survive layout.
 """
 import argparse
 import collections
@@ -30,11 +31,12 @@ from ..bench import chipbench
 from ..contract import ROOT
 from ..tio import mine
 from ..tio.corpus import PROGRAMS
-from . import compiler, designer, measure, search, table
+from . import asm, compiler, designer, measure, search, table
 
 SHOWN = [n for n in PROGRAMS if PROGRAMS[n]["family"] not in HELD_OUT]
 LATE = [n for n in PROGRAMS if n not in SHOWN]
 ELITE, DRAWS = 24, 60
+BY_HAND = {"manchester_tx": ROOT / "asicgen" / "bench" / "programs" / "visible" / "manchester_tx.txt"}
 PLAIN_LANE, DELAY_PS = 42804, 5900               # um^2 without added instructions; a table with 5.94 ns reached 13.5 ns after layout
 CONSTANTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 16, 20, 24, 40, 60, 75, 255]
 
@@ -97,6 +99,12 @@ def evaluate(d, names=SHOWN):
     os.nice(5)
     t = table.Table(d)
     jobs, bad = measure.programs(t, {n: [measure.settle(PROGRAMS[n]["prog"])] for n in names}, "visible")
+    for n in BY_HAND.keys() & set(names):
+        try:
+            jobs[n] = asm.assemble(d, BY_HAND[n].read_text(), chipbench.tasks_of("visible")[n]["pins"])
+            bad.pop(n, None)
+        except compiler.CompileError as e:
+            bad[n] = str(e)
     with tempfile.TemporaryDirectory() as td:
         measure.write(t, td)
         s = synth.synthesize(Path(td, "lane.sv").read_text(), "lane", measure.CLOCK_NS)
@@ -198,6 +206,8 @@ class Evolution:
             p = Path(src)
             if p.suffix == ".json":
                 tables.append(json.loads(p.read_text()))
+            elif (ROOT / "runs" / src / "evolve.json").exists():
+                tables += [a["table"] for a in Evolution(src).elite()]
             else:
                 tables += [c["table"] for c in json.loads((ROOT / "runs" / src / "designer.json").read_text())["pool"] if c["ok"]]
         tables = [dict(full(t), lanes=4, fifo=4) for t in tables]

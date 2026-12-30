@@ -428,6 +428,9 @@ evolutionary searches such as [EvolVE](https://arxiv.org/abs/2601.18067), with r
 turned out to be a poor goal with four lanes. By that cost a chip without any added instruction beats every table so far, because the
 cost counts area, of which the chip has plenty, and not speed. The search therefore scores the clocks in the busiest loop of each program, which limit its bit rate,
 with 70%, and the program words with 30%, both against the chip without added instructions. The held-out families are not part of the score and are reported at the end.
+The first run (`runs/evolve-1`, 766 tables in 1.3 hours) reached a score of 52.9, against 75.5 for `t43`. Its best chip could no longer send Manchester code at 10 Mb/s, because the
+search had given up the instruction for it. The compiler's own Manchester program fails with every table, so that instruction earned nothing, and only 12 added instructions
+fit in the instruction word. The second run (`runs/evolve-2`) starts from these tables and uses the hand-written program for that task.
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
 values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs keep their clocks.
