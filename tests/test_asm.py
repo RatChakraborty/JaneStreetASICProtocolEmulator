@@ -64,11 +64,22 @@ def test_the_manual_and_its_examples():
 
 @pytest.mark.parametrize("text,error", [
     ("(set TX 1)\n(sett TX 1)", "line 1: unknown statement .sett"), ("nop\n(let D 1)", "line 2: .let ....* needs a register"),
-    ("(wait A x)", "needs 0 or 1"), ("jmp out", "line 1: label out is defined 0 times"), ("(set TX (and d 1)", "never closed"),
-    ("djnz n a\na:", "no statement of this lane gives register n"), ("mov a b", "neither a statement"),
+    ("(wait A x)", "needs 0 or 1"), ("jmp out", "line 1: jmp out: there is no label out"), ("(set TX (and d 1)", "line 1: .* has no "),
+    ("djnz n a\na:", "line 1: djnz n a: no statement uses a register n"), ("mov a b", "neither a statement"),
     ("(repeat 4 (repeat 4 (repeat 4 (set A 1))))", "nested"), ("pin A uo0\n(set A 1)", "host link"),
     ("pin A uo1\n(set B 1)", "no pin line for B"), ("(let a b c)", "takes 2 operands"), ("(let d (in 3))", "unknown expression")])
 def test_errors_name_the_line_and_the_cause(text, error):
     from asicgen.gen import asm as core
     with pytest.raises(CompileError, match=error):
         core.assemble(TABLE, text)
+
+
+@pytest.mark.parametrize("text,message", [
+    ("(set TX 1", "has no )"), ("(set TX 1))", "without its ("), ("()", "name of an operation"),
+    ("jmp nowhere", "no label nowhere"), ("jmp", "write it as jmp name"), ("nop x", "write it as nop"), ("brz r", "write it as brz r name"),
+    ("a:\nnop\na:\njmp a", "label a is there twice"), ("a:\ndjnz n a", "no statement uses a register n"),
+    ("rep 0 a\nnop\na:", "from 1 to 255"), ("rep 256 a\nnop\na:", "from 1 to 255"), ("a:\nnop\nrep 3 a", "must come later"), ("rep 3 a\na:", "must come later")])
+def test_a_mistake_in_a_program_is_named(text, message):
+    with pytest.raises(CompileError) as e:
+        asm.assemble(TABLE, text, {"TX": "out"})
+    assert message in str(e.value)

@@ -10,7 +10,7 @@ import argparse
 import json
 import re
 
-from . import chip, hostlink, isa, kaggle
+from . import chip, files, hostlink, isa, kaggle
 from .contract import ROOT
 from .tio import mine
 from .tio.corpus import PROGRAMS
@@ -174,8 +174,7 @@ class Architect:
         self.save()
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     # ---- stage prompts and grading
 
@@ -378,6 +377,8 @@ def main():
     ap.add_argument("--model", default=kaggle.CODER_32B)
     a = ap.parse_args()
     arch = Architect(a.run)
+    if a.action != "start" and not arch.s:
+        ap.error(f"there is no run named {a.run}")
     if a.action == "start":
         arch.start(a.model, samples=a.samples, rounds=a.rounds)
     if a.action == "recheck":

@@ -1,3 +1,7 @@
+import http.client
+import io
+import urllib.error
+
 import pytest
 
 from asicgen import kaggle
@@ -6,7 +10,7 @@ from asicgen import kaggle
 def _answers(*queue):
     queue = list(queue)
 
-    def reply(*_):
+    def reply(*_, **__):
         a = queue.pop(0)
         if isinstance(a, Exception):
             raise a
@@ -94,3 +98,43 @@ def test_a_ref_can_name_a_version(monkeypatch):
     assert kaggle._name("a@v9") == dict(userName="me", kernelSlug="a", versionLabel="v9")
     assert kaggle._name("a") == dict(userName="me", kernelSlug="a")
     kaggle.owner.cache_clear()
+
+
+class Answer:
+    """An HTTP response whose body is data, or that breaks while it is read."""
+
+    def __init__(self, data):
+        self.data = data
+
+    def read(self, *_):
+        if isinstance(self.data, Exception):
+            raise self.data
+        return self.data
+
+
+BROKEN = [http.client.IncompleteRead(b"{"), http.client.RemoteDisconnected("closed"), b"<html>502</html>", b"", b"\xff\xfe\xfd"]
+
+
+@pytest.mark.parametrize("data", BROKEN, ids=lambda d: type(d).__name__ + str(d)[:12])
+def test_wait_asks_again_after_a_broken_answer(monkeypatch, tmp_path, data):
+    """Both for the state of the job and for the file with its replies."""
+    monkeypatch.setenv("KAGGLE_OWNER", "me")
+    kaggle.owner.cache_clear()
+    monkeypatch.setattr(kaggle, "GATES", tmp_path)
+    monkeypatch.setattr(kaggle, "SPACING_S", 0)
+    monkeypatch.setattr(kaggle.time, "sleep", lambda s: None)
+    done, files = Answer(b'{"status": "COMPLETE"}'), Answer(b'{"files": [{"fileName": "replies.json", "url": "u"}]}')
+    monkeypatch.setattr(kaggle.urllib.request, "urlopen", _answers(Answer(data), done, files, Answer(data), files, Answer(b'{"job": "j"}')))
+    assert kaggle.wait("r", "j", poll_s=0) == {"job": "j"}
+    kaggle.owner.cache_clear()
+
+
+@pytest.mark.parametrize("header,pause", [("7", 12), ("Mon, 28 Dec 2026 12:00:00 GMT", kaggle.REFUSED_S + 5), (None, kaggle.REFUSED_S + 5)])
+def test_a_refusal_is_understood_with_any_retry_header(monkeypatch, header, pause):
+    turns = []
+    monkeypatch.setattr(kaggle, "_turn", lambda kind, pause=0.0, wait=True: turns.append(pause))
+    refused = urllib.error.HTTPError("u", 429, "no", {"Retry-After": header} if header else {}, io.BytesIO(b"slow down"))
+    monkeypatch.setattr(kaggle.urllib.request, "urlopen", _answers(refused))
+    with pytest.raises(kaggle.RateLimited):
+        kaggle._call("GetKernelSessionStatus")
+    assert turns == [0.0, pause]

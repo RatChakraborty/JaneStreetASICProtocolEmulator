@@ -38,3 +38,9 @@ def test_checkers_reject_broken_programs(name, a, b):
     except ProtocolError:
         ok = False
     assert not ok
+
+
+@pytest.mark.parametrize("text", ["(set TX 1", "(set TX 1))", "(", "()", "((set TX 1))", ")"])
+def test_unbalanced_parentheses_are_refused(text):
+    with pytest.raises(ValueError):
+        parse(text)

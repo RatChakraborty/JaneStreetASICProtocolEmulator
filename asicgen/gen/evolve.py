@@ -24,7 +24,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
-from .. import isa, synth
+from .. import files, isa, synth
 from ..architect import HELD_OUT
 from ..bench import chipbench
 from ..contract import ROOT
@@ -187,11 +187,8 @@ class Evolution:
         self.s = json.loads(self.path.read_text()) if self.path.exists() else None
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
         rows = ",\n".join(json.dumps(a) for a in self.s["archive"])
-        tmp.write_text(json.dumps({k: v for k, v in self.s.items() if k != "archive"})[:-1] + f', "archive": [\n{rows}\n]}}\n')
-        os.replace(tmp, self.path)
+        files.replace(self.path, json.dumps({k: v for k, v in self.s.items() if k != "archive"})[:-1] + f', "archive": [\n{rows}\n]}}\n')
 
     def start(self, sources, seed=0):
         if self.s:

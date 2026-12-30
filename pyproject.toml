@@ -5,7 +5,7 @@ description = "Agents and evaluator for designing a protocol emulator ASIC"
 requires-python = ">=3.11"
 dependencies = ["yowasp-yosys>=0.72", "kaggle>=2.0"]
 [project.optional-dependencies]
-test = ["pytest", "pytest-xdist"]
+test = ["pytest", "pytest-xdist", "cocotb>=2.1", "numpy>=2"]
 bench = ["cocotb>=2.1"]
 layout = ["numpy>=2"]
 [build-system]

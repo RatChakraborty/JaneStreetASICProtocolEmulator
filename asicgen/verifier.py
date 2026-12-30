@@ -17,7 +17,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 
 from . import contract as contracts
-from . import harness, kaggle, sandbox, validate
+from . import files, harness, kaggle, sandbox, validate
 from . import suite as suites
 from .contract import ROOT
 
@@ -301,8 +301,7 @@ class Verifier:
         self.save()
 
     def save(self):
-        self.dir.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     # ---- grading
 
@@ -541,6 +540,8 @@ def main():
     ap.add_argument("--model", default=kaggle.CODER_32B)
     a = ap.parse_args()
     v = Verifier(a.run)
+    if a.action != "start" and not v.s:
+        ap.error(f"there is no run named {a.run}")
     if a.action == "start":
         ds = [json.loads((ROOT / "contracts" / n / "contract.json").read_text()) for n in a.modules]
         if a.architect:

@@ -14,7 +14,7 @@ import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 
-from . import coder, contract, kaggle, score, suite
+from . import coder, contract, files, kaggle, score, suite
 from .contract import ROOT
 
 
@@ -32,8 +32,7 @@ class Run:
         self.save()
 
     def save(self):
-        self.dir.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     def spec(self, name):
         """(contract, reference model, scenarios) of a module."""
@@ -142,6 +141,14 @@ def main():
     ap.add_argument("--adapter", help="release that holds a LoRA adapter for the model")
     a = ap.parse_args()
     run = Run(a.run)
+    if a.action != "start" and not run.s:
+        ap.error(f"there is no run named {a.run}")
+    if a.action == "start" and not a.modules:
+        ap.error("start needs --modules")
+    if a.action == "start":               # before anything is saved, so that the same name can start again
+        files = [f"runs/{a.suites}/suites/{m}.json" if a.suites else f"contracts/{m}/contract.json" for m in a.modules]
+        if missing := [f for f in files if not (ROOT / f).exists()]:
+            ap.error(f"there is no {' and no '.join(missing)}")
     if a.action == "start":
         run.start(a.modules, a.model, a.samples, a.rounds, suites=a.suites,
                   adapter=kaggle.release_adapter(a.adapter) if a.adapter else None)

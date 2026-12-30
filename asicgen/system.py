@@ -59,7 +59,7 @@ class Layouts(optimizer.Actions):
         if not mine or mine[-1]["status"] != "completed":      # the oldest one since then is the one that this run started
             return None
         jobs = {j["name"]: j for j in json.loads(self.gh(f"repos/{optimizer.REPO}/actions/runs/{mine[-1]['id']}/jobs"))["jobs"]}
-        log = self.gh(f"repos/{optimizer.REPO}/actions/jobs/{jobs['gds']['id']}/logs") if "gds" in jobs else ""
+        log = self.log(jobs["gds"]) if "gds" in jobs else ""
         return dict(run=mine[-1]["id"], metrics=optimizer.metrics(log), checks={n: j["conclusion"] for n, j in jobs.items()})
 
 
@@ -195,6 +195,8 @@ def main():
     ap.add_argument("--finalists", type=int, default=1, help="chips to improve and lay out")
     a = ap.parse_args()
     s = System(a.run)
+    if a.action != "start" and not s.s:
+        ap.error(f"there is no run named {a.run}")
     if a.action == "start":
         s.start(a.designer, a.model, a.finalists)
     if a.action == "show":

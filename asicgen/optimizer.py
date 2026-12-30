@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+from . import files
+
 ROOT = Path(__file__).resolve().parent.parent
 REPO, WORKFLOW = "RatChakraborty/JaneStreetASICProtocolEmulator", "layout-variants.yaml"
 
@@ -37,6 +39,11 @@ DEFAULT = {"clock_ns": 16.6, "density": 42, "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0
            "repair_pct": 20, "SYNTH_STRATEGY": "DELAY 1", "after_routing": False, "PL_TIMING_DRIVEN": False}
 FAILED = 5.0                               # ns added to the worst cost so far when a build gives no numbers
 MIN_HOLD = 0.05                            # ns
+TRIES, PAUSE_S = 5, 60                     # for a question to GitHub that fails, while a build runs for hours
+
+
+class Missing(RuntimeError):
+    """GitHub does not have it, so asking again is of no use."""
 
 
 def changes(p):
@@ -157,10 +164,35 @@ class Actions:
     """Builds on GitHub Actions, started with the variants as input and found again by their tag."""
 
     def gh(self, *args, stdin=None):
-        r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, input=stdin, timeout=180)
-        if r.returncode:
-            raise RuntimeError(f"gh api {args[0]}: {(r.stderr or r.stdout)[-500:]}")
-        return r.stdout
+        """The answer of one request. Reading is repeated after a network or server error, but nothing is started twice."""
+        tries = TRIES if stdin is None else 1
+        for k in range(tries):
+            try:
+                r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, input=stdin, timeout=180)
+                if not r.returncode:
+                    return r.stdout
+                why = (r.stderr or r.stdout)[-500:]
+            except subprocess.TimeoutExpired:
+                why = "no answer in 180 s"
+            if re.search(r"HTTP 4(04|10)", why):
+                raise Missing(f"gh api {args[0]}: {why}")
+            if re.search(r"HTTP 4(?!08|29)\d\d|--allow-escape-sequences", why):     # the same request fails again
+                break
+            if k < tries - 1:
+                time.sleep(PAUSE_S)
+        raise RuntimeError(f"gh api {args[0]}: {why}")
+
+    def log(self, job):
+        """A job's log, or nothing for one that never ran, as after a cancelled run."""
+        path = f"repos/{REPO}/actions/jobs/{job['id']}/logs"
+        try:
+            return self.gh(path)
+        except Missing:
+            return ""
+        except RuntimeError as e:
+            if "--allow-escape-sequences" not in str(e):
+                raise
+            return self.gh(path, "--allow-escape-sequences")     # newer versions of gh want this for colours, older ones do not know it
 
     def submit(self, tag, design, variants):
         ref = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
@@ -178,7 +210,7 @@ class Actions:
             r = self.run(tag)
             if r and r["status"] == "completed":
                 jobs = json.loads(self.gh(f"repos/{REPO}/actions/runs/{r['id']}/jobs?per_page=100"))["jobs"]
-                return {j["name"].removeprefix("gds "): self.gh(f"repos/{REPO}/actions/jobs/{j['id']}/logs")
+                return {j["name"].removeprefix("gds "): self.log(j)
                         for j in jobs if j["name"].startswith("gds ") and j["conclusion"] != "skipped"}
             time.sleep(poll_s)
         raise TimeoutError(f"{tag} still running")
@@ -190,8 +222,7 @@ class Optimizer:
         self.s = json.loads(self.path.read_text()) if self.path.exists() else None
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     def start(self, design, batch=6, rounds=4, like=None, min_hold=MIN_HOLD):
         if self.s:
@@ -267,6 +298,8 @@ def main():
     ap.add_argument("--min-hold", type=float, default=MIN_HOLD, help="ns; less than this costs 5 ns per ns")
     a = ap.parse_args()
     o = Optimizer(a.run)
+    if a.cmd != "start" and not o.s:
+        ap.error(f"there is no run named {a.run}")
     if a.cmd == "start":
         o.start(a.design, a.batch, a.rounds, a.like, a.min_hold)
     elif a.cmd == "learn":

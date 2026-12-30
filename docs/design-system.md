@@ -400,7 +400,7 @@ the six builds in the last batch lie between 13.16 and 13.28 ns.
 
 **The extra protocols on the generated chips.** The eight protocols that were added for `four_lane` also have programs for the generated chips
 (`asicgen/bench/programs`). I wrote them by hand, after the chips were finished and with the checkers at hand, so they show what the hardware can do and say nothing
-about the agents or the compiler. `asicgen/bench/asm.py` adds jumps, labels and loops counted in clocks to the compiler's language.
+about the agents or the compiler. `asicgen/gen/asm.py` adds jumps, labels and loops counted in clocks to the compiler's language.
 
 | | Extra protocols | Manchester stream, by hand |
 |---|---|---|

@@ -22,7 +22,7 @@ from . import table
 from .compiler import BANK, CompileError, Lane, leaves, link, place
 
 BASE = {"ui": 0, "uo": 8, "uio": 16}
-OPERANDS = {"jmp": 1, "nop": 0, "halt": 0, "brz": 2, "djnz": 2, "rep": 2}
+OPERANDS = {"jmp": ["name"], "brz": ["r", "name"], "djnz": ["r", "name"], "rep": ["N", "name"], "nop": [], "halt": []}
 FORMS = {"set": "pe", "oe": "pe", "let": "re", "adv": "e", "wait": "pk", "pull": "r", "push": "e"}
 
 
@@ -79,7 +79,7 @@ def items_of(text, first):
                 check(prog)
             except (IndexError, TypeError, KeyError):
                 raise CompileError(f"line {at}: a statement is not complete") from None
-            except CompileError as e:
+            except ValueError as e:
                 raise CompileError(f"line {at}: {e}") from None
             out.append((at, prog))
             block.clear()
@@ -90,19 +90,19 @@ def items_of(text, first):
         label, words = re.fullmatch(r"(\w+):", x), x.split()
         if depth == 0 and (label or words[0] in OPERANDS):
             close()
-            if not label and len(words) - 1 != OPERANDS[words[0]]:
-                raise CompileError(f"line {no}: {words[0]} takes {OPERANDS[words[0]]} operands")
+            if not label and len(words) - 1 != len(OPERANDS[words[0]]):
+                raise CompileError(f"line {no}: {x}: write it as {' '.join([words[0], *OPERANDS[words[0]]])}")
             out.append((no, ("label", label[1]) if label else tuple(words)))
             continue
         if depth == 0 and x[0] != "(":
             raise CompileError(f"line {no}: {x!r} is neither a statement in parentheses, a label nor a control line")
         depth += x.count("(") - x.count(")")
         if depth < 0:
-            raise CompileError(f"line {no}: one ) too many")
+            raise CompileError(f"line {no}: a ) without its (")
         at = at if block else no
         block.append(x)
     if depth:
-        raise CompileError(f"line {at}: a ( is never closed")
+        raise CompileError(f"line {at}: a statement that starts here has no )")
     close()
     return out
 
@@ -118,12 +118,21 @@ def lane(t, items, pin_of):
         raise CompileError(f"line {items[0][0]}: {len(ln.pins)} pins, but a lane has {t.d['pin_slots']}")
     ctl, labels = t.control, [i[1] for _, i in items if i[0] == "label"]
     code = [ctl["misc"] << 11 | table.MISC["map"] << 9 | s << 5 | pin_of[p] for p, s in ln.pins.items()]
-    for no, i in items:
+    for k, (no, i) in enumerate(items):
         try:
-            if i[0] in ("jmp", "brz", "djnz", "rep") and labels.count(i[-1]) != 1:
-                raise CompileError(f"label {i[-1]} is defined {labels.count(i[-1])} times")
-            if i[0] in ("brz", "djnz") and i[1] not in ln.regs:
-                raise CompileError(f"no statement of this lane gives register {i[1]} a value")
+            line = " ".join(map(str, i)) if i[0] in OPERANDS else ""
+            if i[0] == "label" and labels.count(i[1]) > 1:
+                raise CompileError(f"label {i[1]} is there twice")
+            if i[0] in ("jmp", "brz", "djnz", "rep") and i[-1] not in labels:
+                raise CompileError(f"{line}: there is no label {i[-1]}")
+            if i[0] in ("brz", "djnz", "rep") and not i[1].isdecimal() and i[1] not in ln.regs:
+                raise CompileError(f"{line}: no statement uses a register {i[1]}")
+            if i[0] == "rep":
+                if i[1].isdecimal() and not 1 <= int(i[1]) <= 255:
+                    raise CompileError(f"{line}: the count must be from 1 to 255")
+                body = [x for _, x in items[k + 1:]]
+                if ("label", i[2]) not in body or all(x[0] == "label" for x in body[:body.index(("label", i[2]))]):
+                    raise CompileError(f"{line}: the label must come later, with something to repeat before it")
             if i[0] == "seq":
                 code += ln.body(i)
             elif i[0] == "label":
@@ -131,9 +140,7 @@ def lane(t, items, pin_of):
             elif i[0] in ("jmp", "nop", "halt"):
                 code.append(ln.misc(i[0], *i[1:]))
             elif i[0] == "rep":
-                e = ("k", int(i[1])) if i[1].isdigit() else ("r", i[1])
-                if e[0] == "r" and i[1] not in ln.regs or e[0] == "k" and not 0 <= e[1] <= 255:
-                    raise CompileError("rep takes a number up to 255 or a register")
+                e = ("k", int(i[1])) if i[1].isdecimal() else ("r", i[1])
                 f, long, _, _ = ln.value(e, 0)
                 code += [("rep", ctl["rep"] << 11 | f << 7, i[2], int(long is not None)), *([] if long is None else [long])]
             else:

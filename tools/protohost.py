@@ -11,6 +11,14 @@ SCK must be at most 1/16 of the chip's clock, 3.75 MHz at 60 MHz.
 import time
 
 WRITE, START, STOP, PUSH, POP, STATUS = 1, 2, 3, 4, 5, 6
+MEMORY = 1024                                       # words of program memory in the chip
+
+
+def _words(values, what):
+    """The link carries 16 bits per value and would cut off the rest."""
+    for v in values:
+        if not isinstance(v, int) or not 0 <= v <= 0xFFFF:
+            raise ValueError("%s %r is not a number from 0 to 65535" % (what, v))
 
 
 class Chip:
@@ -25,16 +33,21 @@ class Chip:
         data += bytes(2 * read)
         back = bytearray(len(data))
         self.cs.value(0)
-        self.spi.write_readinto(data, back)
-        self.cs.value(1)
+        try:
+            self.spi.write_readinto(data, back)
+        finally:
+            self.cs.value(1)                        # or the chip would take the next command for more data
         back = back[len(data) - 2 * read:]
         return [back[i] << 8 | back[i + 1] for i in range(0, 2 * read, 2)]
 
     def load(self, program, lanes=4):
         """Stop all lanes, write a program image from the assembler and start its lanes."""
+        image = program["image"]
+        if len(image) > MEMORY:
+            raise ValueError("the image has %d words, but the chip holds %d" % (len(image), MEMORY))
+        _words(image, "image word")
         for k in range(lanes):
             self._frame(STOP, k)
-        image = program["image"]
         for a in range(0, len(image), 64):
             self._frame(WRITE, 0, [a] + image[a:a + 64])
         self.into, self.out = program["in"], program["out"]
@@ -49,6 +62,7 @@ class Chip:
     def send(self, *values, channel=None, timeout_ms=1000):
         ch = self.into if channel is None else channel
         values = list(values)
+        _words(values, "value")
         for _ in range(timeout_ms + 1):
             free = self.status(ch)[2]
             if free:

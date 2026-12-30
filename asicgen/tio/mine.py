@@ -20,7 +20,7 @@ import math
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import synth
+from .. import files, synth
 from ..contract import ROOT
 from .corpus import PROGRAMS, execute
 from .lang import LEAVES, OPS
@@ -417,8 +417,7 @@ class AreaModel:
                     self.db[s] = r.area_um2
         finally:
             if todo:
-                self.path.parent.mkdir(exist_ok=True)
-                self.path.write_text(json.dumps(self.db))
+                files.replace(self.path, json.dumps(self.db))      # other processes read this cache too
 
     def prepare(self, pats):
         self._areas([*PARTS.values(), *(datapath(p)[0] for p in pats if p != FAST_LOOPS)])

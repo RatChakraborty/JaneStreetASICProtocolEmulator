@@ -72,6 +72,18 @@ def test_worker_script_is_valid_after_substitution():
     assert json.loads(lit.value) == json.loads(job)
 
 
+@pytest.mark.parametrize("quotes", range(1, 8))
+def test_worker_script_carries_any_quotes(quotes):
+    """A reference model may hold a docstring in single quotes, and the verifier's repair prompt repeats it."""
+    import ast
+    import json
+    q = "'" * quotes
+    job = dict(requests=[kaggle.request("x", [{"role": "user", "content": f"def f():\n    {q}it's \\ a \"doc\"{q}\n"}])])
+    src = kaggle._script(kaggle.WORKER, job)
+    lit = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Constant) and "requests" in str(n.value))
+    assert json.loads(lit.value) == job
+
+
 def test_tuned_run_uses_the_adapter_and_its_training_prompt(tmp_path):
     from asicgen.train import data
     f, a = Fake([fence(BAD)], [fence(GOOD)]), {"url": "https://x", "sha256": {}}

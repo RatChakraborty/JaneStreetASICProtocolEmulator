@@ -52,7 +52,7 @@ def parse(d):
             raise ValueError(f"bad identifier {n!r}")
     if len(set(names)) != len(names):
         raise ValueError("duplicate port")
-    if any(p.dir not in ("input", "output") or p.width < 1 for p in ports):
+    if any(p.dir not in ("input", "output") or type(p.width) is not int or p.width < 1 for p in ports):
         raise ValueError("bad port direction or width")
     if not {"clk", "rst_n"} <= set(names):
         raise ValueError("contracts need clk and rst_n")

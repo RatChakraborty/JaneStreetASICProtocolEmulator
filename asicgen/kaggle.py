@@ -3,6 +3,7 @@ import base64
 import fcntl
 import functools
 import hashlib
+import http.client
 import json
 import lzma
 import os
@@ -34,6 +35,9 @@ SPACING_S, REFUSED_S = 25, 150
 LIMITED_S = 300                         # pause before a refused output is asked for again
 BLIND_S = 2400                          # ask for the output anyway after this long without a state
 PUSH_SPACING_S = 240                    # waiting runs only find out that no GPU is free
+
+# No connection, an answer that ends too early, and an answer that is not JSON. All of them may be gone at the next try.
+BROKEN = (OSError, http.client.HTTPException, ValueError)
 
 
 def request(id, messages, n=1, temperature=0.8, max_tokens=2500):
@@ -86,6 +90,11 @@ def _cli(*args, timeout=180):
     return r.stdout
 
 
+def _seconds(retry_after):
+    """The pause that Kaggle names. The header may also hold a date, or be missing."""
+    return int(retry_after) if (retry_after or "").isdecimal() else REFUSED_S
+
+
 def _call(method, **body):
     """One request to Kaggle's kernel service. The command line tool repeats refused requests up to ten times, which keeps
     the limit in force, so everything that is polled goes out here, once."""
@@ -98,10 +107,10 @@ def _call(method, **body):
     except urllib.error.HTTPError as e:
         if e.code == 429:
             print(f"{time.strftime('%X')} kaggle {method}: 429, retry after {e.headers.get('Retry-After')}, {e.read()[:300]}", file=sys.stderr, flush=True)
-            _turn(method, pause=int(e.headers.get("Retry-After") or REFUSED_S) + 5)
+            _turn(method, pause=_seconds(e.headers.get("Retry-After")) + 5)
             raise RateLimited(f"kaggle {method}: 429") from e
         raise RuntimeError(f"kaggle {method}: {e.code} {e.read()[-500:]}") from e
-    except OSError as e:
+    except BROKEN as e:
         raise RuntimeError(f"kaggle {method}: {e!r}") from e
 
 
@@ -176,10 +185,8 @@ def _packed(worker, job):
 
 
 def _script(worker, job):
-    job = json.dumps(job)
-    if "'''" in job:
-        raise ValueError("prompt contains a triple quote")
-    return worker.read_text().replace("__JOB__", job)
+    """A worker script with its job as JSON between triple single quotes, so no two of them may follow each other in it."""
+    return worker.read_text().replace("__JOB__", json.dumps(job).replace("''", r"'\u0027"))
 
 
 def _push(script, kernel, limit_s, models, kernels=()):
@@ -222,7 +229,7 @@ def _replies(ref, job_id):
         raise NotReady("job wrote no replies\n" + log)
     try:
         d = json.load(urllib.request.urlopen(url, timeout=300))
-    except OSError as e:
+    except BROKEN as e:
         raise RuntimeError(f"replies of {ref}: {e!r}") from e
     if d["job"] != job_id:
         raise NotReady(f"output is from job {d['job']}, not {job_id}")

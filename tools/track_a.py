@@ -4,6 +4,7 @@ Each stage is the agent that the project uses anyway, in a run of its own beside
 import json
 from pathlib import Path
 
+from asicgen import files
 from asicgen.architect import Architect
 from asicgen.contract import ROOT
 from asicgen.controller import Run
@@ -19,8 +20,7 @@ class TrackA:
         self.s = json.loads(self.path.read_text()) if self.path.exists() else None
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.s, indent=1) + "\n")
+        files.replace(self.path, json.dumps(self.s, indent=1) + "\n")
 
     def part(self, which):
         return {"arch": Architect, "verify": Verifier, "code": Run}[which](f"{self.name}-{which}", root=self.root, **self.more)
