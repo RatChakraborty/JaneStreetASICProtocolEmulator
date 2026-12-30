@@ -440,7 +440,7 @@ each other at the shortest allowed distance, from senders whose clocks are off b
 (`asicgen/bench/burst.py`). `tests/rtl/deep_tb.v` sends a million clocks of random traffic through the queues.
 The first layout with the settings tuned for `t43` passes the routing, LVS, antenna and Tiny Tapeout checks and the start-up program on its netlist (run 52650012085).
 Its slowest path is 14.42 ns, against 13.02 ns for the tuned `t43` and 16.67 ns at the specified 60 MHz. The standard cells take 407,971 µm².
-All 22 hand-written programs pass in simulation, among them all 8 extra and 11 hidden protocols.
+All 22 hand-written programs pass in simulation and on this netlist (run 52659496581), among them all 8 extra and 11 hidden protocols.
 
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
 
