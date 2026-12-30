@@ -1,0 +1,6 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+(set TX 1) (adv 600) (loop (pull i) (set TX 0) (adv 43750) (set TX 1) (adv 4000)
+  (let d 85) (set TX 0) (adv 3125) (repeat 8 (set TX (and d 1)) (let d (shr d 1)) (adv 3125)) (set TX 1) (adv 3125)
+  (let p (xor (xor i (shr i 1)) (xor (shr i 2) (shr i 4))))
+  (let q (xor (xor (shr i 1) (shr i 3)) (xor (shr i 4) (shr i 5))))
+  (let d (or i (or (shl (and p 1) 6) (shl (and (xor q 1) 1) 7)))) (set TX 0) (adv 3125) (repeat 8 (set TX (and d 1)) (let d (shr d 1)) (adv 3125)) (set TX 1) (adv 3125) (adv 1000))

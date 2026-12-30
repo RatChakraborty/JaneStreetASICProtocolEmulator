@@ -399,8 +399,8 @@ and passes routing, precheck and the 14 programs on the final netlist, with 15 s
 the six builds in the last batch lie between 13.16 and 13.28 ns.
 
 **The extra protocols on the generated chips.** The eight protocols that were added for `four_lane` also have programs for the generated chips
-(`asicgen/gen/extra`). I wrote them by hand, after the chips were finished and with the checkers at hand, so they show what the hardware can do and say nothing
-about the agents or the compiler. `asicgen/gen/asm.py` adds jumps, labels and loops counted in clocks to the compiler's language.
+(`asicgen/bench/programs`). I wrote them by hand, after the chips were finished and with the checkers at hand, so they show what the hardware can do and say nothing
+about the agents or the compiler. `asicgen/bench/asm.py` adds jumps, labels and loops counted in clocks to the compiler's language.
 
 | | Extra protocols | Manchester stream, by hand |
 |---|---|---|
@@ -413,6 +413,12 @@ about the agents or the compiler. `asicgen/gen/asm.py` adds jumps, labels and lo
 byte and starts the next loop between two levels, which takes too long there. By hand both fit in the free clocks, and `t43` streams 10 Mb/s from
 the host and sends whole Ethernet frames. The score of 14 of 15 programs stays, because it counts what the compiler writes. On `t43` the SPI modes 1 to 3 run at 6 MHz,
 against 7.5 MHz on `four_lane`. The nine programs also pass with the foundry's memory model and on the final netlist of the tuned chip.
+
+**The hidden protocols on `t43`.** This ran after the design agent had finished, so it steered no table. All 11 pass. The compiler turns the reference
+solutions into working programs for 8 of them. Three needed programs by hand. The display bus has 10 pins and a lane drives 8, so two lanes share it. The
+quadrature decoder needs a second lane that remembers directions while the host is slow. The flash reader only needed longer clock phases. The same programs
+also give 11 of 11 on `generated_c1` and `generated_c3`, so this set does not tell the generated chips apart. All programs were written by the author of the
+tasks, as on Track B. Whether an independent programmer can use the chip is still open.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),

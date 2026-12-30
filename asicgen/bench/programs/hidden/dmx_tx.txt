@@ -1,0 +1,3 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+(set TX 1) (adv 600) (pull d) (set TX 0) (adv 6300) (set TX 1) (adv 900) (set TX 0) (adv 240) (repeat 8 (set TX (and d 1)) (let d (shr d 1)) (adv 240)) (set TX 1) (adv 480)
+  (loop (pull d) (set TX 0) (adv 240) (repeat 8 (set TX (and d 1)) (let d (shr d 1)) (adv 240)) (set TX 1) (adv 480))

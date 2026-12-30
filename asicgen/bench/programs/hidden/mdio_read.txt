@@ -1,0 +1,4 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+(set MDC 0) (adv 600) (pull d) (let d (shl d 2)) (repeat 32 (oe MDIO 0) (adv 12) (set MDC 1) (adv 12) (set MDC 0))
+  (repeat 14 (oe MDIO (xor (shr d 15) 1)) (let d (shl d 1)) (adv 12) (set MDC 1) (adv 12) (set MDC 0)) (oe MDIO 0) (adv 12) (set MDC 1) (adv 12) (set MDC 0) (adv 12) (set MDC 1) (adv 12) (set MDC 0) (let q 0)
+  (repeat 16 (adv 12) (let q (or (shl q 1) (in MDIO))) (set MDC 1) (adv 12) (set MDC 0)) (push q)

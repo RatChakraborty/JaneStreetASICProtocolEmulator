@@ -1,0 +1,5 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+(adv 600) (loop (pull d) (oe DATA 1) (adv 62000) (oe DATA 0) (wait DATA 1) (wait DATA 0)
+  (wait DATA 1) (wait DATA 0)
+  (repeat 5 (let q 0) (repeat 8 (wait DATA 1) (adv 2700) (let q (or (shl q 1) (in DATA))) (wait DATA 0))
+  (push q)))

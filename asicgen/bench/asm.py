@@ -1,4 +1,4 @@
-"""Hand-written programs for a generated chip: python -m asicgen.gen.asm DESIGN_DIR [TASK ...] [--macro]
+"""Hand-written programs for a generated chip: python -m asicgen.bench.asm DESIGN_DIR [TASK ...] [--macro]
 
 The language is that of the compiler, plus what it cannot express. One item per line, comments start with ";":
     (set TX 1) (adv 3)     statements, covered with the fewest words as the compiler does; consecutive lines count as one list
@@ -16,13 +16,14 @@ import sys
 import zlib
 from pathlib import Path
 
-from ..bench import chipbench, extra
 from ..tio import mine
 from ..tio.lang import parse
-from . import table
-from .compiler import BANK, CompileError, Lane, leaves, link, place
+from . import chipbench, extra, hidden
+from ..gen import table
+from ..gen.compiler import BANK, CompileError, Lane, leaves, link, place
 
-HERE = Path(__file__).parent / "extra"
+HERE = Path(__file__).parent / "programs"
+SETS = {"extra": list(extra.TASKS), "visible": ["manchester_tx"], "hidden": list(hidden.TASKS)}
 CONTROL = re.compile(r"(jmp|brz|djnz|rep|nop|halt)\b(.*)")
 
 
@@ -66,7 +67,10 @@ def lane(t, text, pin_of):
 
 def assemble(d, text, kinds):
     """The job for a chip with the design table d, as compiler.compile gives it."""
-    t, pins, image, progs, words = table.Table(d), place(kinds), [], [], 0
+    t, image, progs, words = table.Table(d), [], [], 0
+    # Pins that the protocol does not have connect lanes to each other, over pins of the chip that are otherwise free.
+    links = [p for p in dict.fromkeys(re.findall(r"\b[A-Z][A-Z0-9]*\b", " ".join(lines(re.sub(r"(?m)^lane\b.*", "", text))))) if p not in kinds]
+    pins = place({**kinds, **dict.fromkeys(links, "out")})
     number = {n: {"ui": 0, "uo": 8, "uio": 16}[k] + i for n, (k, i) in pins.items()}
     parts = [p for p in re.split(r"(?m)^lane\b.*$", text) if lines(p)]
     if len(parts) > t.lanes:
@@ -76,7 +80,7 @@ def assemble(d, text, kinds):
         image += [0] * (k * BANK - len(image)) + code
         progs.append(prog)
         words += len(code)
-    return {"pins": {n: f"{k}{i}" for n, (k, i) in pins.items()}, "image": image, "words": words,
+    return {"pins": {n: f"{k}{i}" for n, (k, i) in pins.items() if n in kinds}, "image": image, "words": words,
             "lanes": [{"channel": k, "entry": 0} for k in range(len(parts))], "in": 0,
             "out": next((k for k, p in enumerate(progs) if mine.contains(p, "push")), 0)}
 
@@ -138,14 +142,14 @@ jmp loop
 def source(d, name):
     if name == "ethernet_tx":
         return ethernet(extra.ARP, table.Table(d).small)
-    return (HERE / f"{name}.txt").read_text()
+    return next(HERE.glob(f"*/{name}.txt")).read_text()
 
 
 def programs(d, names=()):
     """({set of checkers: {task: job}}, {task: why it does not fit the chip})."""
-    jobs, bad = {"extra": {}, "visible": {}}, {}
-    for n in names or [*extra.TASKS, "manchester_tx"]:
-        which = "extra" if n in extra.TASKS else "visible"
+    jobs, bad = {w: {} for w in SETS}, {}
+    for n in names or [n for ns in SETS.values() for n in ns]:
+        which = next(w for w in SETS if n in SETS[w])
         try:
             jobs[which][n] = assemble(d, source(d, n), chipbench.tasks_of(which)[n]["pins"])
         except CompileError as e:

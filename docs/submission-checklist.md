@@ -38,7 +38,7 @@ agent's chip (`designs/generated_c2`).
 
 | Criterion | State |
 |---|---|
-| Flexibility for protocols that were not planned, the main criterion | Track B runs all 11 unseen protocols with programs written by its designer. An independent programmer, the old 32B model, solved 1. This is the largest gap |
+| Flexibility for protocols that were not planned, the main criterion | Track B and the chip from table `t43` run all 11 unseen protocols, with programs by the author of the tasks. An independent programmer, the old 32B model, solved 1 on Track B. This is the largest gap |
 | UART, SPI and I2C | Met. UART at 115200 baud, SPI controller in modes 0 to 3, SPI target in mode 0, I2C controller at 100 and 375 kHz, I2C target for controllers at 400 kHz. SPI targets in modes 1 to 3 have no program |
 | Low-speed USB and 10 Mbit Ethernet, stretch goals | Track B sends and receives low-speed USB, and sends whole 10 Mb/s Ethernet frames with their checksum. The host computes the USB checksum, the frame has to lie in program memory, and the signal is single-ended, so a real cable needs a driver outside the chip. Nothing receives Ethernet. The chip from table `t43` does the same with hand-written programs, while its compiler misses the Manchester timing |
 | Several protocols at once | Shown in simulation: UART in, UART out, an LED strip and an I2C display at the same time (`four_at_once`) |

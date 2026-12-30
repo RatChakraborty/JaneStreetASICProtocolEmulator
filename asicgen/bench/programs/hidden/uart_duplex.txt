@@ -1,0 +1,9 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+lane 0
+(set TX 1) (adv 600) (loop (pull d) (let p 0) (set TX 0) (adv 60)
+  (repeat 8 (set TX (and d 1)) (let p (xor p d)) (let d (shr d 1)) (adv 60)) (set TX (and p 1)) (adv 60)
+  (set TX 1) (adv 60))
+lane 1
+(loop (wait RX 0) (adv 30) (let d 0) (let p 0)
+  (repeat 8 (adv 60) (let d (or (shr d 1) (shl (in RX) 7))) (let p (xor p (in RX))))
+  (adv 60) (let p (xor p (in RX))) (adv 60) (push (or d (shl p 8))))

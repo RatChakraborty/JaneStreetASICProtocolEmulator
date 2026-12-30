@@ -1,0 +1,26 @@
+; The host takes values more slowly than the encoder can move for a while, and the queue to it holds four. Lane 1 follows
+; the encoder and never waits. It remembers the last 16 directions and passes them on over three unused pins
+lane 0: position
+(let pos 0) (set ACK 0)
+loop:
+(wait REQ 1)
+(let d (in DIR)) (let d (shl d 1)) (let d (sub d 1)) (let pos (add pos d)) (push pos)
+(set ACK 1) (wait REQ 0)
+(let d (in DIR)) (let d (shl d 1)) (let d (sub d 1)) (let pos (add pos d)) (push pos)
+(set ACK 0)
+jmp loop
+lane 1: encoder
+(let last 0) (let q 0) (let n 0) (let r 0) (set REQ 0) (set DIR 0)
+look:
+(let b (in B)) (let x (in A)) (let x (xor x b)) (let b (shl b 1)) (let b (or b x))
+(let x (sub b last)) (let x (and x 3)) (let last b)
+brz x send
+(let q (shl q 1)) (let n (add n 1)) (let x (eq x 1)) (let q (or q x))
+send:
+brz n look
+(let x (in ACK)) (let x (xor x r))
+brz x free
+jmp look
+free:                     ; the last one was taken
+(let n (sub n 1)) (let x (shr q n)) (set DIR (and x 1)) (let r (xor r 1)) (set REQ r)
+jmp look

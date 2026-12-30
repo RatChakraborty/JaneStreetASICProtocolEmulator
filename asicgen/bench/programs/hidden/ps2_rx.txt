@@ -1,0 +1,5 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+(loop (let d 0) (let p 0) (wait CLK 0) (wait CLK 1)
+  (repeat 8 (wait CLK 0) (let d (or (shr d 1) (shl (in DAT) 7))) (let p (xor p (in DAT))) (wait CLK 1))
+  (wait CLK 0) (let p (xor p (in DAT))) (wait CLK 1) (wait CLK 0) (wait CLK 1)
+  (push (or d (shl (xor p 1) 8))))

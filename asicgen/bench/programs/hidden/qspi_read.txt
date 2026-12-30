@@ -1,0 +1,14 @@
+; Commands go out at 3.75 MHz and the answers come in at 1.5 MHz, so that the four pins can be read one after another
+(set CS 1) (set SCK 0) (adv 600) (pull d) (pull e) (set CS 0) (adv 8)
+(repeat 2
+  (repeat 16 (oe IO0 (xor (shr d 15) 1)) (let d (shl d 1)) (adv 8) (set SCK 1) (adv 8) (set SCK 0))
+  (let d e))
+(oe IO0 0)
+(repeat 8 (adv 8) (set SCK 1) (adv 8) (set SCK 0))
+(repeat 4 (let q 0)
+  (repeat 2 (adv 8)
+    (let q (or (shl q 1) (in IO3))) (let q (or (shl q 1) (in IO2)))
+    (let q (or (shl q 1) (in IO1))) (let q (or (shl q 1) (in IO0)))
+    (adv 14) (set SCK 1) (adv 20) (set SCK 0))
+  (push q))
+(adv 8) (set CS 1)

@@ -1,0 +1,5 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+(set BCLK 0) (set WS 1) (set SD 0) (let w 1) (let q 0) (adv 600)
+  (loop (pull d) (let w (xor w 1)) (set WS w) (set SD q) (adv 20) (set BCLK 1) (adv 20) (set BCLK 0)
+  (repeat 15 (set SD (shr d 15)) (let d (shl d 1)) (adv 20) (set BCLK 1) (adv 20) (set BCLK 0))
+  (let q (shr d 15)))

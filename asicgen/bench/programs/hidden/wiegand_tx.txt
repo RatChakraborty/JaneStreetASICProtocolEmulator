@@ -1,0 +1,5 @@
+; The reference solution of tests/hidden_solutions.py, as the compiler takes it
+(set D0 1) (set D1 1) (adv 600) (pull a) (pull c) (let a (shl a 8)) (let x a) (let y c) (let p 0)
+  (repeat 8 (let p (xor p (shr x 15))) (let x (shl x 1))) (repeat 4 (let p (xor p (shr y 15))) (let y (shl y 1))) (let b p) (if (and b 1) (seq (set D1 0)) (seq (set D0 0))) (adv 3000) (set D0 1) (set D1 1) (adv 27000)
+  (repeat 8 (let b (shr a 15)) (let a (shl a 1)) (if (and b 1) (seq (set D1 0)) (seq (set D0 0))) (adv 3000) (set D0 1) (set D1 1) (adv 27000)) (let p 1) (repeat 12 (let p (xor p (shr y 15))) (let y (shl y 1)))
+  (repeat 16 (let b (shr c 15)) (let c (shl c 1)) (if (and b 1) (seq (set D1 0)) (seq (set D0 0))) (adv 3000) (set D0 1) (set D1 1) (adv 27000)) (let b p) (if (and b 1) (seq (set D1 0)) (seq (set D0 0))) (adv 3000) (set D0 1) (set D1 1) (adv 27000)

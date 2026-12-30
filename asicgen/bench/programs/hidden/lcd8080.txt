@@ -1,0 +1,24 @@
+; The bus has 10 pins and a lane drives 8, so two lanes share it. Only lane 0 gets the host's values. While WR is 1 the
+; display ignores the data pins, and lane 0 uses three of them to pass bits 7 and 8 on to lane 1
+lane 0: WR and D0 to D6
+(set WR 1) (set D2 0)
+loop:
+(pull d) (set D2 0)
+(set D0 (shr d 7)) (set D1 (shr d 8))
+(wait WR 1) (adv 3) (set D2 1)
+(adv 24)
+(set D0 (and d 1)) (let d (shr d 1))
+(set D1 (and d 1)) (let d (shr d 1))
+(set D2 (and d 1)) (let d (shr d 1))
+(set D3 (and d 1)) (let d (shr d 1))
+(set D4 (and d 1)) (let d (shr d 1))
+(set D5 (and d 1)) (let d (shr d 1))
+(set D6 (and d 1))
+(adv 16) (set WR 0) (adv 10) (set WR 1) (adv 8)
+jmp loop
+lane 1: D7 and DC
+loop:
+(wait WR 1) (wait D2 0) (wait D2 1)
+(let a (in D0)) (let b (in D1)) (set D7 a) (set DC b)
+(wait WR 0)
+jmp loop

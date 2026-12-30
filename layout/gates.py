@@ -17,7 +17,7 @@ LIMIT_S = 9000
 
 def jobs(design, extra):
     if extra:                                         # hand-written programs for a generated design
-        from asicgen.gen import asm
+        from asicgen.bench import asm
         found, bad = asm.programs(json.loads((design / "table.json").read_text()))
         if bad:
             sys.exit(str(bad))
