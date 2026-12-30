@@ -284,6 +284,20 @@ endmodule
 """
 
 
+def queues(k, depth):
+    """The two queues between lane k and the host: small ones made of flops, or deep ones in a memory of their own."""
+    if depth == 128:
+        return f"""  deep deep{k} (.clk(clk), .rst_n(rst), .start(start[{k}]), .stop(stop[{k}]), .hpush(hpush[{k}]), .hpop(hpop[{k}]), .d(word),
+      .head(head[{16 * k} +: 16]), .waiting(oc{k}), .free(ic{k}), .pop(pop{k}), .push(push{k}), .fout(fo{k}), .fin(fi{k}),
+      .fin_ok(ok{k}), .fout_ok(room{k}));
+  assign status[{16 * k} +: 16] = {{run{k}, 3'd0, oc{k}, 4'd0, ic{k}}};"""
+    return f"""  fifo #(.DEPTH({depth})) in{k} (.clk(clk), .rst_n(rst), .push(hpush[{k}]), .pop(pop{k}), .d(word), .q(fi{k}), .ok(ok{k}),
+      .room(), .count(ic{k}));
+  fifo #(.DEPTH({depth})) out{k} (.clk(clk), .rst_n(rst), .push(push{k}), .pop(hpop[{k}]), .d(fo{k}), .q(head[{16 * k} +: 16]),
+      .ok(), .room(room{k}), .count(oc{k}));
+  assign status[{16 * k} +: 16] = {{run{k}, 3'd0, oc{k}, 4'd0, 4'd{depth} - ic{k}}};"""
+
+
 def top(table):
     n, s, depth = table.lanes, table.d["pin_slots"], table.d["fifo"]
     lanes = "\n".join(f"""
@@ -296,11 +310,7 @@ def top(table):
       .mem_en(me{k}), .mem_addr(ma{k}), .ins(ins{k}), .pins(level), .map(map[{5 * s * k} +: {5 * s}]),
       .val(val[{s * k} +: {s}]), .drv(drv[{s * k} +: {s}]), .fin(fi{k}), .fin_ok(ok{k}), .fout_ok(room{k}),
       .fin_pop(pop{k}), .fout_push(push{k}), .fout(fo{k}));
-  fifo #(.DEPTH({depth})) in{k} (.clk(clk), .rst_n(rst), .push(hpush[{k}]), .pop(pop{k}), .d(word), .q(fi{k}), .ok(ok{k}),
-      .room(), .count(ic{k}));
-  fifo #(.DEPTH({depth})) out{k} (.clk(clk), .rst_n(rst), .push(push{k}), .pop(hpop[{k}]), .d(fo{k}), .q(head[{16 * k} +: 16]),
-      .ok(), .room(room{k}), .count(oc{k}));
-  assign status[{16 * k} +: 16] = {{run{k}, 3'd0, oc{k}, 4'd0, 4'd{depth} - ic{k}}};""" for k in range(n))
+{queues(k, depth)}""" for k in range(n))
     return f"""`default_nettype none
 module tt_um_protocol_emulator (
     input  wire [7:0] ui_in, output wire [7:0] uo_out,
@@ -346,4 +356,4 @@ endmodule
 def generate(table):
     """{file name: Verilog}"""
     out = {"lane.sv": LaneRtl(table).text(), "top.sv": top(table)}
-    return out | {p.name: p.read_text() for p in sorted(BLOCKS.glob("*.sv"))}
+    return out | {p.name: p.read_text() for p in sorted(BLOCKS.glob("*.sv")) if p.stem != "deep" or table.d["fifo"] == 128}

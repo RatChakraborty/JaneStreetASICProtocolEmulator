@@ -37,7 +37,8 @@ def config(spec):
     c.pop("//", None)
     c["CLOCK_PERIOD"] = spec["clock_ns"]
     c["PL_TARGET_DENSITY_PCT"] = spec["density"]
-    c["MACROS"][MACRO]["instances"] = {k: dict(location=xy, orientation="FS") for k, xy in spec["memories"].items()}
+    c["MACROS"][MACRO]["instances"] = {
+        k: dict(location=xy[:2], orientation=(xy[2:] or ["FS"])[0]) for k, xy in spec["memories"].items()}   # FS: pins face up
     c["MACROS"][MACRO]["lef"] = [f"dir::{MACRO}.lef"]
     c["PDN_MACRO_CONNECTIONS"] = [f"{k} VPWR VGND {rail} VSS!" for k in spec["memories"] for rail in ("VDD!", "VDDARRAY!")]
     c["LAYERS_RC"] = WIRES

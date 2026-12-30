@@ -8,6 +8,7 @@ from ..tio.corpus import PROGRAMS
 from . import measure, table
 
 SPOTS = [[3.36, 3.78], [363.04, 3.78], [722.72, 3.78], [1082.40, 3.78]]   # memories side by side along the bottom edge
+DEEP = [[363.04 + 359.68 * k, 585.9] for k in range(4)]      # those of deep queues along the top edge, right of the chip's pins
 
 
 def design(d, out):
@@ -29,7 +30,7 @@ def design(d, out):
                         "DESIGN_REPAIR_MAX_CAP_PCT": 43, "RUN_POST_GRT_DESIGN_REPAIR": True, "RUN_POST_GRT_RESIZER_TIMING": True,
                         "PL_RESIZER_SETUP_SLACK_MARGIN": 0.0, "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.95,
                         "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2, "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15},
-                memories={f"mem{k}.ram": SPOTS[k] for k in range(n)}, pinout=pins)
+                memories={f"mem{k}.ram": SPOTS[k] for k in range(n)} | ({f"deep{k}.mem.ram": [*DEEP[k], "N"] for k in range(n)} if t.d["fifo"] == 128 else {}), pinout=pins)
     (out / "layout.json").write_text(json.dumps(spec, indent=1) + "\n")
     rows = "\n".join(f"| {i['name']} | `{i['semantics']}` |" for i in d["instructions"]) or "| none | |"
     (out / "datasheet.md").write_text(f"""## How it works

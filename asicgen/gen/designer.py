@@ -22,7 +22,7 @@ KERNEL = "asicgen-designer"
 SRAM_UM2, HOST_UM2, ROOM_UM2 = 28127, 12000, 560000   # room: what fits next to four memories at a routable density
 LATE_PS = 9000                                         # more logic delay than this did not survive layout at 16.6 ns
 WORD_UM2, FAIL_UM2 = 110, 15000
-QUEUE_UM2 = {4: 5724, 8: 11336}                          # one queue of that depth, and a lane has two
+QUEUE_UM2 = {4: 5724, 8: 11336, 128: 22300}                          # one queue of that depth, and a lane has two
 
 TASK = """You choose the design table of the processor. A generator turns the table into the chip and a compiler that covers programs
 with the fewest instruction words, so you never write Verilog or programs. The table:

@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from asicgen.bench import asm, chipbench
+from asicgen.bench import chipbench
+from asicgen.bench import generated as asm
 from asicgen.gen.compiler import CompileError
 
 CHIP = Path(__file__).resolve().parent.parent / "designs" / "system-1_t43"
@@ -46,3 +47,28 @@ def test_checkers_reject_broken_programs():
 def test_a_program_that_does_not_fit_is_refused():
     with pytest.raises(CompileError):
         asm.assemble(TABLE, "nop\n" * 256, {"TX": "out"})
+
+
+def test_the_manual_and_its_examples():
+    """The manual fits the chip, and its programs work through the assembler that belongs to it."""
+    import re
+    from asicgen import programmer
+    from asicgen.gen import manual
+    text = (CHIP / "ISA.md").read_text()
+    assert text == manual.manual(TABLE, json.loads((CHIP / "layout.json").read_text())["title"])
+    first, second = re.findall(r"```asm\n(.*?)```", text, re.S)
+    job = programmer.assemble(CHIP, first)
+    assert chipbench.run(CHIP, ["uart_tx"], which="visible", programs={"uart_tx": job})["uart_tx"]["passed"]
+    assert programmer.assemble(CHIP, second)["words"] < 20
+
+
+@pytest.mark.parametrize("text,error", [
+    ("(set TX 1)\n(sett TX 1)", "line 1: unknown statement .sett"), ("nop\n(let D 1)", "line 2: .let ....* needs a register"),
+    ("(wait A x)", "needs 0 or 1"), ("jmp out", "line 1: label out is defined 0 times"), ("(set TX (and d 1)", "never closed"),
+    ("djnz n a\na:", "no statement of this lane gives register n"), ("mov a b", "neither a statement"),
+    ("(repeat 4 (repeat 4 (repeat 4 (set A 1))))", "nested"), ("pin A uo0\n(set A 1)", "host link"),
+    ("pin A uo1\n(set B 1)", "no pin line for B"), ("(let a b c)", "takes 2 operands"), ("(let d (in 3))", "unknown expression")])
+def test_errors_name_the_line_and_the_cause(text, error):
+    from asicgen.gen import asm as core
+    with pytest.raises(CompileError, match=error):
+        core.assemble(TABLE, text)

@@ -18,7 +18,7 @@ from ..tio import mine
 LONG_K, LONG_E = 31, 15
 CONTROL = ("misc", "djnz", "brz", "rep")
 MISC = {"jmp": 0, "halt": 1, "map": 2, "nop": 3}        # bits 10:9 of misc
-LIMITS = {"pin_slots": (8, 16), "fifo": (4, 8)}
+LIMITS = {"pin_slots": (8, 16), "fifo": (4, 8, 128)}
 DEFAULT = {"lanes": 1, "fast_loops": True, "pin_slots": 8, "fifo": 4, "small": [0, 1, 2, 4, 6, 7, 8],
            "instructions": []}
 

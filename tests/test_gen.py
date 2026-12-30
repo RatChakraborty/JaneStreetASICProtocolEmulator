@@ -1,4 +1,5 @@
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -67,3 +68,12 @@ def test_committed_design_matches_its_table():
     d = ROOT / "designs" / "generated_c1"
     for name, text in rtl.generate(table.Table(json.loads((d / "table.json").read_text()))).items():
         assert (d / name).read_text() == text, f"{name} is out of date, run asicgen.gen.design"
+
+
+def test_deep_queues_keep_every_value_in_order(tmp_path):
+    root = Path(__file__).resolve().parent.parent
+    out = tmp_path / "deep.vvp"
+    subprocess.run(["iverilog", "-g2012", "-o", out, root / "tests/rtl/deep_tb.v", root / "asicgen/gen/blocks/deep.sv",
+                    root / "asicgen/gen/blocks/fifo.sv", root / "asicgen/bench/sram.v"], check=True)
+    r = subprocess.run(["vvp", "-n", out], capture_output=True, text=True, timeout=300)
+    assert r.stdout.startswith("PASS"), r.stdout
