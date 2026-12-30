@@ -268,6 +268,8 @@ def main():
     ap.add_argument("--min-hold", type=float, default=MIN_HOLD, help="ns; less than this costs 5 ns per ns")
     a = ap.parse_args()
     o = Optimizer(a.run)
+    if a.cmd != "start" and not o.s:
+        ap.error(f"there is no run named {a.run}")
     if a.cmd == "start":
         o.start(a.design, a.batch, a.rounds, a.like, a.min_hold)
     elif a.cmd == "learn":

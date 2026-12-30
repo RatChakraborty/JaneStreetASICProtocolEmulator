@@ -540,6 +540,8 @@ def main():
     ap.add_argument("--model", default=kaggle.CODER_32B)
     a = ap.parse_args()
     v = Verifier(a.run)
+    if a.action != "start" and not v.s:
+        ap.error(f"there is no run named {a.run}")
     if a.action == "start":
         ds = [json.loads((ROOT / "contracts" / n / "contract.json").read_text()) for n in a.modules]
         if a.architect:

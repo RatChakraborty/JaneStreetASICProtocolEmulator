@@ -199,6 +199,8 @@ if __name__ == "__main__":
     ap.add_argument("--rounds", type=int, default=5)
     a = ap.parse_args()
     des = Designer(a.run)
+    if a.action != "start" and not des.s:
+        ap.error(f"there is no run named {a.run}")
     if a.action == "start":
         des.start(a.model, a.samples, a.rounds)
     if a.action != "show":

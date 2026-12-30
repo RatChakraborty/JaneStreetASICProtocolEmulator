@@ -181,6 +181,10 @@ def main():
     ap.add_argument("--rounds", type=int, default=3)
     a = ap.parse_args()
     p = Programmer(a.run)
+    if a.action != "start" and not p.s:
+        ap.error(f"there is no run named {a.run}")
+    if a.action == "start" and not a.design:
+        ap.error("start needs the directory of a design")
     if a.action == "start":
         p.start(a.design, samples=a.samples, rounds=a.rounds)
     if a.action != "show":
