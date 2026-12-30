@@ -420,6 +420,24 @@ quadrature decoder needs a second lane that remembers directions while the host 
 also give 11 of 11 on `generated_c1` and `generated_c3`, so this set does not tell the generated chips apart. All programs were written by the author of the
 tasks, as on Track B. Whether an independent programmer can use the chip is still open.
 
+All 20 hand-written programs, the 11 hidden protocols included, also pass on the final netlist of the tuned chip (Actions run 52646643656).
+
+**Better tables without a model.** `asicgen/gen/evolve.py` continues where the design agent and the instruction search stopped. It changes good tables
+at random, predicts the area of each child with a linear model, synthesizes the promising ones and runs their programs on the generated chip. The loop follows
+evolutionary searches such as [EvolVE](https://arxiv.org/abs/2601.18067), with random changes in place of a language model's. The design agent's cost
+turned out to be a poor goal with four lanes. By that cost a chip without any added instruction beats every table so far, because the
+cost counts area, of which the chip has plenty, and not speed. The search therefore scores the clocks in the busiest loop of each program, which limit its bit rate,
+with 70%, and the program words with 30%, both against the chip without added instructions. The held-out families are not part of the score and are reported at the end.
+
+**Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
+values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs and timing stay the same.
+A queue of 4 values cannot bridge the 1000 clocks that the host needs for one value, so data faster than the host link had to lie in program memory.
+`designs/t43_deep` is the chip from `t43` with these queues. In simulation it sends Ethernet frames that the host supplies, and it receives three 10BASE-T frames that follow
+each other at the shortest allowed distance, from senders whose clocks are off by 200 millionths. The host decodes and checks what was received
+(`asicgen/bench/burst.py`). `tests/rtl/deep_tb.v` sends a million clocks of random traffic through the queues.
+
+**Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
+
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open
 models are tested on the same work with `asicgen/model_test.py`: Qwen3.8-27B (August 2026) and Qwen4-35B-A3B (December 2026),
 both Apache 2.0 and run at 4 bits. Each gets the 60 held-out repairs, and writes the UART and the FIFO from their contracts. They

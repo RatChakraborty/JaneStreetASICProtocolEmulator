@@ -25,9 +25,9 @@ agent's chip (`designs/generated_c2`).
 | Public repository | Met |
 | Open source | Met. Apache 2.0 |
 | RTL and tests | Met |
-| Architecture and instruction set documentation | Track B has a manual (`ISA.md`). Generated chips have a short data sheet and need a manual |
-| Assembler or toolchain, with example programs | Track B has 15 example programs and `asm.py`. For generated chips the compiler exists, but has no command for users |
-| Way to load programs from the demo board | `tools/protohost.py`, tested in simulation, for Track B's programs |
+| Architecture and instruction set documentation | Track B has a manual (`ISA.md`). Generated chips get theirs from `asicgen/gen/manual.py` |
+| Assembler or toolchain, with example programs | Track B has 15 example programs and `asm.py`. Generated chips have `asm.py` and hand-written programs in `asicgen/bench/programs` |
+| Way to load programs from the demo board | `tools/protohost.py`, tested in simulation on Track B's chip and on two generated ones |
 | Write-up of the verification approach | **Not written.** The material is in `design-system.md` |
 | How AI tools were used | **Not written** |
 | Project in the form of the template, with `info.yaml` and `docs/info.md` | Assembled during each layout run, but not in the repository in that form |
@@ -51,4 +51,4 @@ agent's chip (`designs/generated_c2`).
 1. Confirm that the submission form arrived
 2. Decide by about January 8 which chip to enter
 3. A fair test of how well others can program the chip, with a stronger model than the 32B one
-4. Manual, assembler command, template-shaped project, and the write-up with verification and use of AI
+4. Template-shaped project for the chosen chip (`python -m layout.assemble`), and the write-up with verification and use of AI
