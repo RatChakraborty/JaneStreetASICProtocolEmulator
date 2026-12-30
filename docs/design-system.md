@@ -432,7 +432,7 @@ The first run (`runs/evolve-1`, 766 tables in 1.3 hours) improved the score from
 the compiler's own program misses with every table. The best chip had given up the instruction that the hand-written Manchester and Ethernet senders used, so these failed on it at first. They
 were rewritten to need no added instruction, and all hand-written programs then passed on both chips. The search now uses the hand-written program for that task.
 The second run (`runs/evolve-2`) starts from the best tables of the first. With this scoring `t43` has 70.5, the first run's best 47.9 and
-the second run's best 47.55 after 523 more tables, so the search has settled. On the held-out families these two have 82 each and `t43` has 93, so about a third of the gain carries over to protocols
+the second run's best 47.55 after 523 more tables, so the search has settled. On the held-out families these two have 82 each and `t43` has 93, so about half of the gain carries over to protocols
 that the search did not see. The best table by the shown score, with deep queues, is `designs/evolved`. All 22 hand-written programs pass on it in simulation, with 1218 words
 in all against 1295 for `t43_deep`. `designs/evolved_e643` is the first run's best, laid out early to see whether such a chip fits.
 
