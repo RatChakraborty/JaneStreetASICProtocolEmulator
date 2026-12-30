@@ -436,7 +436,8 @@ the second run's best 47.55 after 523 more tables, so the search has settled. On
 that the search did not see. The best table by the shown score, with deep queues, is `designs/evolved`. All 22 hand-written programs pass on it in simulation, with 1218 words
 in all against 1295 for `t43_deep`. `designs/evolved_e643` is the first run's best, laid out early to see whether such a chip fits. It does: the
 layout (run 52664508911) passes the routing, LVS and Tiny Tapeout checks with a slowest path of 13.75 ns, 453,112 µm² of standard cells and one antenna warning, and all 22 hand-written
-programs pass on its netlist (run 52679531678).
+programs pass on its netlist (run 52679531678). The first layout of `designs/evolved` itself (run 52671529439) failed:
+12 paths miss their hold time by up to 0.13 ns in the fast corner, and the slowest path is 14.60 ns. Its settings are being tuned.
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
 values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs keep their clocks.
