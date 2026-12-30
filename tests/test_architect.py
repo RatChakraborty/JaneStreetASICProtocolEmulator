@@ -39,7 +39,8 @@ def test_semantics_parse_to_the_same_pattern_as_mining():
 
 @pytest.mark.parametrize("text", [
     "", "(set P0", "(set R0 1)", "(let R0 (mul R0 2))", "(set P0 x)", "(loop (adv 1))", "(let R0 99999)",
-    "(set P0 (and R0 1)))", "(wait P0 R0)", "(repeat 8)", "(system P0)", "()"])
+    "(set P0 (and R0 1)))", "(wait P0 R0)", "(repeat 8)", "(system P0)", "()",
+    "(let R0 (? R0))", "(let R0 (sel R0 1))", "(set P0 (k 3))"])
 def test_bad_semantics_are_rejected_with_a_message(text):
     with pytest.raises(isa.SpecError):
         isa.parse_pattern(text)
@@ -71,6 +72,7 @@ def test_good_chip_passes_and_top_is_generated():
     (lambda d: d["instances"][0].update(module="ghost"), "not defined"),
     (lambda d: d["nets"].update(ui_in=9), "net ui_in"),
     (lambda d: d["instances"][0]["connect"].update(z="mid"), "no port z"),
+    (lambda d: (d["modules"][0]["ports"][3].update(width=8.0), d["instances"][0]["connect"].update(q="fresh")), "bad port direction or width"),
 ])
 def test_chip_limits_are_enforced(edit, message):
     d = copy.deepcopy(GOOD_CHIP)

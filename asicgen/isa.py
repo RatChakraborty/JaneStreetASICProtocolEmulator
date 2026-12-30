@@ -45,6 +45,8 @@ def parse_pattern(text):
             raise SpecError("expected an operation name after '('")
         op = toks[pos]
         pos += 1
+        if op in ("?", "k", "sel"):        # these mark operands and choices in a parsed pattern
+            raise SpecError(f"unknown operation {op!r}")
         args = []
         while pos < len(toks) and toks[pos] != ")":
             args.append(item())
