@@ -442,6 +442,7 @@ batch (`runs/opt-evolved`), five of the six layouts have routing errors (7 to 27
 the same (47.55 and 47.9 on the shown programs, 82 on the held-out ones), so tuning goes on with `designs/evolved_e643` (`runs/opt-evolved-e643`).
 With the best settings of its first batch, the full layout of `designs/evolved_e643` (run 52715225010) passes the routing, LVS, antenna, precheck and start-up checks. The slowest
 path is 13.83 ns, the hold slack 0.15 ns, the cells take 453,299 µm², and there are 16 slew warnings. All 22 hand-written programs pass on this netlist (run 52729177302).
+Two more batches found nothing clearly better. The best clean build reaches 13.76 ns with 443,122 µm² of cells, but has 3 capacitance warnings where this layout has none.
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
 values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs keep their clocks.
