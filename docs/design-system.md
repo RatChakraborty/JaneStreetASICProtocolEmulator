@@ -437,7 +437,9 @@ that the search did not see. The best table by the shown score, with deep queues
 in all against 1295 for `t43_deep`. `designs/evolved_e643` is the first run's best, laid out early to see whether such a chip fits. It does: the
 layout (run 52664508911) passes the routing, LVS and Tiny Tapeout checks with a slowest path of 13.75 ns, 453,112 µm² of standard cells and one antenna warning, and all 22 hand-written
 programs pass on its netlist (run 52679531678). The first layout of `designs/evolved` itself (run 52671529439) failed:
-12 paths miss their hold time by up to 0.13 ns in the fast corner, and the slowest path is 14.60 ns. Its settings are being tuned.
+12 paths miss their hold time by up to 0.13 ns in the fast corner, and the slowest path is 14.60 ns. In the first tuning
+batch (`runs/opt-evolved`), four of the five layouts that finished have routing errors (7 to 265) and the clean one reaches only 16.20 ns. The two chips score almost
+the same (47.55 and 47.9 on the shown programs, 82 on the held-out ones), so tuning goes on with `designs/evolved_e643` (`runs/opt-evolved-e643`).
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
 values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs keep their clocks.
@@ -447,7 +449,8 @@ each other at the shortest allowed distance, from senders whose clocks are off b
 (`asicgen/bench/burst.py`). `tests/rtl/deep_tb.v` sends a million clocks of random traffic through the queues.
 The first layout with the settings tuned for `t43` passes the routing, LVS, antenna and Tiny Tapeout checks and the start-up program on its netlist (run 52650012085).
 Its slowest path is 14.42 ns, against 13.02 ns for the tuned `t43` and 16.67 ns at the specified 60 MHz. The standard cells take 407,971 µm².
-All 22 hand-written programs pass in simulation and on this netlist (run 52659496581), among them all 8 extra and 11 hidden protocols.
+Tuning its settings (`runs/opt-t43-deep`, 24 builds) brings the slowest path to 13.89 ns with 0.16 ns of hold slack and 408,721 µm² of cells.
+All 22 hand-written programs pass in simulation and on the netlist of the first layout (run 52659496581), among them all 8 extra and 11 hidden protocols.
 
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
 

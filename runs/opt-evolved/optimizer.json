@@ -1,7 +1,7 @@
 {
  "design": "designs/evolved",
  "batch": 6,
- "rounds": 4,
+ "rounds": 1,
  "round": 0,
  "job": {
   "tag": "opt-evolved-r0",
