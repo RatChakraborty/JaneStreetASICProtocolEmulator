@@ -434,7 +434,9 @@ were rewritten to need no added instruction, and all hand-written programs then 
 The second run (`runs/evolve-2`) starts from the best tables of the first. With this scoring `t43` has 70.5, the first run's best 47.9 and
 the second run's best 47.55 after 523 more tables, so the search has settled. On the held-out families these two have 82 each and `t43` has 93, so about half of the gain carries over to protocols
 that the search did not see. The best table by the shown score, with deep queues, is `designs/evolved`. All 22 hand-written programs pass on it in simulation, with 1218 words
-in all against 1295 for `t43_deep`. `designs/evolved_e643` is the first run's best, laid out early to see whether such a chip fits.
+in all against 1295 for `t43_deep`. `designs/evolved_e643` is the first run's best, laid out early to see whether such a chip fits. It does: the
+layout (run 52664508911) passes the routing, LVS and Tiny Tapeout checks with a slowest path of 13.75 ns, 453,112 µm² of standard cells and one antenna warning, and all 22 hand-written
+programs pass on its netlist (run 52679531678).
 
 **Deep queues.** This is a change to the generator made by hand, not by an agent. With `"fifo": 128` in a table, each lane gets a second memory that holds 128
 values in each direction (`asicgen/gen/blocks/deep.sv`). The lane still sees a small queue that answers at once, so programs keep their clocks.
