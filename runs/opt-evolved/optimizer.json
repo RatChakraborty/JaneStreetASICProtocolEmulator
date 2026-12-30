@@ -1,0 +1,156 @@
+{
+ "design": "designs/evolved",
+ "batch": 6,
+ "rounds": 4,
+ "round": 0,
+ "job": {
+  "tag": "opt-evolved-r0",
+  "points": {
+   "opt-evolved-r0-0": {
+    "clock_ns": 14.5,
+    "density": 40,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.94,
+    "repair_pct": 19,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-evolved-r0-1": {
+    "clock_ns": 14.5,
+    "density": 37,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.27,
+    "repair_pct": 10,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-evolved-r0-2": {
+    "clock_ns": 14.5,
+    "density": 42,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "repair_pct": 19,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": false,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-evolved-r0-3": {
+    "clock_ns": 14.5,
+    "density": 36,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.91,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "repair_pct": 10,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-evolved-r0-4": {
+    "clock_ns": 14.5,
+    "density": 36,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+    "repair_pct": 10,
+    "SYNTH_STRATEGY": "DELAY 2",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   },
+   "opt-evolved-r0-5": {
+    "clock_ns": 14.7,
+    "density": 39,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.4,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.98,
+    "repair_pct": 31,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "after_routing": true,
+    "PL_TIMING_DRIVEN": true
+   }
+  }
+ },
+ "min_hold": 0.1,
+ "like": {
+  "run": "opt-t43-deep",
+  "builds": [
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 41,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.39,
+     "repair_pct": 10,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.624678270305175
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 40,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.94,
+     "repair_pct": 19,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.144944820146362
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 37,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.27,
+     "repair_pct": 10,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": false,
+     "PL_TIMING_DRIVEN": true
+    },
+    "cost": 14.447216757698593
+   },
+   {
+    "point": {
+     "clock_ns": 14.5,
+     "density": 38,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.98,
+     "repair_pct": 10,
+     "SYNTH_STRATEGY": "DELAY 4",
+     "after_routing": true,
+     "PL_TIMING_DRIVEN": false
+    },
+    "cost": 15.481093995625
+   },
+   {
+    "point": {
+     "clock_ns": 16.8,
+     "density": 40,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.79,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.03,
+     "repair_pct": 48,
+     "SYNTH_STRATEGY": "DELAY 0",
+     "after_routing": false,
+     "PL_TIMING_DRIVEN": false
+    },
+    "cost": 19.49957118179259
+   },
+   {
+    "point": {
+     "clock_ns": 15.9,
+     "density": 37,
+     "PL_RESIZER_SETUP_SLACK_MARGIN": 1.7,
+     "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.3,
+     "repair_pct": 13,
+     "SYNTH_STRATEGY": "DELAY 3",
+     "after_routing": false,
+     "PL_TIMING_DRIVEN": false
+    },
+    "cost": 18.31520394170657
+   }
+  ]
+ },
+ "builds": []
+}
