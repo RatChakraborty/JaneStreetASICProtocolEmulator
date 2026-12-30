@@ -451,6 +451,7 @@ The first layout with the settings tuned for `t43` passes the routing, LVS, ante
 Its slowest path is 14.42 ns, against 13.02 ns for the tuned `t43` and 16.67 ns at the specified 60 MHz. The standard cells take 407,971 µm².
 Tuning its settings (`runs/opt-t43-deep`, 24 builds) brings the slowest path to 13.89 ns with 0.16 ns of hold slack and 408,721 µm² of cells.
 The full layout with these settings (run 52702913412) gives the same numbers and passes the routing, LVS, antenna, precheck and start-up checks, with 24 slew and 2 capacitance warnings.
+All 22 hand-written programs pass on its netlist (run 52713379710).
 All 22 hand-written programs pass in simulation and on the netlist of the first layout (run 52659496581), among them all 8 extra and 11 hidden protocols.
 
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
