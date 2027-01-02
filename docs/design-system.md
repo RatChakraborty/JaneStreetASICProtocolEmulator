@@ -16,7 +16,7 @@ Status: in progress. See the README for setup.
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
 | Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist, now as part of every layout run (`layout/gates.py`) |
 | Combined system | Written and tested without a model (`asicgen/system.py`). `system-1` waits for GPU time |
-| Chip improver | Written and tested without a model (`asicgen/improver.py`). A live run with Qwen4 waits for GPU time |
+| Chip improver | Working (`asicgen/improver.py`). Its first run with Qwen4, on `generated_c1`, made the logic 1.6% smaller and 0.6% faster before layout |
 | Processor generator (Track C) | Working (`asicgen/gen`). A table with only the base instructions runs 14 of 15 training protocols |
 | Repair adapter (Track C) | 3,064 examples and a held-out set of 60 built (`runs/repair-1`). The plain 32B model already repairs 72% of the held-out bugs, so harder examples are needed before training |
 | Layout optimizer | Written (`asicgen/optimizer.py`). In 24 layouts, `opt-1` brought the four-lane design from 16.28 ns to 13.43 ns with no rule violations |
@@ -618,7 +618,10 @@ yet. `runs/system-1` continues the design agent's run `design-1`.
 `tools/run_experiment.py`, which can commit every step to a branch under the teammate's own name. `tools/check_result.py` computes the results
 again. Track A with Qwen4 (`tracka`), the improver on Track B's chip (`improve`) and the hidden protocols on that chip with Qwen4 (`hidden`) are meant
 to run this way, so `runs/arch-q4` is not continued here. For a fair comparison every other chip has to be programmed by Qwen4 with the same budget too.
-`runs/improve-c1` applies the improver to the generated chip `generated_c1` and waits for GPU time. `docs/submission-checklist.md` compares the chips with the
+`runs/improve-c1` applied the improver to the generated chip `generated_c1` on January 2, 2027. Of 36 rewrites in three rounds, 12 were proven to behave the same and 3 are
+used, one each in the host link, the lane and the top module. The last round added nothing. Before layout the logic went from 251,963 to 247,980 µm² and the slowest path from
+5,921 to 5,885 ps. The result is `designs/improved_c1`, which is laid out with the settings of `generated_c1` to see what remains after routing. `runs/improve-evolved`
+does the same for `evolved_e643`. `docs/submission-checklist.md` compares the chips with the
 competition's rules.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an

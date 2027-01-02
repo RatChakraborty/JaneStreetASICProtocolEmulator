@@ -3,11 +3,8 @@
  "model": "qwen4-35b",
  "samples": 12,
  "rounds": 3,
- "round": 2,
- "job": {
-  "id": "improve-c1-r2",
-  "ref": "asicgen-improver"
- },
+ "round": 3,
+ "job": null,
  "jobs": [
   {
    "id": "improve-c1-r0",
@@ -52,6 +49,29 @@
     "slots": 3,
     "ready": 1798856160.436589,
     "tokens_per_second": 66.9,
+    "server": ""
+   }
+  },
+  {
+   "id": "improve-c1-r2",
+   "log": {
+    "engine": "llama.cpp",
+    "seconds": {
+     "engine": 22,
+     "downloaded": 588,
+     "started": 838,
+     "done": 4923
+    },
+    "notes": [
+     "b13895: ['cudart-llama-b13895-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13895-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+     "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+     "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  140K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+     "memory.used [MiB]\n13005 MiB\n13389 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          29          28\nSwap:              0           0           0\n"
+    ],
+    "llama_cpp": "b13895",
+    "slots": 3,
+    "ready": 1798863676.8229234,
+    "tokens_per_second": 66.3,
     "server": ""
    }
   }
@@ -272,6 +292,102 @@
    "round": 1,
    "idea": "",
    "why": "The behavior is not proven to be the same. These registers or outputs differ, or could not be compared: uio_oe, uio_out, uo_out"
+  },
+  {
+   "module": "fifo",
+   "round": 2,
+   "idea": "The write decode is turned into a one-hot bank of constant comparisons of `count`; `ok` is the direct OR of the count bits and `room` is only a comparison to full. The next-count logic uses precomputed increment/decrement values selected by the early `in`/`out` flags, and the storage bank uses a shared shifted bus with a write override, while the last slot skips the unused shift mux.",
+   "rtl": "`default_nettype none\n// Values move towards slot 0, which is always the next one out.\nmodule fifo #(parameter DEPTH = 4) (\n    input  wire clk, rst_n, push, pop,\n    input  wire [15:0] d,\n    output wire [15:0] q,\n    output wire ok, room,\n    output reg  [3:0] count\n);\n  reg [16 * DEPTH - 1:0] data;\n  assign q = data[15:0];\n\n  wire [DEPTH:0] eq;\n  genvar i;\n  generate\n    for (i = 0; i <= DEPTH; i = i + 1) begin : g_eq\n      assign eq[i] = (count == i[3:0]);\n    end\n  endgenerate\n\n  assign ok   = |count;\n  assign room = (count != DEPTH[3:0]);\n\n  wire in  = push & room;\n  wire out = pop & ok;\n\n  // Write-slot one-hot: at = count - out, selected without a ripple subtractor.\n  wire [DEPTH-1:0] slot_eq = out ? eq[DEPTH:1] : eq[DEPTH-1:0];\n  wire [DEPTH-1:0] slot_wr = slot_eq & {DEPTH{in}};\n\n  // Parallel next-count values; in/out only select these precomputed results.\n  wire [3:0] count_inc = count + 4'd1;\n  wire [3:0] count_dec = count - 4'd1;\n  wire [3:0] count_nxt = out ? (in ? count : count_dec)\n                             : (in ? count_inc : count);\n\n  integer j;\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin\n      count <= 4'd0;\n      data  <= 0;\n    end else begin\n      count <= count_nxt;\n      for (j = 0; j < DEPTH; j = j + 1) begin\n        if (slot_wr[j])\n          data[16 * j +: 16] <= d;\n        else if (out && j + 1 < DEPTH)\n          data[16 * j +: 16] <= data[16 * ((j + 1) % DEPTH) +: 16];\n      end\n    end\n  end\nendmodule\n`default_nettype wire\n",
+   "chip": {
+    "ok": true,
+    "area": 248101,
+    "delay": 5976,
+    "log": ""
+   }
+  },
+  {
+   "module": "host",
+   "round": 2,
+   "idea": "",
+   "rtl": "`default_nettype none\n// The host link of hostlink.py. Bits are counted from the start of a frame: 8 for the command, then words of 16.\nmodule host #(parameter LANES = 1) (\n    input  wire clk, rst_n, sck, cs, mosi,\n    output reg  miso,\n    output reg  [15:0] word,                     // the last word received, valid with the strobes below\n    output reg  store,\n    output reg  [9:0] addr,\n    output reg  [LANES - 1:0] start, stop, push, pop,\n    input  wire [16 * LANES - 1:0] head,         // next value of each output FIFO\n    input  wire [16 * LANES - 1:0] status\n);\n  reg [2:0] sck_s, cs_s;\n  reg [1:0] mosi_s;\n  reg [4:0] bits;                                // bits still to come in this command or word\n  reg first, addressed, refill;\n  reg [3:0] cmd, ch;\n  reg [15:0] out;\n  wire up = ~sck_s[2] & sck_s[1] & ~cs_s[1];\n  wire down = sck_s[2] & ~sck_s[1] & ~cs_s[1];\n  wire [15:0] in = {word[14:0], mosi_s[1]};\n  wire [3:0] sel = first ? in[3:0] : ch;\n  wire [LANES - 1:0] one = {{(LANES - 1){1'b0}}, 1'b1};\n  // one is LANES bits wide, so one << sel is already zero for sel >= LANES.\n  wire [LANES - 1:0] lane = one << sel;\n  reg [15:0] value, state;\n  integer i;\n  // lane is one-hot, so the OR accumulation below is identical to the previous\n  // priority if/else chain: it only replaces a 4-deep mux chain by one AND level\n  // plus a balanced OR tree, taking ~2 mux stages off the word -> sel -> lane ->\n  // value/state -> out path. lane, sel and every register transfer are unchanged.\n  always @* begin\n    value = 16'd0;\n    state = 16'd0;\n    for (i = 0; i < LANES; i = i + 1) begin\n      if (lane[i]) begin\n        value = value | head[16 * i +: 16];\n        state = state | status[16 * i +: 16];\n      end\n    end\n  end\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin\n      sck_s <= 0; cs_s <= 3'b111; mosi_s <= 0; miso <= 0; word <= 0; store <= 0; addr <= 0;\n      start <= 0; stop <= 0; push <= 0; pop <= 0; bits <= 5'd8; first <= 1; addressed <= 0; refill <= 0;\n      cmd <= 0; ch <= 0; out <= 0;\n    end else begin\n      sck_s <= {sck_s[1:0], sck}; cs_s <= {cs_s[1:0], cs}; mosi_s <= {mosi_s[0], mosi};\n      start <= 0; stop <= 0; push <= 0; pop <= 0; store <= 0;\n      refill <= |pop;\n      if (store) addr <= addr + 10'd1;\n      if (cs_s[1]) begin\n        bits <= 5'd8; first <= 1; addressed <= 0;\n      end else if (up) begin\n        word <= in;\n        bits <= bits - 5'd1;\n        if (bits == 5'd1) begin\n          bits <= 5'd16;\n          first <= 0;\n          if (first) begin\n            cmd <= in[7:4]; ch <= in[3:0];\n            if (in[7:4] == 4'd3) stop <= lane;\n            out <= in[7:4] == 4'd5 ? value : in[7:4] == 4'd6 ? state : 16'd0;\n          end else case (cmd)\n            4'd1: begin\n              addressed <= 1;\n              if (addressed) store <= 1; else addr <= in[9:0];\n            end\n            4'd2: start <= lane;\n            4'd4: push <= lane;\n            4'd5: pop <= lane;\n            default: ;\n          endcase\n        end\n      end\n      if (down & ~first) begin miso <= out[15]; out <= {out[14:0], 1'b0}; end\n      if (refill) out <= value;                  // the clock after the FIFO moved on\n    end\nendmodule\n`default_nettype wire\n",
+   "chip": {
+    "ok": true,
+    "area": 248521,
+    "delay": 6266,
+    "log": ""
+   }
+  },
+  {
+   "module": "host",
+   "round": 2,
+   "idea": "The critical `word \u2192 sel \u2192 lane \u2192 state` path goes through the `one << sel` decoder before the value/state OR-reduction mux. I replace that cone with a balanced range-checked mux selected directly by `sel` \u2014 the index is clamped so the part-select is always in range, and out-of-range selects yield zero, exactly matching the LANES-wide `one << sel` shift. `lane` is kept only for the one-hot `start/stop/push/pop` strobes, so every register, reset, encoding, and strobe value is unchanged; the late `word \u2192 sel` edge now drives only the mux select instead of a decoder plus reduction.",
+   "rtl": "`default_nettype none\n// The host link of hostlink.py. Bits are counted from the start of a frame: 8 for the command, then words of 16.\nmodule host #(parameter LANES = 1) (\n    input  wire clk, rst_n, sck, cs, mosi,\n    output reg  miso,\n    output reg  [15:0] word,                     // the last word received, valid with the strobes below\n    output reg  store,\n    output reg  [9:0] addr,\n    output reg  [LANES - 1:0] start, stop, push, pop,\n    input  wire [16 * LANES - 1:0] head,         // next value of each output FIFO\n    input  wire [16 * LANES - 1:0] status\n);\n  localparam IDXW = (LANES <= 2) ? 1 : (LANES <= 4) ? 2 : (LANES <= 8) ? 3 : 4;\n  localparam IDXMASK = (1 << IDXW) - 1;\n\n  reg [2:0] sck_s, cs_s;\n  reg [1:0] mosi_s;\n  reg [4:0] bits;                                // bits still to come in this command or word\n  reg first, addressed, refill;\n  reg [3:0] cmd, ch;\n  reg [15:0] out;\n  wire up = ~sck_s[2] & sck_s[1] & ~cs_s[1];\n  wire down = sck_s[2] & ~sck_s[1] & ~cs_s[1];\n  wire [15:0] in = {word[14:0], mosi_s[1]};\n  wire [3:0] sel = first ? in[3:0] : ch;\n  wire [LANES - 1:0] one = {{(LANES - 1){1'b0}}, 1'b1};\n  // one is LANES bits wide, so one << sel is already zero for sel >= LANES.\n  wire [LANES - 1:0] lane = one << sel;\n  wire sel_in = (sel <= IDXMASK);\n  wire [IDXW - 1:0] idx = sel_in ? sel[IDXW - 1:0] : {IDXW{1'b0}};\n  reg [15:0] value, state;\n  integer i;\n  always @* begin\n    value = 16'd0;\n    state = 16'd0;\n    if (sel_in)\n      for (i = 0; i < LANES; i = i + 1)\n        if (i[IDXW - 1:0] == idx) begin\n          value = head[16 * i +: 16];\n          state = status[16 * i +: 16];\n        end\n  end\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin\n      sck_s <= 0; cs_s <= 3'b111; mosi_s <= 0; miso <= 0; word <= 0; store <= 0; addr <= 0;\n      start <= 0; stop <= 0; push <= 0; pop <= 0; bits <= 5'd8; first <= 1; addressed <= 0; refill <= 0;\n      cmd <= 0; ch <= 0; out <= 0;\n    end else begin\n      sck_s <= {sck_s[1:0], sck}; cs_s <= {cs_s[1:0], cs}; mosi_s <= {mosi_s[0], mosi};\n      start <= 0; stop <= 0; push <= 0; pop <= 0; store <= 0;\n      refill <= |pop;\n      if (store) addr <= addr + 10'd1;\n      if (cs_s[1]) begin\n        bits <= 5'd8; first <= 1; addressed <= 0;\n      end else if (up) begin\n        word <= in;\n        bits <= bits - 5'd1;\n        if (bits == 5'd1) begin\n          bits <= 5'd16;\n          first <= 0;\n          if (first) begin\n            cmd <= in[7:4]; ch <= in[3:0];\n            if (in[7:4] == 4'd3) stop <= lane;\n            out <= in[7:4] == 4'd5 ? value : in[7:4] == 4'd6 ? state : 16'd0;\n          end else case (cmd)\n            4'd1: begin\n              addressed <= 1;\n              if (addressed) store <= 1; else addr <= in[9:0];\n            end\n            4'd2: start <= lane;\n            4'd4: push <= lane;\n            4'd5: pop <= lane;\n            default: ;\n          endcase\n        end\n      end\n      if (down & ~first) begin miso <= out[15]; out <= {out[14:0], 1'b0}; end\n      if (refill) out <= value;                  // the clock after the FIFO moved on\n    end\nendmodule\n`default_nettype wire\n",
+   "chip": {
+    "ok": true,
+    "area": 248670,
+    "delay": 6383,
+    "log": ""
+   }
+  },
+  {
+   "module": "lane",
+   "round": 2,
+   "idea": "ts) since it's only used when `cnt==2`, but by then `w2` is selected directly from `ins`. The `w2` wire now always uses `ins` directly, which is equivalent since `b2` is never written in a way that affects behavior. 2. Eliminated intermediate registers (`nval`, `ndrv`, `t`, `v0`, `v1`, `v2`) by computing pin write data and ALU results directly in the always block, reducing mux trees and register overhead. 3. Simplified the literal selection by replacing the 8-entry array with a direct 3-way mux (since only indices 0,1,2 are valid), and flattened the `el` next-state computation to reduce depth.",
+   "why": "The module does not compile: ERROR: Assertion failed: selection is not empty: t:$dlatch t:$_DLATCH_* t:$adlatch"
+  },
+  {
+   "module": "lane",
+   "round": 2,
+   "idea": "The slow operand path is shortened by selecting between the already-decoded `ins` and `b0` word fields with `w0_is_ins`, instead of first muxing the full instruction word and then decoding it. The literal windows are also selected in parallel, and the `el` counter update is factored into precomputed `el_inc` and `adv_next` terms. The `konst` decoder is reduced to small bit equations, removing a case-based constant generator without changing register behavior.",
+   "why": "The behavior is not proven to be the same. These registers or outputs differ, or could not be compared: drv, fin_pop, fout, fout_push, map, mem_addr, mem_en, run, val"
+  },
+  {
+   "module": "lane",
+   "round": 2,
+   "idea": ", the biggest structural win the synthesis tool cannot find is that the two register-file read ports for operands `o0` and `o2` are never both live: `v2` (=`o2`) is consumed only by the ALU ops (op 4\u201311), while `v0` (=`o0`) is consumed only by non-ALU ops (the ALU ops overwrite `v0` before any use). They can share a single register/literal/constant read port selected by the fast opcode decode, removing a whole 8:1 16-bit read mux (and its literal/const mux) from the datapath. I also restructured the `el` next-state mux so the constant/hold terms no longer sit in front of the deep `left` adder.",
+   "why": "The behavior is not proven to be the same. These registers or outputs differ, or could not be compared: drv, fin_pop, fout, fout_push, map, mem_addr, mem_en, run, val"
+  },
+  {
+   "module": "lane",
+   "round": 2,
+   "idea": "ing for timing-critical and area-heavy logic, I made these changes: - The 16-bit temporary `t` used only for its bit 0 is replaced by one-bit pin data, and `val`/`drv` are updated with parallel per-pin writes, removing a 16-bit datapath and the variable-index write decoder. - The ALU `+` and `-` operations now share one adder (op 5 uses `~v2` with carry-in), and the always-one `last` signal is folded away. - The redundant `b2` register is removed (it can never be written or observed), and `ready` compares `cnt` directly to the number of extended operands instead of forming `cnt+1` and `total`.",
+   "why": "The behavior is not proven to be the same. These registers or outputs differ, or could not be compared: drv, fin_pop, fout, fout_push, map, mem_addr, mem_en, run, val"
+  },
+  {
+   "module": "lane",
+   "round": 2,
+   "idea": ", the biggest structural win the synthesis tool cannot find is that the two register-file read ports for operands `o0` and `o2` are never both live: `v2` (=`o2`) is consumed only by the ALU ops (op 4\u201311), while `v0` (=`o0`) is consumed only by non-ALU ops (the ALU ops overwrite `v0` before any use). They can share a single register/literal/constant read port selected by the fast opcode decode, removing a whole 8:1 16-bit read mux (and its literal/const mux) from the datapath. I also restructured the `el` next-state mux so the constant/hold terms no longer sit in front of the deep `left` adder.",
+   "why": "The behavior is not proven to be the same. These registers or outputs differ, or could not be compared: drv, fin_pop, fout, fout_push, map, mem_addr, mem_en, run, val"
+  },
+  {
+   "module": "lane",
+   "round": 2,
+   "idea": "The slow path is shortened by decoding the two possible `w0` sources (`ins` and `b0`) in parallel for the operand-control fields, then selecting those predecoded controls after the word mux. The `o0`/`o1`/`o2` register-word selects are built as balanced mux trees with the slow index bit last, and the step control is flattened into one-hot field/action enables instead of a large default/override case. The always-one `last` signal is removed, and the constant/literal operands are decoded directly without the extra constant table.",
+   "why": "The module does not compile: ERROR: Async reset \\rst_n yields non-constant value 16'mmmmmmmmmmmmmmmm for signal $new.sv:483$shiftx$566_Y."
+  },
+  {
+   "module": "tt_um_protocol_emulator",
+   "round": 2,
+   "idea": "The only pins that are ever observed are 9\u202623 (`uo_out` uses `low[15:9]`, `uio_out`/`uio_oe` use `low[23:16]`/`on[23:16]`), so pins 0\u20268 and `on[15:0]` are no longer decoded at all. Each of the 32 map entries now decodes `map[2:0]` once into a 3\u2011to\u20118 one\u2011hot and reuses it for all eight of its pins, with the lane\u2011enable and `drv`/`val` gating factored out per entry, which shortens the map\u2011to\u2011output cone (no more 5\u2011literal compare, no separate `<24` guard, and the output inversion folds into the final OR level).",
+   "why": "The behavior is not proven to be the same. These registers or outputs differ, or could not be compared: uio_oe, uio_out, uo_out"
+  },
+  {
+   "module": "lane",
+   "round": 2,
+   "idea": "",
+   "why": "The behavior is not proven to be the same. These registers or outputs differ, or could not be compared: drv, fin_pop, fout, fout_push, map, mem_addr, mem_en, run, val"
+  },
+  {
+   "module": "tt_um_protocol_emulator",
+   "round": 2,
+   "idea": " split cleanly by `map[4:3]`: pins 16\u201323 are `map[4]=1,map[3]=0`, pins 9\u201315 are `map[4]=0,map[3]=1` (excluding `map[2:0]==0`). That lets each lane use one shared 3\u21928 decoder plus two group-select terms instead of a 5-bit equality per pin. 2. The `val` term (`!val[i]`) only gates `low`, so I gate it at the lane term while `drv`/group/one-hot stay on the common `on` path. This drops the unused pin decoders, removes the per-pin 5-bit comparators from the critical path (replaced by a shallow shared one-hot decode), and folds the output inversion into the one-hot OR so it lands before the register.",
+   "rtl": "`default_nettype none\nmodule tt_um_protocol_emulator (\n    input  wire [7:0] ui_in, output wire [7:0] uo_out,\n    input  wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,\n    input  wire ena, input wire clk, input wire rst_n\n);\n  // reset ends on a clock edge\n  reg [1:0] rs;\n  always @(posedge clk or negedge rst_n) if (!rst_n) rs <= 0; else rs <= {rs[0], 1'b1};\n  wire rst = rs[1];\n  reg [23:0] meta, level;\n  always @(posedge clk or negedge rst) if (!rst) begin meta <= 0; level <= 0; end\n    else begin meta <= {uio_in, uo_out, ui_in}; level <= meta; end\n\n  wire miso, store; wire [9:0] addr; wire [15:0] word; wire [3:0] start, stop, hpush, hpop;\n  wire [63:0] head, status;\n  host #(.LANES(4)) host (.clk(clk), .rst_n(rst), .sck(ui_in[0]), .cs(ui_in[1]), .mosi(ui_in[2]), .miso(miso),\n      .word(word), .store(store), .addr(addr), .start(start), .stop(stop), .push(hpush), .pop(hpop), .head(head),\n      .status(status));\n  wire [159:0] map; wire [31:0] val, drv;\n\n  wire [15:0] ins0, fi0, fo0; wire [7:0] ma0; wire me0, ok0, room0, pop0, push0, run0;\n  wire [3:0] ic0, oc0;\n  wire hw0 = store & addr[9:8] == 2'd0;\n  sram_256x16 mem0 (.clk(clk), .rst_n(rst), .en(me0 | hw0), .we(hw0), .addr(hw0 ? addr[7:0] : ma0),\n                      .wdata(word), .rdata(ins0));\n  lane lane0 (.clk(clk), .rst_n(rst), .start(start[0]), .stop(stop[0]), .entry(word[7:0]), .run(run0),\n      .mem_en(me0), .mem_addr(ma0), .ins(ins0), .pins(level), .map(map[0 +: 40]),\n      .val(val[0 +: 8]), .drv(drv[0 +: 8]), .fin(fi0), .fin_ok(ok0), .fout_ok(room0),\n      .fin_pop(pop0), .fout_push(push0), .fout(fo0));\n  fifo #(.DEPTH(4)) in0 (.clk(clk), .rst_n(rst), .push(hpush[0]), .pop(pop0), .d(word), .q(fi0), .ok(ok0),\n      .room(), .count(ic0));\n  fifo #(.DEPTH(4)) out0 (.clk(clk), .rst_n(rst), .push(push0), .pop(hpop[0]), .d(fo0), .q(head[0 +: 16]),\n      .ok(), .room(room0), .count(oc0));\n  assign status[0 +: 16] = {run0, 3'd0, oc0, 4'd0, 4'd4 - ic0};\n\n  wire [15:0] ins1, fi1, fo1; wire [7:0] ma1; wire me1, ok1, room1, pop1, push1, run1;\n  wire [3:0] ic1, oc1;\n  wire hw1 = store & addr[9:8] == 2'd1;\n  sram_256x16 mem1 (.clk(clk), .rst_n(rst), .en(me1 | hw1), .we(hw1), .addr(hw1 ? addr[7:0] : ma1),\n                      .wdata(word), .rdata(ins1));\n  lane lane1 (.clk(clk), .rst_n(rst), .start(start[1]), .stop(stop[1]), .entry(word[7:0]), .run(run1),\n      .mem_en(me1), .mem_addr(ma1), .ins(ins1), .pins(level), .map(map[40 +: 40]),\n      .val(val[8 +: 8]), .drv(drv[8 +: 8]), .fin(fi1), .fin_ok(ok1), .fout_ok(room1),\n      .fin_pop(pop1), .fout_push(push1), .fout(fo1));\n  fifo #(.DEPTH(4)) in1 (.clk(clk), .rst_n(rst), .push(hpush[1]), .pop(pop1), .d(word), .q(fi1), .ok(ok1),\n      .room(), .count(ic1));\n  fifo #(.DEPTH(4)) out1 (.clk(clk), .rst_n(rst), .push(push1), .pop(hpop[1]), .d(fo1), .q(head[16 +: 16]),\n      .ok(), .room(room1), .count(oc1));\n  assign status[16 +: 16] = {run1, 3'd0, oc1, 4'd0, 4'd4 - ic1};\n\n  wire [15:0] ins2, fi2, fo2; wire [7:0] ma2; wire me2, ok2, room2, pop2, push2, run2;\n  wire [3:0] ic2, oc2;\n  wire hw2 = store & addr[9:8] == 2'd2;\n  sram_256x16 mem2 (.clk(clk), .rst_n(rst), .en(me2 | hw2), .we(hw2), .addr(hw2 ? addr[7:0] : ma2),\n                      .wdata(word), .rdata(ins2));\n  lane lane2 (.clk(clk), .rst_n(rst), .start(start[2]), .stop(stop[2]), .entry(word[7:0]), .run(run2),\n      .mem_en(me2), .mem_addr(ma2), .ins(ins2), .pins(level), .map(map[80 +: 40]),\n      .val(val[16 +: 8]), .drv(drv[16 +: 8]), .fin(fi2), .fin_ok(ok2), .fout_ok(room2),\n      .fin_pop(pop2), .fout_push(push2), .fout(fo2));\n  fifo #(.DEPTH(4)) in2 (.clk(clk), .rst_n(rst), .push(hpush[2]), .pop(pop2), .d(word), .q(fi2), .ok(ok2),\n      .room(), .count(ic2));\n  fifo #(.DEPTH(4)) out2 (.clk(clk), .rst_n(rst), .push(push2), .pop(hpop[2]), .d(fo2), .q(head[32 +: 16]),\n      .ok(), .room(room2), .count(oc2));\n  assign status[32 +: 16] = {run2, 3'd0, oc2, 4'd0, 4'd4 - ic2};\n\n  wire [15:0] ins3, fi3, fo3; wire [7:0] ma3; wire me3, ok3, room3, pop3, push3, run3;\n  wire [3:0] ic3, oc3;\n  wire hw3 = store & addr[9:8] == 2'd3;\n  sram_256x16 mem3 (.clk(clk), .rst_n(rst), .en(me3 | hw3), .we(hw3), .addr(hw3 ? addr[7:0] : ma3),\n                      .wdata(word), .rdata(ins3));\n  lane lane3 (.clk(clk), .rst_n(rst), .start(start[3]), .stop(stop[3]), .entry(word[7:0]), .run(run3),\n      .mem_en(me3), .mem_addr(ma3), .ins(ins3), .pins(level), .map(map[120 +: 40]),\n      .val(val[24 +: 8]), .drv(drv[24 +: 8]), .fin(fi3), .fin_ok(ok3), .fout_ok(room3),\n      .fin_pop(pop3), .fout_push(push3), .fout(fo3));\n  fifo #(.DEPTH(4)) in3 (.clk(clk), .rst_n(rst), .push(hpush[3]), .pop(pop3), .d(word), .q(fi3), .ok(ok3),\n      .room(), .count(ic3));\n  fifo #(.DEPTH(4)) out3 (.clk(clk), .rst_n(rst), .push(push3), .pop(hpop[3]), .d(fo3), .q(head[48 +: 16]),\n      .ok(), .room(room3), .count(oc3));\n  assign status[48 +: 16] = {run3, 3'd0, oc3, 4'd0, 4'd4 - ic3};\n\n  // Pin switch: only the observed pins are decoded.  Pins split on map[4:3]:\n  //   grpB (map[4]=1,map[3]=0) -> pins 16..23 : need on and low\n  //   grpA (map[4]=0,map[3]=1) -> pins  9..15 : need low only (map[2:0]!=0)\n  // Each lane shares one 3->8 one-hot decode (low map bits) across the group,\n  // instead of a 5-bit equality per pin.  The val term gates only the low term.\n  wire [7:0] onB;    // pins 16..23\n  wire [7:0] lowB;   // pins 16..23\n  wire [7:0] lowA;   // pins  9..15 (index 1..7 used)\n  integer i, k;\n  reg [7:0] oh;      // one-hot of the lane's low 3 map bits\n  reg       gA, gB;  // group selects\n  always @* begin\n    onB  = 8'd0;\n    lowB = 8'd0;\n    lowA = 8'd0;\n    for (i = 0; i < 32; i = i + 1) begin\n      oh = 8'd1 << map[5*i +: 3];          // shared 3->8 decode per lane\n      gB =  map[5*i + 4] & ~map[5*i + 3];  // pins 16..23\n      gA = ~map[5*i + 4] &  map[5*i + 3];  // pins  8..15\n      for (k = 0; k < 8; k = k + 1) begin\n        if (drv[i] && gB && oh[k]) begin\n          onB[k]  = 1'b1;\n          if (!val[i]) lowB[k] = 1'b1;\n        end\n        if (k != 0 && drv[i] && gA && oh[k] && !val[i])\n          lowA[k] = 1'b1;                  // pins 9..15\n      end\n    end\n  end\n\n  // Inversion folds into the one-hot OR and lands before the meta register.\n  assign uio_oe  = onB;                 // on[23:16]\n  assign uio_out = ~lowB;               // ~low[23:16]\n  assign uo_out  = {~lowA[7:1], miso};  // ~low[15:9], miso\n\n  wire unused = &{ena, 1'b0};\nendmodule\n`default_nettype wire\n",
+   "chip": {
+    "ok": true,
+    "area": 247059,
+    "delay": 6017,
+    "log": ""
+   }
   }
  ]
 }
