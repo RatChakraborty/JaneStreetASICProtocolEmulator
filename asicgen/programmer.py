@@ -179,6 +179,7 @@ def main():
     ap.add_argument("design", nargs="?")
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--model", choices=sorted(kaggle.MODELS), help="default: the 32B model of the first test")
     a = ap.parse_args()
     p = Programmer(a.run)
     if a.action != "start" and not p.s:
@@ -186,7 +187,7 @@ def main():
     if a.action == "start" and not a.design:
         ap.error("start needs the directory of a design")
     if a.action == "start":
-        p.start(a.design, samples=a.samples, rounds=a.rounds)
+        p.start(a.design, model=a.model or kaggle.CODER_32B, samples=a.samples, rounds=a.rounds)
     if a.action != "show":
         print(p.step())
     p.show()
