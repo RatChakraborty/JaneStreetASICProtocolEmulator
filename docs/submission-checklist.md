@@ -19,7 +19,7 @@ agent's chip (`designs/generated_c2`). On December 30 the chip from the instruct
 | Gate-level simulation, recommended | Met | 26 programs for Track B, 14 for the design agent's chip |
 
 **`designs/evolved_e643`:** its layout (run 52715225010) passes the GDS, routing, LVS, antenna, precheck and start-up checks with a slowest path of 13.83 ns, and all
-22 hand-written programs pass on its netlist (run 52729177302). The cells fill 56% of the area. Its deep queues were designed by hand, not by an agent.
+26 hand-written programs pass on its netlist (run 53300375028). The cells fill 56% of the area. Its deep queues were designed by hand, not by an agent.
 
 ## What the entry has to contain
 

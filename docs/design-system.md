@@ -461,7 +461,8 @@ All 22 hand-written programs pass in simulation and on the netlist of the first 
 target in modes 1 to 3 for a controller at 3 MHz. The fourth is a CAN node in one lane. It removes the stuffed bits, follows the sender's clock, computes the
 checksum bit by bit and acknowledges a frame only if it is right. Its checker sends a damaged frame, a frame that another node stops, a remote frame and one
 with a stuffed bit after the checksum, and sender clocks are off by up to 0.4%. On `evolved_e643` it also received 160 random frames with clocks off by up to 0.5%. Like the others, these
-programs were written by the author of the checkers.
+programs were written by the author of the checkers. All 26 hand-written programs pass on the final netlists of
+`evolved_e643` (Actions run 53300375028) and `t43_deep` (run 53300377297).
 
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
 
