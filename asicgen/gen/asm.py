@@ -41,6 +41,8 @@ def check(t):
                 raise CompileError(f"({op} ...) needs (seq ...) for its branches")
             check(x)
         return expression(args[0]) if op in ("repeat", "if") else None
+    if op in OPERANDS:
+        raise CompileError(f"{op} cannot stand inside another statement. Use labels with {'rep or ' * (op == 'nop')}djnz instead of the statement around it")
     if op not in FORMS:
         raise CompileError(f"unknown statement ({op} ...)")
     if len(args) != len(FORMS[op]):
@@ -68,6 +70,32 @@ def expression(x):
     expression(x[2])
 
 
+def pieces(x):
+    """A line outside of any statement, cut into labels, control lines and statements. Control lines may be in parentheses."""
+    out = []
+    while x := x.strip():
+        label = re.match(r"\w+:", x)
+        if label:
+            end = label.end()
+        elif x[0] == "(":
+            depth = 0
+            for k, c in enumerate(x):
+                depth += {"(": 1, ")": -1}.get(c, 0)
+                if depth == 0:
+                    break
+            if depth:
+                return [*out, x]                     # goes on in the next line
+            end = k + 1
+        else:
+            return [*out, x]
+        piece, x = x[:end], x[end:]
+        if x and x[0] == ")":
+            return [*out, piece + x]                 # one too many, for the message about it
+        inner = piece.strip("() ")
+        out.append(inner if piece[0] == "(" and "(" not in inner and inner.split()[:1] and inner.split()[0] in OPERANDS else piece)
+    return out
+
+
 def items_of(text, first):
     """[(line number, item)] of one lane. Neighboring lines with statements make one item, so the compiler can merge them."""
     out, block, at, depth = [], [], 0, 0
@@ -85,22 +113,25 @@ def items_of(text, first):
             block.clear()
     for no, raw in enumerate(text.splitlines(), first):
         x = raw.split(";")[0].strip()
-        if not x:
-            continue
-        label, words = re.fullmatch(r"(\w+):", x), x.split()
-        if depth == 0 and (label or words[0] in OPERANDS):
-            close()
-            if not label and len(words) - 1 != len(OPERANDS[words[0]]):
-                raise CompileError(f"line {no}: {x}: write it as {' '.join([words[0], *OPERANDS[words[0]]])}")
-            out.append((no, ("label", label[1]) if label else tuple(words)))
-            continue
-        if depth == 0 and x[0] != "(":
-            raise CompileError(f"line {no}: {x!r} is neither a statement in parentheses, a label nor a control line")
-        depth += x.count("(") - x.count(")")
-        if depth < 0:
-            raise CompileError(f"line {no}: a ) without its (")
-        at = at if block else no
-        block.append(x)
+        head, d = 0, depth
+        while d and head < len(x):                   # the rest of a statement from the lines before
+            d += {"(": 1, ")": -1}.get(x[head], 0)
+            head += 1
+        for x in [x[:head]] * bool(head) + pieces(x[head:]):
+            label, words = re.fullmatch(r"(\w+):", x), x.split()
+            if depth == 0 and (label or words[0] in OPERANDS):
+                close()
+                if not label and len(words) - 1 != len(OPERANDS[words[0]]):
+                    raise CompileError(f"line {no}: {x}: write it as {' '.join([words[0], *OPERANDS[words[0]]])}")
+                out.append((no, ("label", label[1]) if label else tuple(words)))
+                continue
+            if depth == 0 and x[0] != "(":
+                raise CompileError(f"line {no}: {x!r} is neither a statement in parentheses, a label nor a control line")
+            depth += x.count("(") - x.count(")")
+            if depth < 0:
+                raise CompileError(f"line {no}: a ) without its (")
+            at = at if block else no
+            block.append(x)
     if depth:
         raise CompileError(f"line {at}: a statement that starts here has no )")
     close()
@@ -115,7 +146,7 @@ def lane(t, items, pin_of):
     if len(ln.regs) > 8:
         raise CompileError(f"line {items[0][0]}: {len(ln.regs)} registers, but a lane has 8")
     if len(ln.pins) > t.d["pin_slots"]:
-        raise CompileError(f"line {items[0][0]}: {len(ln.pins)} pins, but a lane has {t.d['pin_slots']}")
+        raise CompileError(f"line {items[0][0]}: {len(ln.pins)} pins, but a lane has {t.d['pin_slots']}. Let two lanes share them")
     ctl, labels = t.control, [i[1] for _, i in items if i[0] == "label"]
     code = [ctl["misc"] << 11 | table.MISC["map"] << 9 | s << 5 | pin_of[p] for p, s in ln.pins.items()]
     for k, (no, i) in enumerate(items):
@@ -132,7 +163,7 @@ def lane(t, items, pin_of):
                     raise CompileError(f"{line}: the count must be from 1 to 255")
                 body = [x for _, x in items[k + 1:]]
                 if ("label", i[2]) not in body or all(x[0] == "label" for x in body[:body.index(("label", i[2]))]):
-                    raise CompileError(f"{line}: the label must come later, with something to repeat before it")
+                    raise CompileError(f"{line}: the label must come later, with something to repeat before it. It marks the end of the repeated part")
             if i[0] == "seq":
                 code += ln.body(i)
             elif i[0] == "label":

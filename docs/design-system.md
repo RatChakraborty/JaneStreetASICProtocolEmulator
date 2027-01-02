@@ -470,6 +470,11 @@ of 11 in all. The manual and the assembler did not change during the test. The d
 and every program put them in one lane, which drives 8, or named the wrong pins. Many other failures are syntax, such as a control line (`djnz`, `rep`) in parentheses. The
 older 32B model solved 1 of 11 on Track B, but model and chip both differ there, so the two results do not compare the chips.
 
+After the test the assembler was changed to accept control lines in parentheses and several pieces on one line, and its messages and the manual now explain the end
+label of `rep` and how two lanes share a protocol with many pins. The images of all hand-written programs stayed the same. Of the 168 programs from the test, 99 assemble now
+against 75 before, and one for the flash reader passes as it was written. This does not count towards the 8 of 11. The changes were made after seeing the failures, so
+only new protocols could measure what they are worth.
+
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open

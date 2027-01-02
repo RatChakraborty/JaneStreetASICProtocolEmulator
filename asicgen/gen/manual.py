@@ -34,6 +34,27 @@ djnz n again              ; gives up after 100 looks
 (set READY 0)
 jmp loop
 """
+REP = """rep 16 done
+(set CLK 1) (adv 10)
+(set CLK 0) (adv 10)
+done:                     ; 16 pulses, and then the program goes on here
+"""
+SHARED = """pin BIT uo1
+pin GO uo2
+pin EXTRA uo3
+lane
+(set GO 0)
+loop:
+(pull d)
+(set BIT (shr d 15)) (adv 4) (set GO 1)               ; BIT is steady before GO rises
+(adv 20) (set GO 0) (adv 20)
+jmp loop
+lane
+loop:
+(wait GO 0) (wait GO 1)
+(let b (in BIT)) (set EXTRA b)
+jmp loop
+"""
 
 TEXT = """# {title}
 
@@ -78,7 +99,7 @@ An expression is a register, a number up to 65535, `(in P)` for the level of a p
 without a sign. `eq` gives 1 or 0. `shl` and `shr` shift by the low 4 bits of a register. There is no "less than": compare with
 `(shr (sub a b) 15)`, which is 1 if a is smaller, for values below 32768.
 
-Control lines stand alone on a line:
+Control lines are not statements and cannot stand inside one, so none fits into a `repeat` or an `if`. Parentheses around them are allowed:
 
 | Line | Meaning |
 |---|---|
@@ -86,11 +107,16 @@ Control lines stand alone on a line:
 | `jmp name` | Go to the label |
 | `brz r name` | Go there if register r is 0 |
 | `djnz r name` | Subtract 1 from r, and go there unless it is now 0 |
-| `rep N name` | Repeat what follows, up to the label, N times. N is a number up to 255 or a register that is not 0. The label must come later. Costs nothing per round |
+| `rep N name` | Repeat what follows, up to the label, N times. N is a number up to 255 or a register that is not 0. The label marks the **end** of the repeated part, so it comes later. Costs nothing per round |
 | `nop`, `halt` | Do nothing for one clock; stop the lane and leave its pins as they are |
 
 ```asm
 {control}```
+
+`rep` in use:
+
+```asm
+{rep}```
 
 ## Time
 
@@ -104,6 +130,15 @@ Control lines stand alone on a line:
   a `pull` in a loop, use a `wait` for a known level before the next exact interval.
 - Without `adv`, time follows from the number of words: every instruction takes one clock per word. `asm.py --list` shows them.
 - Pin levels are seen 2 to 3 clocks late.
+
+## More pins than one lane has
+
+A lane can use {slots} different pins, and every name in its statements counts, inputs too. A protocol with more pins needs two lanes. The host's values
+reach only one of them, so that lane passes on what the other needs, over spare pins or over pins that the other device ignores at that moment. Here
+lane 1 drives a pin with the highest bit of every value that lane 0 gets:
+
+```asm
+{shared}```
 
 ## What an instruction costs
 
@@ -160,7 +195,7 @@ def manual(d, title):
     ops = [n for n in mine.BASE if n.startswith("let_") and n != "let_in"]
     base = [n for n in mine.BASE if n not in ops]
     return TEXT.format(title=title, lanes=t.lanes, slots=t.d["pin_slots"], fifo=t.d["fifo"], small=", ".join(map(str, t.small)),
-                       example=EXAMPLE, control=CONTROL, base="- `(let R (op E E))` for every operator\n" + rows(t, base),
+                       example=EXAMPLE, control=CONTROL, rep=REP, shared=SHARED, base="- `(let R (op E E))` for every operator\n" + rows(t, base),
                        added=rows(t, [i["name"] for i in d["instructions"]]))
 
 

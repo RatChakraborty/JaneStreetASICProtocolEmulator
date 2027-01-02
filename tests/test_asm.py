@@ -56,16 +56,26 @@ def test_the_manual_and_its_examples():
     from asicgen.gen import manual
     text = (CHIP / "ISA.md").read_text()
     assert text == manual.manual(TABLE, json.loads((CHIP / "layout.json").read_text())["title"])
-    first, second = re.findall(r"```asm\n(.*?)```", text, re.S)
+    first, second, third, fourth = re.findall(r"```asm\n(.*?)```", text, re.S)
     job = programmer.assemble(CHIP, first)
     assert chipbench.run(CHIP, ["uart_tx"], which="visible", programs={"uart_tx": job})["uart_tx"]["passed"]
     assert programmer.assemble(CHIP, second)["words"] < 20
+    assert programmer.assemble(CHIP, "pin CLK uo1\nlane\n" + third)["words"] == 10
+    assert len(programmer.assemble(CHIP, fourth)["lanes"]) == 2
+
+
+@pytest.mark.parametrize("loose,strict", [
+    ("a: (let n 3)\n(djnz n a)\n(nop)", "a:\n(let n 3)\ndjnz n a\nnop"), ("(let n 3) (brz n a) (let n 4)\na:", "(let n 3)\nbrz n a\n(let n 4)\na:"),
+    ("(rep 3 b) (set TX 1)\n(set TX 0) b: nop", "rep 3 b\n(set TX 1) (set TX 0)\nb:\nnop"), ("a: jmp a", "a:\njmp a"),
+    ("a: (repeat 3\n(set TX 1)) (jmp a)", "a:\n(repeat 3 (set TX 1))\njmp a")])
+def test_looser_forms_give_the_same_program(loose, strict):
+    assert asm.assemble(TABLE, loose, {"TX": "out"}) == asm.assemble(TABLE, strict, {"TX": "out"})
 
 
 @pytest.mark.parametrize("text,error", [
     ("(set TX 1)\n(sett TX 1)", "line 1: unknown statement .sett"), ("nop\n(let D 1)", "line 2: .let ....* needs a register"),
     ("(wait A x)", "needs 0 or 1"), ("jmp out", "line 1: jmp out: there is no label out"), ("(set TX (and d 1)", "line 1: .* has no "),
-    ("djnz n a\na:", "line 1: djnz n a: no statement uses a register n"), ("mov a b", "neither a statement"),
+    ("djnz n a\na:", "line 1: djnz n a: no statement uses a register n"), ("mov a b", "neither a statement"), ("(repeat 3 (nop))", "nop cannot stand inside"),
     ("(repeat 4 (repeat 4 (repeat 4 (set A 1))))", "nested"), ("pin A uo0\n(set A 1)", "host link"),
     ("pin A uo1\n(set B 1)", "no pin line for B"), ("(let a b c)", "takes 2 operands"), ("(let d (in 3))", "unknown expression")])
 def test_errors_name_the_line_and_the_cause(text, error):
