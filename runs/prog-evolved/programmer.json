@@ -5,9 +5,9 @@
  "samples": 8,
  "rounds": 3,
  "parents": 2,
- "round": 1,
+ "round": 2,
  "job": {
-  "id": "prog-evolved-r1",
+  "id": "prog-evolved-r2",
   "ref": "asicgen-programmer-q4"
  },
  "jobs": [
@@ -31,6 +31,29 @@
     "slots": 4,
     "ready": 1798849127.6433656,
     "tokens_per_second": 100.9,
+    "server": ""
+   }
+  },
+  {
+   "id": "prog-evolved-r1",
+   "log": {
+    "engine": "llama.cpp",
+    "seconds": {
+     "engine": 21,
+     "downloaded": 628,
+     "started": 868,
+     "done": 10821
+    },
+    "notes": [
+     "b13895: ['cudart-llama-b13895-bin-ubuntu-cuda-12.8-x64.tar.gz', 'llama-b13895-bin-ubuntu-cuda-12.8-x64.tar.gz']",
+     "Available devices:\n  CUDA0: Tesla T4 (14911 MiB, 14806 MiB free)\n  CUDA1: Tesla T4 (14911 MiB, 14806 MiB free)\n",
+     "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  148K   20G   1% /kaggle/working\n               total        used        free      shared  buff/cache   available\nMem:              31           1          22           0           7          29\nSwap:              0           0           0\nname, memory.total [MiB]\nTesla T4, 15360 MiB\nTesla T4, 15360 MiB\n",
+     "memory.used [MiB]\n12665 MiB\n13045 MiB\n               total        used        free      shared  buff/cache   available\nMem:              31           2           0           0          28          28\nSwap:              0           0           0\n"
+    ],
+    "llama_cpp": "b13895",
+    "slots": 4,
+    "ready": 1798872172.4902008,
+    "tokens_per_second": 97.2,
     "server": ""
    }
   }
@@ -230,6 +253,102 @@
     "clocks": 2155,
     "words": 19,
     "feedback": "On the chip, a checker reports: BCLK high for 25\nThis was 2155 clocks after the start. The host had received []."
+   },
+   {
+    "id": "18f3feb6eb",
+    "parent": "459bd14fe2",
+    "round": 1,
+    "source": "pin BCLK uo1\npin WS   uo2\npin SD   uo3\nlane\n(set BCLK 0) (set WS 0) (set SD 0)\n(let ch 0)                                ; 0 = left, 1 = right\nloop:\n(pull d)                                  ; BCLK held low, wait for a sample\n(let b 16)\nbitloop:\n(adv 20) (set BCLK 1)\n(adv 20) (set BCLK 0) (set SD (and d 1)) (let d (shr d 1))\nbrz ch right\ndjnz b bitloop\n(let ch 1) (set WS 1)\njmp loop\nright:\n(let ch 0) (set WS 0)\ndjnz b bitloop\njmp loop",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 26,
+    "feedback": "On the chip, a checker reports: time limit: no activity seen\nThis was 400000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "7105dda5a8",
+    "parent": "459bd14fe2",
+    "round": 1,
+    "source": "; Stereo I2S master: BCLK 40 clocks (20 low, 20 high), idles low.\n; WS 0 = left, toggles every 16 BCLK periods; SD MSB first, one period after\n; the WS change, so the LSB lands in the first period of the next phase.\npin BCLK uo1\npin WS   uo2\npin SD   uo3\nlane\n(set BCLK 0) (set WS 0) (set SD 0)      ; idle levels in 4 clocks\n(let w 0)                               ; WS level, 0 = left\nloop:\n(pull d)                                ; hold BCLK low, wait for the sample\n(wait BCLK 0)                           ; deadline = now, BCLK already low\n(let b 16)\nbit:\n(set BCLK 0)                            ; fall\n(set SD (shr d 15)) (let d (shl d 1))   ; data while BCLK is low\n(adv 20) (set BCLK 1)                   ; rise 20 clocks later\n(adv 20)                                ; next fall, 40 clocks per period\ndjnz b bit                              ; 16 periods = one sample\n(let w (xor w 1)) (set WS w)            ; WS changes with the last bit's fall\njmp loop",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 25,
+    "feedback": "On the chip, a checker reports: time limit: no activity seen\nThis was 400000 clocks after the start. The host had received []."
+   },
+   {
+    "id": "7ad8094a5a",
+    "parent": "459bd14fe2",
+    "round": 1,
+    "source": "pin BCLK uo1\npin WS   uo2\npin SD   uo3\nlane\n; idle levels: BCLK 0, WS 0 (left), SD 0 - set in the first few clocks\n(set BCLK 0)\n(set WS 0)\n(set SD 0)\n; main loop: pull a 16-bit sample, then send it MSB first\nloop:\n(pull d)                               ; get the next sample from the host\n(let b 16)                             ; 16 bits per sample\nbit:\n(set SD (shr d 15))                    ; output MSB\n(let d (shl d 1))                      ; shift left for the next bit\n(adv 19) (set BCLK 1)                  ; BCLK rises after 20 clocks (setup time)\n(adv 20) (set BCLK 0)                  ; BCLK falls after 20 clocks\n(djnz b bit)                           ; next bit or done\n; after 16 bits, toggle WS for the next channel\n(let w (in WS))\n(let w (xor w 1))\n(set WS w)\n(set BCLK 0)                           ; make sure BCLK is low\njmp loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 14: unknown statement (djnz ...)"
+   },
+   {
+    "id": "18f37d76a7",
+    "parent": "293fd71e44",
+    "round": 1,
+    "source": "; Stereo I2S bus master: BCLK 1.5 MHz (40 clocks), 16 bits per sample, WS low = left.\n; MSB comes one BCLK period after a WS change, LSB goes out in the first period of the\n; next WS slot, so WS is switched on the same edge that sends the previous LSB.\n; BCLK, WS and SD idle at 0 and are held there while no host value is waiting.\n; All adv values are kept in the free-number list so every adv is one word and the\n; fused shift/send group fires, keeping the lane on the deadline.\npin BCLK uo1\npin WS   uo2\npin SD   uo3\nlane\n; idle levels within a few clocks of the start\n(set BCLK 0)\n(set WS 0)\n(set SD 0)\n; 10 = half of the 40-clock BCLK period; 16 = bits per sample\n(let t 10)\n(let n 16)\n; first host value: at least 600 clocks away, so pull waits and sets the deadline\n(pull d)\n; one sample: WS goes one edge before the MSB, then 16 edges send the bits\nnext:\n(set WS 1)\n(set WS 0)\n(let n 16)\nbit:\n(set BCLK 0)\n(set SD (shr d 7)) (let d (shl d 1)) (adv t)\n(set BCLK 1) (adv t)\n(set BCLK 0) (adv t)\n(set BCLK 1) (adv t)\ndjnz n bit\njmp next\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1529,
+    "words": 25,
+    "feedback": "On the chip, a checker reports: BCLK high for 10\nThis was 1529 clocks after the start. The host had received []."
+   },
+   {
+    "id": "1f542220fc",
+    "parent": "293fd71e44",
+    "round": 1,
+    "source": "; Stereo I2S bus master.\n; BCLK: 40 clocks per period, 20 low / 20 high, idles low and is held low\n;       whenever no host value is waiting.\n; WS:   low = left, high = right.  It changes on a BCLK fall, 40 clocks before\n;       the MSB, and again on the fall that starts the next slot, which is the\n;       same fall that sends the last bit (16 BCLK periods per sample).\n; SD:   MSB one BCLK period after the WS change, then one bit per BCLK period.\npin BCLK uo1\npin WS   uo2\npin SD   uo3\nlane\n; idle levels, well within 300 clocks of the start\n(set BCLK 0)\n(set WS 0)\n(set SD 0)\n; first host value: arrives at least 600 clocks after the start, so this waits\n; and the deadline becomes the moment the value arrived\n(pull d)\n; --- one BCLK period: low half ---\n(set BCLK 0)\n(set WS 0)\n(set SD (shr d 7)) (let d (shl d 1))\n(adv 20)\n; --- rising edge: the receiver samples WS and the MSB ---\n(set BCLK 1)\n(adv 20)\n; --- falling edge: WS goes to the next channel, the slot counter starts ---\n(let t 620)\nrep 15 bit\n(set WS 1)\njmp slot\nbit:\n(set BCLK 0)\n(set SD (shr d 7)) (let d (shl d 1))\n(adv 20)\n(set BCLK 1)\n(adv 20)\n(set WS 0)\ndjnz t bit\n; --- last bit of this sample: sent in the first period of the next one ---\nslot:\n(set BCLK 0)\n(set SD (shr d 7)) (let d (shl d 1))\n(adv 20)\n(set BCLK 1)\n(adv 20)\n(set WS 1)\n; --- next sample, or hold BCLK low while the host has nothing to give ---\nwait2:\n(pull d)\n(set BCLK 0)\n(set WS 0)\n(set SD (shr d 7)) (let d (shl d 1))\n(adv 20)\n(set BCLK 1)\n(adv 20)\n(let t 620)\nrep 15 bit2\n(set WS 1)\njmp slot2\nbit2:\n(set BCLK 0)\n(set SD (shr d 7)) (let d (shl d 1))\n(adv 20)\n(set BCLK 1)\n(adv 20)\n(set WS 0)\ndjnz t bit2\nslot2:\n(set BCLK 0)\n(set SD (shr d 7)) (let d (shl d 1))\n(adv 20)\n(set BCLK 1)\n(adv 20)\n(set WS 0)\njmp wait2\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1555,
+    "words": 55,
+    "feedback": "On the chip, a checker reports: BCLK high for 25\nThis was 1555 clocks after the start. The host had received []."
+   },
+   {
+    "id": "7402124a72",
+    "parent": "293fd71e44",
+    "round": 1,
+    "source": "; Stereo I2S bus master.\n; BCLK: 40-clock period, 20 high / 20 low, idles 0.\n; WS: 0 = left, 1 = right, changes only while BCLK is low.\n; SD: changes only while BCLK is low, MSB one BCLK period after WS changes.\npin BCLK uo1\npin WS   uo2\npin SD   uo3\nlane\n; Idle levels within a few clocks of the start.\n(set BCLK 0)\n(set WS 0)\n(set SD 0)\nloop:\n; Wait for the next host sample. BCLK stays low while waiting.\n(pull d)\n(wait BCLK 0)          ; deadline = now, also when pull did not wait\n; WS changes while BCLK is low, at the falling edge of the previous LSB.\n(set WS (shr d 15))    ; left sample: WS 0, right sample: WS 1\n(set n 16)\nbit:\n; SD changes while BCLK is low; this fused group is one word.\n(set SD (shr d 7)) (let d (shl d 1)) (adv 20)\n; Rising edge: the receiver samples SD here. First statement after adv, so exact.\n(set BCLK 1)\n; Falling edge at the next deadline: BCLK high is exactly 20 clocks.\n(set BCLK 0) (adv 20)\ndjnz n bit\njmp loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 15: (set ...) needs a pin, in upper case where it has n"
+   },
+   {
+    "id": "73fc1376ae",
+    "parent": "new",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------\n; I2S bus master, 4 identical lanes (lane 0 talks to the host,\n; lanes 1..3 repeat the frame on their own pins and take no host\n; values, they just run the same waveform).\n;\n; BCLK  = uo1,  period 40 clocks: low 20, high 20, idles at 0\n; WS    = uo2,  low = left, high = right, changes every 16 BCLK\n;               periods (640 clocks), always with BCLK low\n; SD    = uo3,  16 bit samples, MSB first, changes 6 clocks after\n;               BCLK falls, so it is stable 14 clocks before the\n;               rising edge at which the receiver samples\n;\n; Timing of one frame (WS period), T = frame start:\n;   T+0    BCLK falls, WS changes, SD gets the last bit of the\n;          previous sample (first BCLK period of this WS period)\n;   T+20   BCLK rises  (receiver samples)\n;   T+40   BCLK falls, MSB of the new sample on SD ...\n;   the 16th bit leaves in the first period of the next WS period\n;\n; One bit period costs 6 + 14 + 20 = 40 clocks, so 16 periods are\n; exactly 640 clocks and the frame never drifts.\n; ---------------------------------------------------------------\n\npin BCLK uo1\npin WS   uo2\npin SD   uo3\n\nlane                                     ; lane 0\n(set BCLK 0) (set WS 0) (set SD 0)       ; idle levels at once\n(let c 20) (let w 0) (let s 0) (let d 0)\nloop:\n(pull d)                                 ; left sample first\n(set WS w) (let w (xor w 1))\n(set BCLK 0)\n(adv 6) (set SD (shr d 15)) (let d (shl d 1))\n(adv 14) (set BCLK 1)\n(adv c)\n(rep 15 (set BCLK 0) (adv 6) (set SD (shr d 15)) (let d (shl d 1)) (adv 14) (set BCLK 1) (adv c))\njmp loop\n\nlane                                     ; lane 1\n(set BCLK 0) (set WS 0) (set SD 0)\n(let c 20) (let w 0) (let s 0)\nloop:\n(set WS w) (let w (xor w 1))\n(let d 0)                                ; silence: 0 on SD\n(set BCLK 0)\n(adv 6) (set SD (shr d 15)) (let d (shl d 1))\n(adv 14) (set BCLK 1)\n(adv c)\n(rep 15 (set BCLK 0) (adv 6) (set SD (shr d 15)) (let d (shl d 1)) (adv 14) (set BCLK 1) (adv c))\njmp loop\n\nlane                                     ; lane 2\n(set BCLK 0) (set WS 0) (set SD 0)\n(let c 20) (let w 0) (let s 0)\nloop:\n(set WS w) (let w (xor w 1))\n(let d 0)\n(set BCLK 0)\n(adv 6) (set SD (shr d 15)) (let d (shl d 1))\n(adv 14) (set BCLK 1)\n(adv c)\n(rep 15 (set BCLK 0) (adv 6) (set SD (shr d 15)) (let d (shl d 1)) (adv 14) (set BCLK 1) (adv c))\njmp loop\n\nlane                                     ; lane 3\n(set BCLK 0) (set WS 0) (set SD 0)\n(let c 20) (let w 0) (let s 0)\nloop:\n(set WS w) (let w (xor w 1))\n(let d 0)\n(set BCLK 0)\n(adv 6) (set SD (shr d 15)) (let d (shl d 1))\n(adv 14) (set BCLK 1)\n(adv c)\n(rep 15 (set BCLK 0) (adv 6) (set SD (shr d 15)) (let d (shl d 1)) (adv 14) (set BCLK 1) (adv c))\njmp loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 32: unknown statement (rep ...)"
+   },
+   {
+    "id": "691ea193cc",
+    "parent": "new",
+    "round": 1,
+    "source": "; ---- I2S bus master: BCLK 40 clocks (20 high / 20 low), 16 BCLK periods per sample\n; WS changes at the start of a BCLK period and the MSB follows one full period later,\n; so the LSB of a sample is sent in the first period of the next slot.\n; SD is written 8 clocks after BCLK falls, so it is stable well before BCLK rises.\n; A host value is taken at every slot start; while waiting BCLK stays low (idle).\n\npin BCLK uo1\npin WS uo2\npin SD uo3\n\nlane\n\n(let b 0)                     ; buffer for the value taken from the host\n(let d 0)                     ; shift register, MSB first\n(let w 0)                     ; WS level of the sample being sent: left = 0\n(set BCLK 0)                  ; idle levels, reached in a few clocks\n(set WS 0)\n(set SD 0)\n\nmain:\n(set BCLK 0)                  ; slot start: falling edge, line still low\n(adv 4)                       ; small gap before taking the value\n(pull b)                      ; wait for the host if the queue is empty (BCLK stays low)\n(set WS w)                    ; WS changes while BCLK is 0\n(set SD (shr d 15))           ; last bit of the previous sample goes out in this period\n(let d b)                     ; next sample into the shift register\n(let w (xor w 1))             ; left / right / left ...\n(set BCLK 1) (adv 12)         ; receiver samples the previous LSB here: low 20, high 20\n(set BCLK 0) (adv 20)         ; falling edge, slot start period is over\n(rep 15 bits)                 ; 15 periods carry bits 15..1 of the new sample,\n                              ; its MSB is in the first of them, one period after WS changed\njmp main\n\nbits:\n(set BCLK 0) (adv 8)                                  ; falling edge\n(set SD (shr d 15)) (let d (shl d 1)) (adv 12)        ; MSB first, bit out 8 clocks after the fall\n(set BCLK 1) (adv 20)                                 ; rising edge: receiver samples it",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 21: unknown statement (rep ...)"
    }
   ],
   "dmx_tx": [
@@ -426,6 +545,102 @@
     "clocks": 5330,
     "words": 51,
     "feedback": "On the chip, a checker reports: frame bits\nThis was 5330 clocks after the start. The host had received []."
+   },
+   {
+    "id": "eb005009f5",
+    "parent": "new",
+    "round": 1,
+    "source": "; ---- MDIO clause 22 read, lane 0 -------------------------------------\n; MDC  = uo1  (push-pull, idles low)\n; MDIO = uio0 (open drain, external pull-up, idles released)\n;\n; MDC period 40 clocks (667 ns = 1.5 MHz, >= the 24 clock minimum):\n;   high 24 clocks, low 16 clocks.\n; Host driven bits change MDIO on the falling edge, so they are stable\n; 16 clocks (13 real) before the next rising edge.\n; Read bits: the PHY settles <=18 clocks after a rising edge, so bit i is\n; sampled 32 clocks after that rising edge, 8 clocks before the next one.\n; Frame: 32 ones + 14 host bits (MSB first) + 2 turnaround periods +\n;        16 PHY bits (MSB first) -> pushed to the host, then repeat.\n\npin MDC uo1\npin MDIO uio0\nlane\n\n    (set MDC 0)                  ; MDC idles low, set at clock 0 (<300)\n    (oe MDIO 0)                  ; MDIO released (high through the pull-up)\n\ntop:\n    (pull t)                     ; 14 bit frame from the host, waits if late\n    (wait MDC 0)                 ; MDC is low: resyncs the deadline\n\nrep 32 pre:                      ; preamble: 32 ones = MDIO released\n    (set MDC 1) (adv 24) (set MDC 0) (adv 16)\npre:\n\nrep 14 txl:                      ; start 01, opcode 10, phy addr, reg addr\n    (set MDC 1) (adv 24) (set MDC 0) (adv 8)\n    (oe MDIO (xor (shr t 15) 1)) ; drive 0 for a logical 0, release for 1\n    (let t (shl t 1))\n    (adv 8)\ntxl:\n\nrep 2 tal:                       ; turnaround: MDIO free, PHY pulls it low\n    (set MDC 1) (adv 24) (set MDC 0) (adv 16)\ntal:\n\n    (let d 0)                    ; clear the data accumulator\nrep 16 rxl:                      ; 16 data bits, MSB first\n    (set MDC 1) (adv 24)         ; rising edge, 24 clocks high\n    (set MDC 0) (adv 8)          ; falling edge, sample point 32 after edge\n    (let b (in MDIO))            ; PHY bit, settled long before (18 clock max)\n    (let d (shl d 1))\n    (let d (or d b))\n    (adv 8)                      ; now at the next rising edge\nrxl:\n\n    (push d)                     ; 16 bit data to the host\njmp top\n\nlane\nhalt                             ; lane 1 idle: keeps MDIO/MDC free\n\nlane\nhalt                             ; lane 2 idle\n\nlane\nhalt                             ; lane 3 idle",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 25: rep 32 pre:: there is no label pre:"
+   },
+   {
+    "id": "3d84e86d15",
+    "parent": "new",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------\n; MDIO (clause 22) read transaction, single lane\n;\n; MDC  : output, idles low, 12 clocks high + 12 clocks low  (period 24)\n; MDIO : open drain, released high by the external pull-up\n;\n; The 14 bit frame word from the host is kept in d with the first bit\n; to be sent in bit 14.  One bit period is 24 clocks:\n;\n;   MDIO is changed 6 clocks after a falling edge, i.e. 18 clocks\n;   before the rising edge that clocks it out, and it is stable for\n;   the whole 18 clocks before that edge and for the whole 12 clocks\n;   after it (\"stable around each rising edge\").\n;\n; Reading back: the 16 bits are shifted in with\n;   (let d (or (in MDIO) (shl d 1)))\n; whose sample point is 2 clocks before the MDC rising edge (pin reads\n; are seen 2..3 clocks late), i.e. \"just before the rising edge\", and\n; 16 clocks after the previous edge, i.e. after the device has settled\n; (it may change MDIO up to 18 clocks after an edge, and it changes it\n; in the second turn-around period, 12 clocks before the first data\n; edge).\n;\n; Turn-around: MDIO is released for the two periods after the frame;\n; the device pulls it low in the second one, which we do not disturb.\n; ---------------------------------------------------------------------\npin MDC uo1\npin MDIO uio0\nlane\nloop:\n(oe MDIO 0) (set MDC 0)                      ; idle: MDIO released, MDC low\n(pull d)                                     ; 14 bit frame word, waits for it\n(wait MDC 0)                                 ; deadline = now, 6 clocks after the last falling edge\n(let d (shl d 1))                            ; first bit to be sent in bit 14\n\n; --- 32 preamble ones: MDIO stays released -------------------------\nrep 32 pre\n(set MDC 1) (adv 12)                         ; rising edge\n(set MDC 0) (adv 12)                         ; falling edge\npre:\n\n; --- 01 10 PA4..PA0 RA4..RA0, most significant bit first -----------\nrep 14 frm\n(set MDC 1) (adv 6) (set MDIO (shr d 14))    ; rise, MDIO set 18 clocks before it\n(adv 6) (set MDC 0) (adv 12)                 ; 12 clocks high, then low again\n(set MDIO 0) (let d (shl d 1))               ; spare clocks, next bit ready in the low phase\nfrm:\n\n; --- release MDIO: turn-around, 0 in the second period, then data --\n(oe MDIO 0)                                  ; release before the first turn-around period\n(set MDC 1) (adv 12)                         ; TA period 1\n(set MDC 0) (adv 12)                         ; TA period 2, device drives 0 here\n(let d 0)                                    ; clear the shift register\nrep 16 dat\n(set MDC 1) (adv 10)                         ; rise\n(adv 2) (set MDC 0) (adv 12)                 ; 12 clocks high\n(let d (or (in MDIO) (shl d 1)))             ; sample 2 clocks before this rising edge\ndat:\n\n(push d)                                     ; the 16 bit data to the host\n(set MDC 0) (oe MDIO 0)                      ; MDC idle low, MDIO released\njmp loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1535,
+    "words": 43,
+    "feedback": "On the chip, a checker reports: MDC too fast\nThis was 1535 clocks after the start. The host had received []."
+   },
+   {
+    "id": "37736dd313",
+    "parent": "6f45bcbcd0",
+    "round": 1,
+    "source": "; MDIO clause-22 read transaction\n; MDC : output, idles low, 30 clocks high / 30 clocks low\n; MDIO: open drain with external pull-up, idles released (high)\n\npin MDC uo1\npin MDIO uio0\n\nlane\n    ; ---- idle levels immediately ----\n    (set MDC 0)\n    (oe MDIO 0)                  ; release MDIO  (0 = release, 1 = drive low)\n\nframe:\n    (pull d)                     ; wait for host frame\n    (wait MDC 0)                 ; re-sync deadline to now\n\n    ; ---- 32 preamble ones (MDIO stays released) ----\n    (let cnt 32)\npre:\n    (set MDC 1)\n    (adv 30)\n    (set MDC 0)\n    (adv 30)\n    (djnz cnt pre)\n\n    ; ---- 14 address bits, MSB first ----\n    ; d = [start0][start1][op1][op0][PHY4..0][REG4..0]\n    (let sh 13)\nabit:\n    (oe MDIO (xor (shr d sh) 1)) ; bit 0 -> drive low, bit 1 -> release\n    (let sh (sub sh 1))\n    (set MDC 1)\n    (adv 30)\n    (set MDC 0)\n    (adv 30)\n    (brz sh abyte)\n    (jmp abit)\nabyte:\n    (let cnt 14)                 ; 14 bits sent\nabit2:\n    (djnz cnt abyte)             ; finish the 14-bit loop\n\n    ; ---- turnaround: 2 periods, MDIO released ----\n    (let cnt 2)\nta:\n    (set MDC 1)\n    (adv 30)\n    (set MDC 0)\n    (adv 30)\n    (djnz cnt ta)\n\n    ; ---- 16 data bits, MSB first, sampled at each rising edge ----\n    (let r 0)\n    (let cnt 16)\nrx:\n    (set MDC 1)                  ; rising edge: device bit becomes valid\n    (adv 30)\n    (set MDC 0)\n    (adv 5)                      ; sample well inside the valid window\n    (let r (or (in MDIO) (shl r 1)))\n    (adv 25)\n    (djnz cnt rx)\n\n    ; ---- hand the 16-bit value to the host ----\n    (push r)\n    jmp frame",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 20: unknown statement (djnz ...)"
+   },
+   {
+    "id": "42601dc9a5",
+    "parent": "6f45bcbcd0",
+    "round": 1,
+    "source": "pin MDC uo1\npin MDIO uio0\n\nlane\n    (set MDC 0)\n    (oe MDIO 0)\n\nloop:\n    (pull d)                                  ; wait for host value (14 bits)\n    (let d (shl d 2))                         ; align 14 bits into 15..2\n    (let a 32)\npre:\n    (oe MDIO 0)                               ; preamble: 32 ones (released)\n    (set MDC 1) (adv 30)\n    (set MDC 0) (adv 30)\n    djnz a pre\n\n    (let b 14)\nframe:\n    (let c (shr d 15))                        ; MSB of the 14-bit frame\n    brz c rel\n    (oe MDIO 1)                               ; bit 0 -> drive low\n    jmp clk\nrel:\n    (oe MDIO 0)                               ; bit 1 -> release (pull-up)\nclk:\n    (set MDC 1) (adv 30)                      ; MDIO stable around rising edge\n    (set MDC 0) (adv 30)\n    (let d (shl d 1))\n    djnz b frame\n\n    (oe MDIO 0)                               ; turnaround: release for 2 periods\n    (let e 2)\nta:\n    (set MDC 1) (adv 30)\n    (set MDC 0) (adv 30)\n    djnz e ta\n\n    (let r 0)\n    (let f 16)\nrx:\n    (set MDC 1) (adv 30)                      ; rising edge\n    (set MDC 0) (adv 20)                      ; let device settle (<=18 clocks)\n    (let g (in MDIO))                         ; sample before next rising edge\n    (let r (shl r 1))\n    brz g skip\n    (let r (or r 1))\nskip:\n    (adv 10)                                  ; finish the 60-clock period\n    djnz f rx\n\n    (push r)                                  ; give 16-bit data to host\n    jmp loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 5330,
+    "words": 54,
+    "feedback": "On the chip, a checker reports: frame bits\nThis was 5330 clocks after the start. The host had received []."
+   },
+   {
+    "id": "48606cd52e",
+    "parent": "6f45bcbcd0",
+    "round": 1,
+    "source": "; MDIO clause 22 read transaction\n; MDC: output idling low, 60 clocks per period\n; MDIO: open-drain, external pull-up, idling released\n\npin MDC uo1\npin MDIO uio0\n\n; Lane 0 only exists to declare the pins before the first lane.\nlane\n    halt\n\n; Lane 1 talks to the host and drives the MDIO transaction.\nlane\n    ; Idle state within the required startup window.\n    (set MDC 0)\n    (oe MDIO 0)\n\nwait_for_host:\n    ; Pull blocks until the host supplies the 14-bit frame.\n    ; ST=01, OP=10, PHY[4:0], REG[4:0] in d[13:0], sent MSB first.\n    (pull d)\n\n    ; 32 preamble ones: MDIO stays released high.\n    (let a 32)\npreamble:\n    (set MDC 1)\n    (adv 30)\n    (set MDC 0)\n    (adv 30)\n    djnz a preamble\n\n    ; 14 frame bits, MSB first.  d[13] is the first bit sent.\n    (let n 14)\nframe_bit:\n    (let b (shr d 1))\n    brz b mdio_release\n\n    ; Output bit is 0: open-drain drives low.\n    (oe MDIO 1)\n    jmp frame_clock\nmdio_release:\n    ; Output bit is 1: release MDIO, external pull-up makes it high.\n    (oe MDIO 0)\n\nframe_clock:\n    ; MDIO is already stable before this rising edge.\n    (set MDC 1)\n    (adv 30)\n    (set MDC 0)\n    (adv 30)\n\n    ; Next frame bit.\n    (let d (shl d 1))\n    djnz n frame_bit\n\n    ; Turnaround: release MDIO for two MDC periods.\n    ; The device drives the second TA bit low.\n    (oe MDIO 0)\n    (let t 2)\nturnaround:\n    (set MDC 1)\n    (adv 30)\n    (set MDC 0)\n    (adv 30)\n    djnz t turnaround\n\n    ; Receive 16 data bits, MSB first.\n    ; The device may change MDIO up to 18 clocks after a rising edge.\n    ; Sample 24 clocks after that rising edge, before the next rising edge.\n    (let r 0)\n    (let k 16)\nreceive_bit:\n    (set MDC 1)\n    (adv 24)\n    (let g (in MDIO))\n    (let r (shl r 1))\n    brz g receive_zero\n    (let r (or r 1))\nreceive_zero:\n    (adv 6)\n    (set MDC 0)\n    (adv 30)\n    djnz k receive_bit\n\n    ; Give the 16-bit received data to the host.\n    (push r)\n\n    ; Ready for another host-issued transaction.\n    jmp wait_for_host",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 5330,
+    "words": 50,
+    "feedback": "On the chip, a checker reports: frame bits\nThis was 5330 clocks after the start. The host had received []."
+   },
+   {
+    "id": "211fa8d8d3",
+    "parent": "98344afc1d",
+    "round": 1,
+    "source": "pin MDC uo1\npin MDIO uio0\n\nlane\n    (set MDC 0)\n    (oe MDIO 0)\n\ntop:\n    (pull d)\n    (let d (and d 16383))\n\n    (let t 32)\npreamble:\n    (oe MDIO 0)\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)\n    (djnz t preamble)\n\n    (let t 14)\nheader:\n    (oe MDIO (xor (shr d 7) 1))\n    (let d (shl d 1))\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)\n    (djnz t header)\n\n    (let t 2)\nturnaround:\n    (oe MDIO 0)\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)\n    (djnz t turnaround)\n\n    (let r 0)\n    (let t 16)\nread:\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 20)\n    (let r (or (shl r 1) (in MDIO)))\n    (adv 4)\n    (djnz t read)\n\n    (push r)\n    (wait MDC 0)\n    jmp top",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 14: unknown statement (djnz ...)"
+   },
+   {
+    "id": "17210e88a1",
+    "parent": "98344afc1d",
+    "round": 1,
+    "source": "pin MDC uo1\npin MDIO uio0\n\nlane\n    (set MDC 0)                     ; idle low, within 300 clocks\n    (oe MDIO 0)                     ; release, pull-up gives 1\n\ntop:\n    (pull d)                        ; wait for the host's 14-bit frame\n    (wait MDC 0)                    ; anchor the deadline at now\n    (let d (and d 16383))           ; keep start 01, op 10, phy 5, reg 5\n    (let n 32)\npre:\n    (oe MDIO 0)                     ; preamble bit = 1\n    (adv 24)                        ; stable 24 clocks before the edge\n    (set MDC 1)\n    (adv 24)\n    (set MDC 0)\n    djnz n pre\n\n    (let n 14)\nadr:\n    (oe MDIO (xor (shr d 7) 1)) (let d (shl d 1)) (adv 24)   ; 01, 10, phy, reg, MSB first\n    (set MDC 1)\n    (adv 24)\n    (set MDC 0)\n    djnz n adr\n\n    (oe MDIO 0)                     ; turnaround: release for two periods\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)\n    (set MDC 1) (adv 24)            ; device drives 0 in this second period\n    (set MDC 0) (adv 24)\n\n    (let r 0)\n    (let n 16)\ndat:\n    (adv 16)                        ; 40 clocks after the rising edge: device has settled\n    (let r (or (in MDIO) (shl r 1)))\n    (adv 8)                         ; sample 8 clocks before the next rising edge\n    (set MDC 1)\n    (adv 24)\n    (set MDC 0)\n    djnz n dat\n\n    (push r)                        ; 16-bit data to the host\n    jmp top",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 4592,
+    "words": 37,
+    "feedback": "On the chip, a checker reports: frame bits\nThis was 4592 clocks after the start. The host had received []."
+   },
+   {
+    "id": "0d6b5d245c",
+    "parent": "98344afc1d",
+    "round": 1,
+    "source": "; MDIO clause\u201122 read, 4\u2011lane chip, lane 0 only\npin MDC  uo1\npin MDIO uio0\n\nlane\n    ; idle: MDC low, MDIO released (high via pull\u2011up)\n    (set MDC 0)\n    (oe MDIO 0)\n\ntop:\n    (pull d)                                 ; host sends 14 bits in a 16\u2011bit value\n    (wait MDC 0)                             ; fixed deadline after a possible wait\n\n    ; -----------------------------------------------------------\n    ; 32 ones (preamble): MDIO stays released, 32 MDC pulses\n    ; -----------------------------------------------------------\n    (let c 32)\none:\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)\n    (let c (sub c 1))\n    brz c one\n\n    ; -----------------------------------------------------------\n    ; 14 request bits, MSB first: 01 10 PA[4:0] RA[4:0]\n    ; -----------------------------------------------------------\n    (let h (and d 16383))                    ; keep the low 14 bits\n    (let c 14)\nreq:\n    (oe MDIO (xor (and h 1) 1))              ; drive low only when the bit is 0\n    (let h (shr h 1))\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)\n    (let c (sub c 1))\n    brz c req\n\n    ; -----------------------------------------------------------\n    ; turnaround: two MDC periods, device pulls low in the second\n    ; -----------------------------------------------------------\n    (oe MDIO 0)                              ; release\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)                     ; first period\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)                     ; second period, device drives 0\n\n    ; -----------------------------------------------------------\n    ; 16 data bits, MSB first, sampled just before each rising edge\n    ; -----------------------------------------------------------\n    (let r 0)\n    (let c 16)\ndat:\n    (let r (or (in MDIO) (shl r 1)))         ; sample now, before the edge\n    (set MDC 1) (adv 24)\n    (set MDC 0) (adv 24)\n    (let c (sub c 1))\n    brz c dat\n\n    ; -----------------------------------------------------------\n    ; give the 16\u2011bit data to the host and start over\n    ; -----------------------------------------------------------\n    (push r)\n    (wait MDC 0)                             ; known level, resets the deadline\n    jmp top",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 41,
+    "feedback": "On the chip, a checker reports: time limit: unfinished\nThis was 400000 clocks after the start. The host had received [1]."
    }
   ],
   "lin_header": [
@@ -720,6 +935,102 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 27: unknown statement (djnz ...)"
+   },
+   {
+    "id": "9f95639ef1",
+    "parent": "new",
+    "round": 1,
+    "source": "pin DATA uio0\n\nlane\n; DATA is open drain: oe 1 pulls the line low, oe 0 releases it.\n; The external pull-up keeps DATA high while it is released.\n\nreq:\n    (pull a)                 ; One host value requests one reading.\n\n    ; Start pulse: at least 1 ms low. 63000 clocks = 1.05 ms.\n    (oe DATA 1)\n    (adv 63000)\n    (oe DATA 0)\n\n    ; Wait for the sensor response, then for the first 50 us low of bit 0.\n    (wait DATA 0)            ; Sensor pulls DATA low.\n    (wait DATA 1)            ; Response low ends.\n    (wait DATA 0)            ; First data bit starts low.\n    (wait DATA 1)            ; First data bit high period starts.\n\n    (let e 5)                ; Five bytes.\n\nbyte:\n    (let c 0)                ; Clear byte assembler.\n    (let d 8)                ; Eight bits per byte.\n\nbit:\n    (adv 2400)               ; Sample 40 us after the rising edge.\n    (let b (in DATA))        ; 0 if DATA is already low, 1 if still high.\n    (let c (shl c 1))\n    (let c (or c b))\n    (wait DATA 0)            ; End of this bit or start of next low period.\n\n    djnz d bit\n\n    (push c)                 ; Send the assembled byte to the host.\n\n    djnz e byte\n\n    jmp req",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 312189,
+    "words": 24,
+    "feedback": "On the chip, a checker reports: host received [129, 4, 64, 160, 64]\nThis was 312189 clocks after the start. The host had received [129, 4, 64, 160, 64]."
+   },
+   {
+    "id": "5f5e0fe146",
+    "parent": "new",
+    "round": 1,
+    "source": "pin DATA uio0\n\nlane\nframe:\n(pull x)                                        ; one host value = one reading\n(wait DATA 1)                                   ; line idle high, sets the deadline\n(oe DATA 1)                                     ; start bit: pull the wire low\n(adv 63000)                                     ; hold low 63000 clocks (~1.05 ms, within 60000..65000)\n(oe DATA 0)                                     ; release the wire\n(wait DATA 1)                                   ; wire high again (clears the 2-3 clock view delay)\n(wait DATA 0)                                   ; sensor answer: low 20..40 us after release\n(wait DATA 1)                                   ; answer low (80 us) ends, wire high\n(let by 0)                                      ; clear the byte accumulator\n(repeat 5\n  (repeat 8\n    (wait DATA 0)                               ; bit start: low 50 us\n    (wait DATA 1)                               ; high period begins\n    (adv 3000)                                  ; wait 50 us into the high period\n    (let by (or (shl by 1) (in DATA)))          ; still high -> 1 (70 us), low -> 0 (26 us)\n  )\n  (push by)                                     ; hand the finished byte to the host\n)\njmp frame                                       ; next host value requests the next reading",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 312190,
+    "words": 21,
+    "feedback": "On the chip, a checker reports: host received [2, 652, 35841, 351, 24558]\nThis was 312190 clocks after the start. The host had received [2, 652, 35841, 351, 24558]."
+   },
+   {
+    "id": "6e5f5f234f",
+    "parent": "5f9855a44d",
+    "round": 1,
+    "source": "; DHT22 reader, open-drain DATA on uio0 (external pull-up).\n; Cause of the bad frame: the bit loop started right after the sensor's\n; 80 us response HIGH. Sampling 2400 clocks (40 us) into it read that\n; response high as a spurious leading 1, so all 40 bits were shifted one\n; place (bit 39 lost). Received byte 0 = 129 = 1xxxxxxx shows the extra\n; leading 1. Fix: one extra (wait DATA 0) after the response high, to sync\n; on the first data bit's 50 us low before the bit loop.\npin DATA uio0\nlane\nloop:\n(pull q)                        ; host request for one reading (waits if late)\n(wait DATA 1)                   ; idle wire is high; deadline = now\n(oe DATA 1)                     ; start bit: pull DATA low\n(adv 65000)                     ; hold low 65000 clocks (~1.08 ms, in 1-2 ms)\n(oe DATA 0)                     ; release the wire (acts at the deadline)\n(wait DATA 0)                   ; sensor response: 20-40 us later it pulls low\n(wait DATA 1)                   ; response low lasts 80 us, then it releases\n(wait DATA 0)                   ; response high lasts 80 us; sync on bit 0's low\nrep 5 byteend                   ; 5 bytes, most significant byte first\n  (let a 0)                     ; byte accumulator\n  rep 8 bitend                  ; 8 bits per byte, MSB first\n    (wait DATA 0)               ; start of the bit's 50 us low\n    (wait DATA 1)               ; start of the bit's high period\n    (adv 2400)                  ; 40 us into it: past a 0's 26 us high,\n    (let a (or (in DATA) (shl a 1))) ;           before a 1's 70 us high ends\n  bitend:\n  (push a)                      ; give the byte to the host\nbyteend:\njmp loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 314190,
+    "words": 21,
+    "feedback": "On the chip, a checker reports: host received [129, 70, 0, 175, 247]\nThis was 314190 clocks after the start. The host had received [129, 70, 0, 175, 247]."
+   },
+   {
+    "id": "1f9771395d",
+    "parent": "5f9855a44d",
+    "round": 1,
+    "source": "pin DATA uio0\nlane\nloop:\n(pull q)                                    ; one host value = one reading\n(wait DATA 1)                              ; bus idle high, deadline = now\n(oe DATA 1)                                ; start of frame: pull DATA low\n(adv 65000)                                ; hold ~1.08 ms (1..2 ms)\n(oe DATA 0)                                ; release, pull-up takes it high\n(wait DATA 0)                              ; sensor response: low after 20..40 us\n(wait DATA 1)                              ; response: 80 us low done, now high\n(let b 5)                                  ; five bytes\nbyte:\n(let a 0)                                  ; clear byte accumulator\n(let n 8)                                  ; eight bits per byte\nbit:\n(wait DATA 0)                              ; sync on the falling edge that starts the bit\n(adv 3000)                                 ; low phase is 50 us\n(adv 2400)                                 ; +40 us into the high phase\n(let a (or (in DATA) (shl a 1)))           ; still high = 1, already low = 0; MSB first\n(djnz n bit)\n(push a)                                   ; give this byte to the host\n(djnz b byte)\njmp loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 16: unknown statement (djnz ...)"
+   },
+   {
+    "id": "2cd1b379c7",
+    "parent": "5f9855a44d",
+    "round": 1,
+    "source": "; DHT22 reader on an open-drain wire (DATA, external pull-up).\n; One host value = one reading.\n;\n; Frame handling:\n;   * drive the wire low ~1.1 ms (65000 clocks) and release it,\n;   * the sensor answers with 80 us low + 80 us high,\n;   * then 40 bits, MSB first: 50 us low, then 26 us high (0) or 70 us high (1).\n; Each bit is synced on its own falling edge, so a long or short high only\n; pushes that bit's deadline; the next wait re-syncs.\n;\n; Note: register a is never shifted by a variable amount - the shift amount is\n; always the constant 1 (shifts use only the low 4 bits), so the shift amount\n; register is free and the assembler can use it as the temporary it needs for\n; the nested expression (in DATA)/(shl a 1).\n\npin DATA uio0\nlane\nloop:\n(pull q)                                         ; one host value requests a reading\n(wait DATA 1)                                    ; line idle high; deadline := now\n(oe DATA 1)                                      ; start: pull the wire low\n(adv 65000)                                      ; hold 65000 clocks = 1083 us\n(oe DATA 0)                                      ; release, pull-up takes it high\n(wait DATA 0)                                    ; sensor answer, 20-40 us later: 80 us low\n(wait DATA 1)                                    ; 80 us high of the answer\n(let a 0)                                        ; byte accumulator\nrep 5 byteend                                    ; 5 bytes, most significant first\n  (let a 0)                                      ; clear the accumulator\n  rep 8 bitend                                   ; 8 bits per byte\n    (wait DATA 0)                                ; sync: the 50 us low of this bit\n    (wait DATA 1)                                ; sync: the high period begins, deadline here\n    (adv 2400)                                   ; 40 us into the high period\n    (let a (or (in DATA) (shl a 1)))             ; still high -> 1, shift into the MSB side\n  bitend:\n  (push a)                                       ; hand this byte to the host\nbyteend:\njmp loop                                         ; next host value",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 314190,
+    "words": 21,
+    "feedback": "On the chip, a checker reports: host received [129, 70, 0, 175, 247]\nThis was 314190 clocks after the start. The host had received [129, 70, 0, 175, 247]."
+   },
+   {
+    "id": "e773b897e4",
+    "parent": "dcc912549b",
+    "round": 1,
+    "source": "; DHT22 reader.  DATA is open-drain with an external pull-up on uio0.\n;\n; Cause of the failure: the first program held DATA low for only 1200\n; clocks (20 us).  The sensor needs a 1 ms (60000 clock) start low, so it\n; never answered and the lane stayed blocked in the edge waits, with no\n; bytes pushed to the host.\n;\n; Timing at 60 MHz (60 clocks = 1 us):\n;   start low        60000 clocks (1 ms, inside the 60000..65000 window)\n;   response low     wait for the falling edge (20..40 us after release)\n;   response high    wait for its rising edge (80 us low, 80 us high)\n;   bit low          wait for the falling edge (50 us)\n;   bit high         wait for the rising edge, then sample 40 us later:\n;                     2400 clocks after the rise a 0 bit (26 us high) is\n;                     already low again, a 1 bit (70 us high) is still high.\n;   The grouped (wait)(wait)(adv)(let-in) bit body costs 7 words = 7 clocks,\n;   far below the ~4560 clocks of a bit, so no drift accumulates.\n\npin DATA uio0\n\nlane\n\nloop:\n(pull d)                                    ; one host value = one reading\n(wait DATA 1)                               ; re-anchor the deadline on the idle line\n\n; start pulse: 1 ms low, then release\n(oe DATA 1)\n(adv 60000)\n(oe DATA 0)\n\n; sensor response: falling edge, then rising edge (80 us low, 80 us high)\n(wait DATA 0)\n(wait DATA 1)\n\n; five bytes, most significant bit first\n(let n 5)\nbyte:\n(let a 0)\n(repeat 8\n    (wait DATA 0)                           ; start of the bit (50 us low)\n    (wait DATA 1)                           ; rising edge\n    (adv 2400)                              ; 40 us after the rise\n    (let a (or (in DATA) (shl a 1))))\n(push a)\ndjnz n byte\n\njmp loop",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 309190,
+    "words": 21,
+    "feedback": "On the chip, a checker reports: host received [129, 70, 0, 175, 247]\nThis was 309190 clocks after the start. The host had received [129, 70, 0, 175, 247]."
+   },
+   {
+    "id": "b6a9ce001c",
+    "parent": "dcc912549b",
+    "round": 1,
+    "source": "; DHT22 reader.  DATA is open-drain with an external pull-up on uio0.\n; Idle level is high (released).  At reset the pin is released already.\n;\n; One host value = one reading.  Timing (60 MHz, 60 clocks = 1 us):\n;   start pulse      : low 62000 clocks (inside 60000..65000), then release\n;   sensor response  : low 4800 (80 us), high 4800 (80 us)\n;   each bit         : low 3000 (50 us), high 1560 (0) or 4200 (1)\n;\n; Bit decoding: after a bit's rising edge a 0 falls back low after 26 us,\n; a 1 stays high for 70 us.  Waiting 2400 clocks (40 us) past the rising\n; edge and reading the pin therefore separates 0 from 1 with wide margin.\n; The first rising edge after the response is data bit 39 (MSB); bits are\n; collected most significant first into one register, 8 per byte.\n\npin DATA uio0\n\nlane\nloop:\n(pull d)                             ; one host value requests one reading\n(wait DATA 1)                        ; line idle high before we start\n\n; --- start pulse: hold low, then release -------------------------------\n(oe DATA 1)                          ; pull low\n(adv 62000)                          ; hold 62000 clocks (1 to 2 ms window)\n(oe DATA 0)                          ; release, pull-up takes it high\n\n; --- sensor response: low 80 us then high 80 us ------------------------\n(adv 600)                            ; settle past the 2..3 clock pin delay\n(wait DATA 0)                        ; response start (20..40 us after release)\n(wait DATA 1)                        ; response end, 80 us later\n\n; --- 40 data bits, MSB first, five bytes -------------------------------\n(let a 0)\n(repeat 8\n    (wait DATA 0)                    ; bit start (falling edge)\n    (wait DATA 1)                    ; rising edge of this bit\n    (adv 2400)                       ; 40 us into the bit\n    (let a (or (in DATA) (shl a 1))) ; shift the sampled bit in\n)\n(push a)                             ; byte 0\n\n(let a 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let a (or (in DATA) (shl a 1)))\n)\n(push a)                             ; byte 1\n\n(let a 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let a (or (in DATA) (shl a 1)))\n)\n(push a)                             ; byte 2\n\n(let a 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let a (or (in DATA) (shl a 1)))\n)\n(push a)                             ; byte 3\n\n(let a 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let a (or (in DATA) (shl a 1)))\n)\n(push a)                             ; byte 4\n\n; The sensor now holds low for 50 us, then releases.  The (wait DATA 1)\n; at the top of the loop brings the line back to idle before the next\n; start pulse, so no extra wait is needed here.\njmp loop",
+    "ran": true,
+    "stuck": false,
+    "passed": true,
+    "clocks": 311190,
+    "words": 52,
+    "feedback": ""
+   },
+   {
+    "id": "e251863e8b",
+    "parent": "dcc912549b",
+    "round": 1,
+    "source": "; DHT22 reader.\n; DATA is open-drain with an external pull-up, mapped to uio0.\n; Idle level is high (released).\n;\n; Start request: hold DATA low for about 1.03 ms (62000 clocks),\n; which is inside the required 60000..65000 clock window.\n;\n; After the start pulse, catch the sensor response as two edges:\n;   wait DATA 0  -> response pulse begins\n;   wait DATA 1  -> response pulse ends\n; The first data bit then begins after the 80 us recovery high time.\n;\n; Each data bit is received as:\n;   wait DATA 0  -> start of the 50 us low period\n;   wait DATA 1  -> rising edge after the low period\n;   adv 2400     -> wait 40 us after the rising edge\n;   sample DATA  -> 0 if still low, 1 if still high\n;\n; Five bytes are accumulated most-significant-bit first and then\n; pushed to the host in order.\n\npin DATA uio0\n\nlane\n\nwait_request:\n    (pull d)\n    (wait DATA 1)\n\n; Start pulse: low 62000 clocks, then release.\n(oe DATA 1)\n(adv 62000)\n(oe DATA 0)\n\n; Sensor response: low 80 us, then high 80 us.\n(wait DATA 0)\n(wait DATA 1)\n\n; Byte 0, received first, pushed first.\n(let a 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let a (or (in DATA) (shl a 1))))\n(push a)\n\n; Byte 1.\n(let b 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let b (or (in DATA) (shl b 1))))\n(push b)\n\n; Byte 2.\n(let c 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let c (or (in DATA) (shl c 1))))\n(push c)\n\n; Byte 3.\n(let d 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let d (or (in DATA) (shl d 1))))\n(push d)\n\n; Byte 4.\n(let e 0)\n(repeat 8\n    (wait DATA 0)\n    (wait DATA 1)\n    (adv 2400)\n    (let e (or (in DATA) (shl e 1))))\n(push e)\n\n; Wait for the line to return high before the next host request.\n(wait DATA 1)\n\njmp wait_request",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 311190,
+    "words": 51,
+    "feedback": "On the chip, a checker reports: host received [129, 70, 0, 175, 247]\nThis was 311190 clocks after the start. The host had received [129, 70, 0, 175, 247]."
    }
   ],
   "qspi_read": [
@@ -818,6 +1129,102 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 13: 'pull a' is neither a statement in parentheses, a label nor a control line"
+   },
+   {
+    "id": "dc32e78262",
+    "parent": "new",
+    "round": 1,
+    "source": "pin CS uo1\npin SCK uo2\npin IO0 uio0\npin IO1 uio3\npin IO2 uio4\npin IO3 uio5\nlane\n    (let SCK 0) (let CS 1)\n    (pull a) (pull b)\n    (set CS 0)\n    (let h (shr a 8))\n    (let n 0)\n    o0:\n    (set IO0 (shr h 7)) (let h (shl h 1)) (adv 8)\n    (set SCK 1) (adv 8)\n    (set SCK 0)\n    djnz n o0\n\n    (let h (shr b 8))\n    (let n 0)\n    o1:\n    (set IO0 (shr h 7)) (let h (shl h 1)) (adv 8)\n    (set SCK 1) (adv 8)\n    (set SCK 0)\n    djnz n o1\n\n    (let h a)\n    (let n 0)\n    o2:\n    (set IO0 (shr h 7)) (let h (shl h 1)) (adv 8)\n    (set SCK 1) (adv 8)\n    (set SCK 0)\n    djnz n o2\n\n    (let h b)\n    (let n 0)\n    o3:\n    (set IO0 (shr h 7)) (let h (shl h 1)) (adv 8)\n    (set SCK 1) (adv 8)\n    (set SCK 0)\n    djnz n o3\n\n    (oe IO0 0)\n    (let n 0)\n    d0:\n    (adv 8) (set SCK 1)\n    (adv 8) (set SCK 0)\n    djnz n d0\n    (let n 0)\n    d1:\n    (adv 8) (set SCK 1)\n    (adv 8) (set SCK 0)\n    djnz n d1\n\n    (let r0 0)\n    (let r1 0)\n    (let n 0)\n    q0:\n    (adv 6)\n    (let r0 (or (in IO0) (shl r0 1)))\n    (let r0 (or (in IO1) (shl r0 1)))\n    (let r0 (or (in IO2) (shl r0 1)))\n    (let r0 (or (in IO3) (shl r0 1)))\n    (set SCK 1) (adv 8)\n    (set SCK 0)\n    djnz n q0\n\n    (let r2 0)\n    (let n 0)\n    q1:\n    (adv 6)\n    (let r2 (or (in IO0) (shl r2 1)))\n    (let r2 (or (in IO1) (shl r2 1)))\n    (let r2 (or (in IO2) (shl r2 1)))\n    (let r2 (or (in IO3) (shl r2 1)))\n    (set SCK 1) (adv 8)\n    (set SCK 0)\n    djnz n q1\n\n    (let c (shr r0 8))\n    (push c)\n    (let c (and r0 255))\n    (push c)\n    (let c (shr r2 8))\n    (push c)\n    (let c (and r2 255))\n    (push c)\n\n    (let CS 1)\nhalt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 8: (let ...) needs a register, in lower case where it has SCK"
+   },
+   {
+    "id": "865fb3fc75",
+    "parent": "new",
+    "round": 1,
+    "source": "pin CS uo1\npin SCK uo2\npin IO0 uio0\npin IO1 ui3\npin IO2 ui4\npin IO3 ui5\n\n; ---------- Lane 0 does the whole transfer ----------\nlane\n(set SCK 0) (set CS 1) (oe IO0 0)    ; idle: SCK low, CS high, IO0 released\n(pull r1) (pull r2)                  ; wait for the two host values\n(wait SCK 0)                         ; resync the deadline to now\n(set CS 0)                           ; select the flash\n\n; --- send r1, 16 bits, MSB first on IO0 (open drain: oe = !bit) ---\n(let n 15)\nbit1:\n(let d (shr r1 n))\n(let d (and d 1))\n(let d (xor d 1))\n(oe IO0 d)                           ; IO0 set while SCK is low\n(adv 12)                             ; rise 12 clocks after the last fall\n(set SCK 1)                          ; flash samples IO0 here\n(adv 6)                              ; SCK high = 6 clocks\n(set SCK 0)\ndjnz n bit1\n\n; --- send r2 the same way ---\n(let n 15)\nbit2:\n(let d (shr r2 n))\n(let d (and d 1))\n(let d (xor d 1))\n(oe IO0 d)\n(adv 12)\n(set SCK 1)\n(adv 6)\n(set SCK 0)\ndjnz n bit2\n\n; --- release IO0 and send 8 dummy SCK pulses ---\n(oe IO0 0)\n(let n 8)\ndummy:\n(adv 12)\n(set SCK 1)\n(adv 6)\n(set SCK 0)\ndjnz n dummy\n\n; --- 4 bytes: each byte is a high nibble then a low nibble,\n;     IO3..IO0 with IO3 the MSB. Sample just before each rise.\n;     SCK low = 12 clocks, high = 6 clocks. ---\n(let n 4)\nbyte:\n(adv 8)                              ; data is valid 3 clocks after the fall\n(let b (in IO3))\n(let b (or (in IO2) (shl b 1)))\n(let b (or (in IO1) (shl b 1)))\n(let b (or (in IO0) (shl b 1)))      ; high nibble\n(adv 4)\n(set SCK 1)\n(adv 6)\n(set SCK 0)\n(let c (shl b 4))\n(adv 8)\n(let b (in IO3))\n(let b (or (in IO2) (shl b 1)))\n(let b (or (in IO1) (shl b 1)))\n(let b (or (in IO0) (shl b 1)))      ; low nibble\n(adv 4)\n(set SCK 1)\n(adv 6)\n(set SCK 0)\n(let c (or c b))\n(push c)                             ; one byte to the host\ndjnz n byte\n\n(set CS 1)                           ; deselect the flash\nhalt\n\n; ---------- Lanes 1-3 idle ----------\nlane\nhalt\nlane\nhalt\nlane\nhalt",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 71,
+    "feedback": "On the chip, a checker reports: time limit: unfinished\nThis was 400000 clocks after the start. The host had received [255, 222, 7, 90]."
+   },
+   {
+    "id": "a916e8edbd",
+    "parent": "c63bde888b",
+    "round": 1,
+    "source": "; ---------- pins ----------\npin CS uo1\npin SCK uo2\npin IO0 uio0\npin IO1 ui3\npin IO2 ui4\npin IO3 ui5\n\n; ---------- lane 0 ----------\nlane\n; idle levels within a few clocks: CS high, SCK low, IO0 released\n(set CS 1)\n(set SCK 0)\n(oe IO0 0)\n\n; ---------- wait for the two host values, CS still high ----------\n(pull va)\n(pull vb)\n(wait SCK 0)\n; ---------- select the flash: 11 clocks before the first SCK edge ----------\n(set CS 0)\n\n; ---------- command phase: 32 bits on IO0, va then vb, MSB first ----------\n; sh keeps the next bit at position 15, oe drives it inverted (1 pulls the line low)\n(let sh va)\nrep 16 c1\n(let t (shr sh 15))\n(let tb (xor t 1))\n(oe IO0 tb)\n(let sh (shl sh 1))\n(adv 8) (set SCK 1)\n(adv 12) (set SCK 0)\nc1:\n(let sh vb)\nrep 16 c2\n(let t (shr sh 15))\n(let tb (xor t 1))\n(oe IO0 tb)\n(let sh (shl sh 1))\n(adv 8) (set SCK 1)\n(adv 12) (set SCK 0)\nc2:\n\n; ---------- release IO0, then 8 more SCK pulses ----------\n(oe IO0 0)\nrep 8 d1\n(adv 12) (set SCK 1)\n(adv 12) (set SCK 0)\nd1:\n\n; ---------- 4 bytes: high nibble first, IO3 most significant, sample 8 clocks\n; ---------- after SCK fell and 2 clocks before SCK rises ----------\n(let four 4)\nr1:\n(let nb 0)\n(rep 2 r2)\n(adv 8)\n(let nb (or (in IO3) (shl nb 1)))\n(let nb (or (in IO2) (shl nb 1)))\n(let nb (or (in IO1) (shl nb 1)))\n(let nb (or (in IO0) (shl nb 1)))\n(adv 2) (set SCK 1)\n(adv 12) (set SCK 0)\nr2:\n(let nb (shl nb 4))\n(rep 2 r3)\n(adv 8)\n(let nb (or (in IO3) (shl nb 1)))\n(let nb (or (in IO2) (shl nb 1)))\n(let nb (or (in IO1) (shl nb 1)))\n(let nb (or (in IO0) (shl nb 1)))\n(adv 2) (set SCK 1)\n(adv 12) (set SCK 0)\nr3:\n(push nb)\n(wait SCK 0)\ndjnz four r1\n\n; ---------- last pulse, then raise CS ----------\n(adv 8)\n(let nb (or (in IO3) (shl nb 1)))\n(let nb (or (in IO2) (shl nb 1)))\n(let nb (or (in IO1) (shl nb 1)))\n(let nb (or (in IO0) (shl nb 1)))\n(adv 2) (set SCK 1)\n(adv 12)\n(set CS 1)\n(adv 75)\njmp top",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 55: unknown statement (rep ...)"
+   },
+   {
+    "id": "d56f0f62e6",
+    "parent": "c63bde888b",
+    "round": 1,
+    "source": "pin CS uo1\npin SCK uo2\npin IO0 uio0\npin IO1 ui3\npin IO2 ui4\npin IO3 ui5\n\nlane\n; ---------- idle: CS high, SCK low, IO0 released ----------\n(set CS 1)\n(set SCK 0)\n(oe IO0 0)\n; ---------- the two host values, CS still high ----------\n(pull va)\n(pull vb)\n(wait SCK 0)                       ; deadline = now, exact timing from here\n; ---------- select the flash ----------\n(set CS 0) (adv 6)\n; ---------- command: va MSB first on IO0, flash samples on SCK rise ----------\nrep 16 cmd\n(oe IO0 (xor (shr va 7) 1)) (let va (shl va 1)) (adv 6)\n(set SCK 1) (adv 6)\n(set SCK 0) (adv 6)\ncmd:\n; ---------- command: vb MSB first ----------\n(let va vb)\nrep 16 cmd2\n(oe IO0 (xor (shr va 7) 1)) (let va (shl va 1)) (adv 6)\n(set SCK 1) (adv 6)\n(set SCK 0) (adv 6)\ncmd2:\n; ---------- release IO0, 8 more SCK pulses ----------\n(oe IO0 0)\nrep 8 adr\n(set SCK 1) (adv 6)\nadr:\n(set SCK 0) (adv 8)\n; ---------- 4 bytes, high half first, sampled just before each SCK rise ----------\n(let four 4)\nrep 4 byte\n(let b 0)\nrep 2 nib\n(let nb (in IO0))\n(let nb (or (in IO1) (shl nb 1)))\n(let nb (or (in IO2) (shl nb 1)))\n(let nb (or (in IO3) (shl nb 1)))\n(let b (shl b four))\n(let b (or b nb))\n(set SCK 1) (adv 6)\nnib:\n(set SCK 0) (adv 8)\n(push b)\nbyte:\n; ---------- last nibble, then release and raise CS ----------\n(let nb (in IO0))\n(let nb (or (in IO1) (shl nb 1)))\n(let nb (or (in IO2) (shl nb 1)))\n(let nb (or (in IO3) (shl nb 1)))\n(let b (shl b four))\n(let b (or b nb))\n(set SCK 1) (adv 6)\n(set CS 1) (adv 8)\nhalt",
+    "ran": true,
+    "stuck": true,
+    "passed": false,
+    "clocks": 400000,
+    "words": 54,
+    "feedback": "On the chip, a checker reports: time limit: unfinished\nThis was 400000 clocks after the start. The host had received [255, 255, 255, 255]."
+   },
+   {
+    "id": "020ae50faa",
+    "parent": "c63bde888b",
+    "round": 1,
+    "source": "; ---------- pins ----------\npin CS uo1\npin SCK uo2\npin IO0 uio0\npin IO1 ui3\npin IO2 ui4\npin IO3 ui5\n\n; ---------- lane 0: the flash reader ----------\nlane\n\n; Idle levels immediately\n(set CS 1)\n(set SCK 0)\n(oe IO0 0)\n\n; Wait for the two host values\n(pull va)\n(pull vb)\n\n; Lower CS, one clock before the first SCK edge\n(set CS 0) (adv 1)\n\n; ---------- command phase: 32 bits, va first, MSB first ----------\n; h = va >> 8, then l = va & 0xFF; shift out bit 7 each round\n(let h (shr va 8))\n(let l (and va 255))\nrep 32 cmd1\ncmd1:\n(set IO0 (shr h 7)) (let h (shl h 1)) (adv 8)\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 8)\nbrz l cmd2\njmp cmd3\ncmd2:\n(let h (shr vb 8))\n(let l (and vb 255))\njmp cmd4\ncmd3:\n(let h (shr va 8))\n(let l (and va 255))\ncmd4:\n\n; ---------- release IO0, then 8 dummy SCK pulses ----------\n(oe IO0 0)\nrep 8 d1\nd1:\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n\n; ---------- 4 bytes: 8 nibbles, IO3 most significant ----------\n; Each nibble: sample IO3..IO0 during SCK low, then rise, then fall.\n; n accumulates the byte: high nibble first, then low nibble.\n(let n 0)\n\n; --- byte 0, nibble 0 (high) ---\n(let n (in IO3))\n(let n (or (in IO2) (shl n 1)))\n(let n (or (in IO1) (shl n 1)))\n(let n (or (in IO0) (shl n 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (shl n 4))\n\n; --- byte 0, nibble 1 (low) ---\n(let m (in IO3))\n(let m (or (in IO2) (shl m 1)))\n(let m (or (in IO1) (shl m 1)))\n(let m (or (in IO0) (shl m 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (or n m))\n(push n)\n\n; --- byte 1, nibble 0 ---\n(let n (in IO3))\n(let n (or (in IO2) (shl n 1)))\n(let n (or (in IO1) (shl n 1)))\n(let n (or (in IO0) (shl n 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (shl n 4))\n\n; --- byte 1, nibble 1 ---\n(let m (in IO3))\n(let m (or (in IO2) (shl m 1)))\n(let m (or (in IO1) (shl m 1)))\n(let m (or (in IO0) (shl m 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (or n m))\n(push n)\n\n; --- byte 2, nibble 0 ---\n(let n (in IO3))\n(let n (or (in IO2) (shl n 1)))\n(let n (or (in IO1) (shl n 1)))\n(let n (or (in IO0) (shl n 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (shl n 4))\n\n; --- byte 2, nibble 1 ---\n(let m (in IO3))\n(let m (or (in IO2) (shl m 1)))\n(let m (or (in IO1) (shl m 1)))\n(let m (or (in IO0) (shl m 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (or n m))\n(push n)\n\n; --- byte 3, nibble 0 ---\n(let n (in IO3))\n(let n (or (in IO2) (shl n 1)))\n(let n (or (in IO1) (shl n 1)))\n(let n (or (in IO0) (shl n 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (shl n 4))\n\n; --- byte 3, nibble 1 ---\n(let m (in IO3))\n(let m (or (in IO2) (shl m 1)))\n(let m (or (in IO1) (shl m 1)))\n(let m (or (in IO0) (shl m 1)))\n(set SCK 1) (adv 8)\n(set SCK 0) (adv 24)\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\n(let n (or n m))\n(push n)\n\n; ---------- done: raise CS ----------\n(set CS 1)\nhalt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 28: rep 32 cmd1: the label must come later, with something to repeat before it"
+   },
+   {
+    "id": "50c7ddfd4a",
+    "parent": "4397da91e5",
+    "round": 1,
+    "source": "; =====================================================================\n;  Serial flash, quad output read (4 lanes, lane 0 does the work)\n;\n;  CS   uo1    push-pull output, idles high\n;  SCK  uo2    push-pull output, idles low\n;  IO0  uio0   open drain + external pull-up: we only ever pull it low\n;  IO1  uio1   input\n;  IO2  uio2   input\n;  IO3  uio3   input\n;\n;  Host value 1 = bits 31..16, host value 2 = bits 15..0.\n;\n;  Timing model used everywhere below.  H = 12, L = 8 are the two\n;  intervals; every pin edge that matters is made by an (adv), so:\n;\n;     rise  ->  (set SCK 1) (adv H)  : SCK up now, deadline = up + H\n;            ->  (set SCK 0)         : the lane waits for the deadline,\n;                                      so the high phase is exactly H\n;\n;  Low phases are H, L+1 or L+4 clocks, always >= 8, so the flash never\n;  sees a short half period.\n;\n;  Write bit : IO0 is changed at the very start of the low phase, i.e.\n;              9 clocks before the rise, so it is rock solid when the\n;              flash samples it on the rising edge.\n;  Read  bit : IO0..IO3 are latched L clocks after the preceding falling\n;              edge (the flash has changed them within 3 clocks) and the\n;              rise comes 4 clocks later, so we sample just before it.\n;              A read shows the level 2..3 clocks late, so the first read\n;              of a nibble looks at a level 11 clocks after the fall -\n;              still far after the flash has settled.\n;\n;  The old (let T 24) is gone: registers are named in lower case only,\n;  T read as a pin.  The interval is now the constant 24 written inline.\n; =====================================================================\n\npin CS uo1\npin SCK uo2\npin IO0 uio0\npin IO1 uio1\npin IO2 uio2\npin IO3 uio3\n\nlane                                        ; lane 0: the whole transaction\n(set CS 1)                                  ; idle levels within a few\n(set SCK 0)                                 ; clocks of the start\n(oe IO0 0)                                  ; IO0 released, high by the\n                                            ; external pull-up\n\n(pull a)                                    ; wait for host value 1\n(pull b)                                    ; and for host value 2\n(wait SCK 0)                                ; SCK is known low, so this only\n(set CS 0)                                  ; re-anchors the deadline at now\n\n; ---------------- command + address: a then b, 32 bits, MSB first --------\n; (oe IO0 (xor (shr r 7) 1)) pulls the line low when bit 7 of r is 0 and\n; releases it when bit 7 of r is 1, and shifts r on the same word.\n\n(let r (shr a 8))                           ; bits 31..24\n(let c 8)\nwa:\n(oe IO0 (xor (shr r 7) 1)) (let r (shl r 1)) (adv 8)   ; IO0 changes 1 clock\n(set SCK 1) (adv 12)                                   ; after the fall\n(set SCK 0)                                              ; fall at rise + 12\ndjnz c wa\n\n(let r (shr b 8))                           ; bits 23..16\n(let c 8)\nwb:\n(oe IO0 (xor (shr r 7) 1)) (let r (shl r 1)) (adv 8)\n(set SCK 1) (adv 12)\n(set SCK 0)\ndjnz c wb\n\n(let r (and a 255))                         ; bits 15..8\n(let c 8)\nwc:\n(oe IO0 (xor (shr r 7) 1)) (let r (shl r 1)) (adv 8)\n(set SCK 1) (adv 12)\n(set SCK 0)\ndjnz c wc\n\n(let r (and b 255))                         ; bits 7..0\n(let c 8)\nwd:\n(oe IO0 (xor (shr r 7) 1)) (let r (shl r 1)) (adv 8)\n(set SCK 1) (adv 12)\n(set SCK 0)\ndjnz c wd\n\n(oe IO0 0)                                  ; 32 bits are out: let IO0 go\n\n; ---------------- 8 dummy pulses, IO0 stays released ---------------------\n(let c 8)\ndm:\n(set SCK 1) (adv 12)\n(set SCK 0) (adv 8)\ndjnz c dm                                   ; after the 8th fall the flash\n                                            ; starts driving IO3..IO0\n\n; ---------------- 8 pulses that clock in the 4 bytes ---------------------\n; Two pulses per byte: high half of the byte first, IO3 the most\n; significant of every nibble.\n\n(let c 4)\nrb:\n(let acc 0)\n(let acc (or (in IO3) (shl acc 1)))         ; high nibble\n(let acc (or (in IO2) (shl acc 1)))\n(let acc (or (in IO1) (shl acc 1)))\n(let acc (or (in IO0) (shl acc 1)))\n(set SCK 1) (adv 12)                        ; rise, flash latches nothing\n(set SCK 0) (adv 8)                         ; fall 12 clocks later\n(let acc (shl acc 4))\n(let acc (or (in IO3) (shl acc 1)))         ; low nibble\n(let acc (or (in IO2) (shl acc 1)))\n(let acc (or (in IO1) (shl acc 1)))\n(let acc (or (in IO0) (shl acc 1)))\n(set SCK 1) (adv 12)\n(set SCK 0) (adv 8)\n(wait SCK 0)                                ; re-anchor: a push may wait\n(push acc)                                  ; one byte to the host\ndjnz c rb\n\n(set CS 1)                                  ; deselect, SCK low, IO0 free\nhalt\n\nlane                                        ; lanes 1..3 take no part\nhalt\nlane\nhalt\nlane\nhalt",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 2578,
+    "words": 80,
+    "feedback": "On the chip, a checker reports: SCK high too short\nThis was 2578 clocks after the start. The host had received []."
+   },
+   {
+    "id": "7fc5e4dda7",
+    "parent": "4397da91e5",
+    "round": 1,
+    "source": null,
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "The answer had no code block."
+   },
+   {
+    "id": "3e3ec4536b",
+    "parent": "4397da91e5",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------------\n; Serial flash, quad output read.\n;\n;   CS   uo1   output, idles high\n;   SCK  uo2   output, idles low\n;   IO0  uio0  open drain with external pull-up: released = 1, driven = 0\n;   IO1  uio1  input\n;   IO2  uio2  input\n;   IO3  uio3  input\n;\n; Host value 1 is the high 16 bits, value 2 the low 16 bits.\n;\n; Timing: one deadline step t = 24 clocks, so SCK is high 16 clocks and low\n; 32 clocks, well over the 4 clocks required. Every edge is an (adv), so the\n; halves are exact; only 5 to 6 words stand between two deadlines.\n;\n; Writing: IO0 is changed 6 clocks before SCK rises, and the flash samples it\n; on that rise.\n; Reading: the flash changes IO3..IO0 up to 3 clocks after SCK falls, so the\n; four lines are sampled in the low phase, 5 clocks after the fall and 6\n; clocks before the rise. IO3 is the most significant line.\n;\n; Registers: t = timing step, a b = host values, r = shift register,\n; c = counter, d = one bit, acc = byte being assembled.\n; ---------------------------------------------------------------------------\n\npin CS uo1\npin SCK uo2\npin IO0 uio0\npin IO1 uio1\npin IO2 uio2\npin IO3 uio3\n\nlane                                   ; lane 0 does the whole transaction\n(let t 24)                             ; deadline step, 24 clocks\n(set CS 1)                             ; idle levels, inside the first clocks\n(set SCK 0)\n(oe IO0 0)                             ; IO0 released, high with the pull-up\n\n(pull a)                               ; wait for host value 1\n(pull b)                               ; and for host value 2\n(wait SCK 0)                           ; SCK is known low: deadline = now\n(set CS 0)                             ; select the flash\n(nop) (nop) (nop) (nop) (nop)          ; CS setup before the first rise\n\n; ---- 32 bits out: a first, then b, most significant bit first ------------\n(let r (shr a 8))                      ; bits 15..8 of a\n(let c 8)\nwa:\n(let d (shr r 7))                      ; the bit to send\n(oe IO0 (xor d 1))                     ; 1 pulls the line low, 0 releases it\n(nop) (nop) (nop) (nop) (nop)          ; 6 clocks of setup before the rise\n(set SCK 1) (adv t)                    ; rise, the flash samples IO0\n(set SCK 0) (adv t)                    ; fall, the next bit starts here\n(let r (shl r 1))\ndjnz c wa\n\n(let r (and a 255))                    ; bits 7..0 of a\n(let c 8)\nwb:\n(let d (shr r 7))\n(oe IO0 (xor d 1))\n(nop) (nop) (nop) (nop) (nop)\n(set SCK 1) (adv t)\n(set SCK 0) (adv t)\n(let r (shl r 1))\ndjnz c wb\n\n(let r (shr b 8))                      ; bits 15..8 of b\n(let c 8)\nwc:\n(let d (shr r 7))\n(oe IO0 (xor d 1))\n(nop) (nop) (nop) (nop) (nop)\n(set SCK 1) (adv t)\n(set SCK 0) (adv t)\n(let r (shl r 1))\ndjnz c wc\n\n(let r (and b 255))                    ; bits 7..0 of b\n(let c 8)\nwd:\n(let d (shr r 7))\n(oe IO0 (xor d 1))\n(nop) (nop) (nop) (nop) (nop)\n(set SCK 1) (adv t)\n(set SCK 0) (adv t)\n(let r (shl r 1))\ndjnz c wd\n\n(oe IO0 0)                             ; 32 bits sent: release IO0 for good\n\n; ---- 8 dummy pulses, IO0 stays released -----------------------------------\n(let c 8)\ndm:\n(set SCK 1) (adv t)                    ; rise\n(set SCK 0) (adv t)                    ; fall; on the 8th one the flash starts\ndjnz c dm\n\n; ---- 8 pulses that clock in the four bytes, one nibble per pulse ---------\n(let c 4)                              ; four bytes\nrb:\n(let acc 0)\n(nop) (nop) (nop)                      ; 5 clocks after the fall: the flash\n(let acc (or (in IO3) (shl acc 1)))    ; has changed its lines by now\n(let acc (or (in IO2) (shl acc 1)))\n(let acc (or (in IO1) (shl acc 1)))\n(let acc (or (in IO0) (shl acc 1)))    ; high nibble, IO3 first\n(set SCK 1) (adv t)                    ; rise, 6 clocks after the last sample\n(set SCK 0) (adv t)                    ; fall\n(nop) (nop) (nop) (nop)\n(let acc (or (in IO3) (shl acc 1)))    ; low nibble\n(let acc (or (in IO2) (shl acc 1)))\n(let acc (or (in IO1) (shl acc 1)))\n(let acc (or (in IO0) (shl acc 1)))\n(set SCK 1) (adv t)\n(set SCK 0) (adv t)\n(push acc)                             ; one whole byte to the host\ndjnz c rb\n\n(set CS 1)                             ; deselect, back to the idle levels\nhalt                                   ; SCK low, IO0 released, CS high\n\nlane                                   ; lanes 1 to 3 take no part in this\nhalt\nlane\nhalt\nlane\nhalt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 35: unknown statement (nop ...)"
    }
   ],
   "lcd8080": [
@@ -916,6 +1323,102 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 23: 10 pins, but a lane has 8"
+   },
+   {
+    "id": "b242d7cdb6",
+    "parent": "new",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------------\n; 8080 parallel write to the display, one host value per WR pulse.\n;\n; pin map (all outputs, all free pins):\n;   WR  uio0   idles high\n;   DC  uio1   bit 8 of the host value\n;   D0  uio2   bit 0\n;   D1..D7  uo1..uo7  bits 1..7\n;\n; clock plan of one frame (one word = one clock, adv/wait set the deadline):\n;\n;   (pull r)     waits while the host has nothing; the deadline becomes the\n;                arrival moment, so nothing exact may hang on it\n;   16 words     D0..D7 driven from bits 7..0, two words per bit\n;   1 word       DC driven from bit 8   -> the whole bus is now stable\n;   1 word       (wait WR 1)            WR is high and known, so this only\n;                puts the deadline at *now*\n;   1 word       WR low                 data has been stable 26 clocks\n;   adv 24                                 before the next edge\n;   1 word       WR high                -> low pulse of 23 clocks (4..60 ok)\n;   adv 8        bus untouched, so the data keep their 2 clocks of hold\n;   3 words      jmp + pull + first set: D0 moves 11 clocks after the rising\n;                edge, again more than the 2 required\n;   ~55 clocks per value, so the lane never falls behind the host.\n;\n; the ten output pins are driven to their idle level in the first 10 clocks,\n; far inside the 300 clocks.\n; ---------------------------------------------------------------------------\n\npin WR uio0\npin DC uio1\npin D0 uio2\npin D1 uo1\npin D2 uo2\npin D3 uo3\npin D4 uo4\npin D5 uo5\npin D6 uo6\npin D7 uo7\n\nlane\n\n(set WR 1)\n(set DC 0)\n(set D0 0)\n(set D1 0)\n(set D2 0)\n(set D3 0)\n(set D4 0)\n(set D5 0)\n(set D6 0)\n(set D7 0)\n\nloop:\n(pull r)\n(set D0 (and r 1)) (let r (shr r 1))\n(set D1 (and r 1)) (let r (shr r 1))\n(set D2 (and r 1)) (let r (shr r 1))\n(set D3 (and r 1)) (let r (shr r 1))\n(set D4 (and r 1)) (let r (shr r 1))\n(set D5 (and r 1)) (let r (shr r 1))\n(set D6 (and r 1)) (let r (shr r 1))\n(set D7 (and r 1)) (let r (shr r 1))\n(set DC (and r 1))\n(wait WR 1)\n(set WR 0)\n(adv 24)\n(set WR 1)\n(adv 8)\njmp loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 43: 10 pins, but a lane has 8"
+   },
+   {
+    "id": "fac17cbaf6",
+    "parent": "new",
+    "round": 1,
+    "source": "; ---- 8080-style parallel display writer, 2 lanes, 12 pins ----\npin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\npin D4 uo7\npin D5 uio0\npin D6 uio1\npin D7 uio2\npin TX uio3\npin ACK uio4\n\n; ---------------- lane 0: host input, D0..D5, serial sender ----------------\nlane\n; idle levels within a few clocks of start\n(set TX 1) (set ACK 1)\n(set D0 0) (set D1 0) (set D2 0) (set D3 0) (set D4 0) (set D5 0)\nloop:\n(pull d)\n; h = bits 6,7,8 of d  ->  h bit0 = D6, bit1 = D7, bit2 = DC\n(let h d)\n(let h (shr h 6))\n(let h (shr h 6))\n; put bit0 of d on D0..D5\n(set D0 (and d 1)) (let d (shr d 1)) (adv 2)\n(set D1 (and d 1)) (let d (shr d 1)) (adv 2)\n(set D2 (and d 1)) (let d (shr d 1)) (adv 2)\n(set D3 (and d 1)) (let d (shr d 1)) (adv 2)\n(set D4 (and d 1)) (let d (shr d 1)) (adv 2)\n(set D5 (and d 1)) (let d (shr d 1)) (adv 2)\n; serial frame: start cell + 3 data cells, 24 clocks each, idle high\n(set TX 0) (adv 24)\n(set TX (and h 1)) (let h (shr h 1)) (adv 24)\n(set TX (and h 1)) (let h (shr h 1)) (adv 24)\n(set TX (and h 1)) (let h (shr h 1)) (adv 24)\n(set TX 1) (adv 24)\n; wait for lane 1 to confirm it has latched the bits\nwaitack:\n(wait ACK 0)\n(wait ACK 1)\njmp loop\n\n; ---------------- lane 1: D6, D7, DC and the WR pulse ----------------\nlane\n; idle levels: WR high, the rest low\n(set WR 1) (set DC 0) (set D6 0) (set D7 0)\ngetframe:\n; wait for lane 0's start cell (TX low), then sample mid-cell\n(wait TX 0)\n(adv 33)\n(let a (in TX))\n(set D6 a)\n(adv 24)\n(let a (in TX))\n(set D7 a)\n(adv 24)\n(let a (in TX))\n(set DC a)\n; let the bus settle (>=2 clocks after the last change), then pulse WR\n(adv 6)\n(set WR 0)\n(adv 24)\n(set WR 1)\n; hold >=2 clocks after the rising edge, then confirm to lane 0\n(adv 6)\n(set ACK 0)\n(adv 16)\n(set ACK 1)\njmp getframe",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "pins must name exactly WR, DC, D0, D1, D2, D3, D4, D5, D6, D7"
+   },
+   {
+    "id": "77750b1f55",
+    "parent": "0f6cd6b54d",
+    "round": 1,
+    "source": "pin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\npin D4 uo7\npin D5 uio0\npin D6 uio1\npin D7 uio2\npin BUS uio3\nlane\n(set WR 1)\n(set DC 0)\n(set D0 0)\n(set D1 0)\n(set D2 0)\n(set D3 0)\n(set D4 0)\nloop:\n(pull d)\n(set DC (shr d 8)) (set D0 (and d 1)) (let d (shr d 1))\n(set D1 (and d 1)) (let d (shr d 1))\n(set D2 (and d 1)) (let d (shr d 1))\n(set D3 (and d 1)) (let d (shr d 1))\n(rep 4\n(set D4 (and d 1)) (let d (shr d 1))\n(set BUS (and d 1)) (adv 6)\n(set BUS (and d 1)) (let d (shr d 1)) (adv 6))\n(set BUS (and d 1)) (adv 12)\n(adv 40)\n(set WR 0)\n(adv 8)\n(set WR 1)\n(adv 8)\njmp loop\nlane\n(set D5 0)\n(set D6 0)\n(set D7 0)\nloop:\n(wait BUS 0)\n(wait BUS 1)\n(set D5 (in BUS))\n(wait BUS 0)\n(wait BUS 1)\n(set D6 (in BUS))\n(wait BUS 0)\n(wait BUS 1)\n(set D7 (in BUS))\n(wait BUS 0)\njmp loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 21: unknown statement (rep ...)"
+   },
+   {
+    "id": "f5740746d9",
+    "parent": "0f6cd6b54d",
+    "round": 1,
+    "source": "pin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\npin D4 uo7\npin D5 uio0\npin D6 uio1\npin D7 uio2\npin LINK uio3\nlane\n(set WR 1)\n(set LINK 1)\nloop:\n(pull d)\n(wait LINK 1)\n(let t (shr d 8))\n(set DC t)\n(set D0 (and d 1)) (let d (shr d 1))\n(set D1 (and d 1)) (let d (shr d 1))\n(set D2 (and d 1)) (let d (shr d 1))\n(set D3 (and d 1)) (let d (shr d 1))\n(set D4 (and d 1)) (let d (shr d 1))\n(adv 40)\n(set LINK 0)\n(adv 40)\n(set LINK (and d 1)) (let d (shr d 1))\n(adv 60)\n(set LINK (and d 1)) (let d (shr d 1))\n(adv 60)\n(set LINK (and d 1)) (let d (shr d 1))\n(adv 60)\n(set LINK 1)\n(adv 60)\n(set WR 0)\n(adv 10)\n(set WR 1)\n(adv 40)\njmp loop\nlane\n(set D5 0)\n(set D6 0)\n(set D7 0)\nagain:\n(wait LINK 0)\n(adv 50)\n(let b5 (in LINK))\n(adv 60)\n(let b6 (in LINK))\n(adv 60)\n(let b7 (in LINK))\n(wait LINK 1)\n(set D5 b5)\n(set D6 b6)\n(set D7 b7)\njmp again\nlane\nhalt\nlane\nhalt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "pins must name exactly WR, DC, D0, D1, D2, D3, D4, D5, D6, D7"
+   },
+   {
+    "id": "79f866745d",
+    "parent": "0f6cd6b54d",
+    "round": 1,
+    "source": "pin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uio1\npin D4 uio2\npin D5 uio3\npin D6 uio4\npin D7 uio5\npin LA uo6\npin LB uo7\npin LC uio0\nlane\n(set WR 1)\n(set DC 0)\n(set D0 0)\n(set D1 0)\n(set D2 0)\n(set LA 0)\n(set LB 0)\n(set LC 0)\n(loop (pull d) (wait WR 1) (let t (shr d 8)) (set DC t) (set D0 (and d 1)) (let d (shr d 1)) (set D1 (and d 1)) (let d (shr d 1)) (set D2 (and d 1)) (set LA (and d 1)) (let d (shr d 1)) (set LB (and d 1)) (let d (shr d 1)) (set LC (and d 1)) (adv 40) (set WR 0) (adv 8) (set WR 1) (adv 8))\nlane\n(set D3 0)\n(set D4 0)\n(set D5 0)\n(set D6 0)\n(set D7 0)\n(set LA 0)\n(set LB 0)\n(set LC 0)\nloop:\n(let a (in LA))\n(brz a c3)\n(set D3 1)\n(set LA 0)\njmp c4\nc3:\n(set D3 0)\nc4:\n(let a (in LB))\n(brz a c5)\n(set D4 1)\n(set LB 0)\njmp c6\nc5:\n(set D4 0)\nc6:\n(let a (in LC))\n(brz a c7)\n(set D5 1)\n(set LC 0)\njmp c8\nc7:\n(set D5 0)\nc8:\n(let a (in LC))\n(brz a c9)\n(set D6 1)\n(set LC 0)\njmp loope\nc9:\n(set D6 0)\nloope:\n(let a (in LC))\n(brz a c10)\n(set D7 1)\njmp loop\nc10:\n(set D7 0)\njmp loop",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 34: unknown statement (brz ...)"
+   },
+   {
+    "id": "9975bbf5ce",
+    "parent": "4cd86d6ec7",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------------\n; 8080 style parallel write, 60 MHz, two lanes (one lane may use only 8 pins).\n;\n; Lane 0 (8 pins):  WR uo1  DC uo2  D0 uo3  D1 uo4  D2 uo5  D3 uo6\n;                   SCLK uio0  SDAT uio1          (link to lane 1)\n; Lane 1 (6 pins):  SCLK uio0  SDAT uio1          (reads the link)\n;                   D4 uo7  D5 uio2  D6 uio3  D7 uio4\n;\n; One host word = DC (bit 8) + D0..D7.  Lane 0 takes it, puts bits 0..3 and\n; DC itself on its pins, and shifts bits 4..7 out on SDAT, clocked by SCLK.\n; Lane 1 samples SDAT on every SCLK rising edge and drives D4..D7.\n; Both lanes meet the same deadlines, so lane 1 always lands the last bit\n; about 17 clocks before lane 0 lets WR rise.\n;\n; Frame (clocks counted from the \"(wait WR 1)\" anchor of lane 0):\n;   +0  anchor, data pins set\n;   +8  bit4 clock up   +20 down      bit5: +36/+48\n;   bit6: +64/+76                      bit7: +92/+104\n;   lane 1 has D7 set by ~+109, so the bus is whole from there on\n;   +118 WR falls, +138 WR rises  ->  WR low 20 clocks (4..60 wanted)\n;   +178 next frame: data still held 40 clocks after the latching edge (>2)\n; ---------------------------------------------------------------------------\n\npin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\npin SCLK uio0\npin SDAT uio1\npin D4 uo7\npin D5 uio2\npin D6 uio3\npin D7 uio4\n\nlane                                     ; ---- lane 0: master ----\n(set WR 1)                               ; WR idles high, done in 1 clock\n(set DC 0)\n(set D0 0)\n(set D1 0)\n(set D2 0)\n(set D3 0)\n(set SCLK 0)\n(set SDAT 0)\ntop:\n(pull d)                                 ; next host word, waits if none\n(wait WR 1)                              ; WR known high -> deadline = now\n(let x (shr d 8))\n(set DC x)                               ; DC = bit 8\n(set D0 (and d 1)) (let d (shr d 1))\n(set D1 (and d 1)) (let d (shr d 1))\n(set D2 (and d 1)) (let d (shr d 1))\n(set D3 (and d 1)) (let d (shr d 1))\n(set SDAT (and d 1)) (let d (shr d 1)) (adv 12)   ; bit 4, setup 12\n(set SCLK 1) (adv 12)                    ; SCLK high 12 clocks\n(set SCLK 0) (adv 8)                     ; SCLK low\n(set SDAT (and d 1)) (let d (shr d 1)) (adv 8)    ; bit 5\n(set SCLK 1) (adv 12)\n(set SCLK 0) (adv 8)\n(set SDAT (and d 1)) (let d (shr d 1)) (adv 8)    ; bit 6\n(set SCLK 1) (adv 12)\n(set SCLK 0) (adv 8)\n(set SDAT (and d 1)) (let d (shr d 1)) (adv 8)    ; bit 7, last one\n(set SCLK 1) (adv 12)\n(set SCLK 0)                             ; link quiet again\n(adv 14)                                 ; lane 1 has D7 by now\n(set WR 0)                               ; WR falls\n(adv 20)                                 ; low 20 clocks\n(set WR 1)                               ; rising edge: display latches\n(adv 40)                                 ; data held 40 clocks past the edge\njmp top\n\nlane                                     ; ---- lane 1: D4..D7 ----\n(set D4 0)\n(set D5 0)\n(set D6 0)\n(set D7 0)\ntop:\n(wait SCLK 1)                            ; bit 4 rising edge\n(let x (in SDAT))\n(set D4 x)\n(wait SCLK 0)\n(wait SCLK 1)                            ; bit 5\n(let x (in SDAT))\n(set D5 x)\n(wait SCLK 0)\n(wait SCLK 1)                            ; bit 6\n(let x (in SDAT))\n(set D6 x)\n(wait SCLK 0)\n(wait SCLK 1)                            ; bit 7\n(let x (in SDAT))\n(set D7 x)\n(wait SCLK 0)                            ; link idle, wait for the next word\njmp top",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "pins must name exactly WR, DC, D0, D1, D2, D3, D4, D5, D6, D7"
+   },
+   {
+    "id": "22ceaf8c10",
+    "parent": "4cd86d6ec7",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------------\n; 8080-style parallel write to a display, 60 MHz.\n;\n; A lane has only 8 pins, but the display needs 10 signals (WR, DC, D0..D7),\n; so the work is split over two lanes:\n;   lane 0: pulls the host word, drives WR, DC, D0..D4, and relays the word\n;           serially to lane 1 over SER (uio0), then pulses WR.\n;   lane 1: receives the word on SER and drives D5, D6, D7.\n; Lane 1 re-synchronises on the SER edges, so the up-to-700-clock difference\n; between lane starts does not matter.\n;\n; Pins:\n;   WR  uo1    idle high, low pulse 24 clocks (allowed 4..60)\n;   DC  uo2    bit 8 of the host word\n;   D0..D4 uo3..uo7   bits 4..0 of the word (lane 0)\n;   SER uio0   lane0 -> lane1 serial data, LSB first, 40 clocks per bit\n;   D5..D7 uio1..uio3 bits 7..5 of the word (lane 1)\n;\n; One frame, times relative to T = moment lane 0 drives SER low:\n;   T+0    SER falls (start)          lane 1 detects it 2..3 clocks later\n;   T+40+40k  bit k on SER, k=0..7    lane 1 samples at T+50..51+40k\n;                                     (>=10 clocks inside each 40-clock window)\n;   T+360  SER back high\n;   T+370  D0..D4 set (lane 0)        lane 1 has set D5..D7 by ~T+340\n;   T+372  WR falls\n;   T+396  WR rises: data stable >=25 clocks before the edge, pulse 24 clocks\n;   T+436  data still held 40 clocks after the edge (>=2 required), next word\n; ---------------------------------------------------------------------------\n\npin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\npin D4 uo7\npin SER uio0\npin D5 uio1\npin D6 uio2\npin D7 uio3\n\nlane\n; ---- lane 0: host interface, WR/DC/D0..D4, serial relay ----\n(set SER 1)                              ; idle line high, within 300 clocks\n(set WR 1)                               ; WR idles high\n(set DC 0)\n(set D0 0)\n(set D1 0)\n(set D2 0)\n(set D3 0)\n(set D4 0)\nframe:\n(pull d)                                 ; next host word, waits while none comes\n(wait SER 1)                             ; anchor: SER is idle high, deadline = now\n(let r d)\n(set SER 0)                              ; start bit window, 40 clocks low\n(adv 40)\n(rep 8 fbit)                             ; send bits 0..7, one per 40-clock slot\n(set SER 1)                              ; line back to idle high\n(set D0 (and r 1)) (let r (shr r 1))\n(set D1 (and r 1)) (let r (shr r 1))\n(set D2 (and r 1)) (let r (shr r 1))\n(set D3 (and r 1)) (let r (shr r 1))\n(set D4 (and r 1)) (let r (shr r 1))\n(set DC (and r 1))                       ; r now holds bits 8..15, so bit 8\n(set WR 0)                               ; WR falls\n(adv 24)                                 ; low pulse 24 clocks (4..60 ok)\n(set WR 1)                               ; rising edge: display latches DC and data\n(adv 40)                                 ; data held 40 clocks after the edge\njmp frame\nfbit:\n(set SER (and r 1))\n(let r (shr r 1))\n(adv 40)\n\nlane\n; ---- lane 1: D5..D7, fed by the serial relay ----\n(set D5 0)\n(set D6 0)\n(set D7 0)\nl1wait:\n(wait SER 0)                             ; start edge from lane 0, deadline set\n(let r 0)\n(adv 24)\n(adv 24)                                 ; reach the middle of bit window 0\n(let r (or (in SER) (shl r 1)))          ; sample bit 0\n(rep 7 l1b)                              ; sample bits 1..7, 40 clocks apart\n(let r (shr r 1))                        ; now bit 5 sits at position 0 after\n(let r (shr r 1))                        ; five shifts: bits 0..4 dropped\n(let r (shr r 1))\n(let r (shr r 1))\n(let r (shr r 1))\n(set D5 (and r 1))\n(let r (shr r 1))\n(set D6 (and r 1))\n(let r (shr r 1))\n(set D7 (and r 1))                       ; done by ~T+340, long before WR rises\njmp l1wait\nl1b:\n(adv 40)\n(let r (or (in SER) (shl r 1)))          ; sample the next bit",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 53: unknown statement (rep ...)"
+   },
+   {
+    "id": "fc7fef612a",
+    "parent": "4cd86d6ec7",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------------\n; 8080 style parallel write to a display, 60 MHz, split over two lanes.\n;\n; Lane 0 pins (8):  WR, DC, D0, D1, D2, D3   (driven)\n;                   D4, D5                   (read only, shared with lane 1)\n; Lane 1 pins (6):  D4, D5, D6, D7           (driven)\n;                   D0, D1, D2, D3           (read only, shared with lane 0)\n;\n; WR idles at 1 and is low for 19 clocks (allowed 4..60).\n; DC and D0..D7 are set well before that falling edge and are still held\n; 12 clocks after the rising edge, so the display sees them stable.\n;\n; Handshake lane 0 -> lane 1, using the D4/D5 lines (S high = idle):\n;   lane 0: D4=1 D5=1 (idle) -> D4=0 D5=0 (request) -> bits on D4,D5 ->\n;           D4=1 (valid) -> wait until both are 1 again.\n;   lane 1: watch D4/D5, on 00 sample D5 then D4, drive D4..D7, release.\n; ---------------------------------------------------------------------------\n\nlane\npin WR uo1\npin DC uo2\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\npin D4 uio0\npin D5 uio1\n\n(set WR 1)                       ; idle levels inside 8 clocks, limit is 300\n(set DC 0)\n(set D0 0)\n(set D1 0)\n(set D2 0)\n(set D3 0)\n\nframe:\n(pull d)                         ; host word, waits while the host is late\n(let a d)                        ; copy\n(set DC (and (shr a 8) 1))       ; DC = bit 8\n(set D0 (and a 1)) (let a (shr a 1))\n(set D1 (and a 1)) (let a (shr a 1))\n(set D2 (and a 1)) (let a (shr a 1))\n(set D3 (and a 1)) (let a (shr a 1))     ; a now holds bits 4..8 in 0..4\n(let b a)                        ; copy of bits 4..7\n(wait D4 1)                      ; S idle? (immediate once lane 1 has released)\n(wait D5 1)\n(set D4 0) (set D5 0)            ; request\n(adv 4)\n(let h (shr b 2))                ; h bits: 0=bit4 1=bit5 2=bit6 3=bit7\n(set D4 (and h 1))               ; bit 4\n(let b (shr b 1))\n(adv 4)\n(set D4 (and h 2))               ; bit 5\n(set D5 (and b 1))               ; bit 6\n(let b (shr b 1))\n(adv 4)\n(set D5 (and b 1))               ; bit 7\n(set D4 1)                       ; valid: D4=1, D5=bit7\n(wait D5 1)                      ; lane 1 took the bits and let go\n(wait D4 1)\n(wait D0 0)                      ; re-anchor on a known level, deadline = now\n(adv 6)                          ; bus has been stable for well over 2 clocks\n(set WR 0)                       ; WR falls, display data is already on the bus\n(adv 20)                         ; WR low 19 clocks, inside the 4..60 window\n(set WR 1)                       ; rising edge, the display latches\n(adv 32)                         ; data held 12 more clocks, then next frame\njmp frame\n\nlane\npin D4 uio0\npin D5 uio1\npin D6 uio2\npin D7 uio3\npin D0 uo3\npin D1 uo4\npin D2 uo5\npin D3 uo6\n\n(recv)\n(wait D5 0)                      ; request seen: both D4 and D5 low\n(adv 6)                          ; sample in the middle of the request\n(let e1 (in D5))                 ; bit 6\n(adv 6)\n(let e0 (in D4))                 ; bit 4\n(adv 6)\n(let e3 (in D4))                 ; bit 7\n(adv 6)\n(let e2 (in D5))                 ; bit 5\n(set D4 e0)\n(set D5 e1)\n(set D6 e2)\n(set D7 e3)\n(set D5 1)                       ; release D5\n(adv 3)\n(set D4 1)                       ; release D4, handshake idle again\njmp recv",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 70: write pin NAME uio3, with a new name in upper case and a pin that the host link does not use"
    }
   ],
   "wiegand_tx": [
@@ -1014,6 +1517,102 @@
     "clocks": 0,
     "words": 0,
     "feedback": "error: line 24: no instructions cover (let (r (r (5))) (xor (r (r (5))) (shr (r (r (3))) 15))) (let (r (r (3))) (shl (r (r (3))) 1))"
+   },
+   {
+    "id": "a5558726e5",
+    "parent": "new",
+    "round": 1,
+    "source": "pin D0 uo1\npin D1 uo2\nlane\n; Wiegand 26.  Bit period 30000 clocks = 500 us (400..600 us ok),\n; low pulse 3000 clocks = 50 us (40..60 us ok).\n; Stream: p1, a[7:0], b[15:8], b[7:0], p2   (MSB of each byte first)\n; p1 = even parity of the first 13 bits, p2 = odd parity of the last 13 bits.\n\n(set D0 1)                      ; idle levels within 2 clocks\n(set D1 1)\n\nframe:\n(pull a)                        ; host value 1, low 8 bits are data\n(pull b)                        ; host value 2, all 16 bits are data\n(wait D0 1)                     ; deadline = now, so the frame starts exactly here\n\n; ---- leading parity: A = parity(a & 255), B = parity(b[15:12]), s = A^B\n(let x (and a 255))             ; keep the data byte for the shift out\n(let s x)                       ; fold a copy down to its parity\n(let t (shr s 4))\n(let s (xor s t))\n(let t (shr s 2))\n(let s (xor s t))\n(let t (shr s 1))\n(let s (xor s t))               ; s bit0 = parity of a[7:0]\n(let p s)                       ; A\n(let s (shr b 8))               ; b[15:8] in bits 0..7\n(let t (shr s 4))               ; b[15:12] in bits 0..3\n(let s t)\n(let t (shr s 2))\n(let s (xor s t))\n(let t (shr s 1))\n(let s (xor s t))               ; s bit0 = parity of b[15:12] = B\n(let s (xor s p))               ; s bit0 = A^B = leading parity bit\n\n; ---- bit 1: leading parity\n(set D0 s)\n(set D1 (xor s 1))\n(adv 3000)\n(set D0 1)\n(set D1 1)\n(adv 27000)\n\n; ---- bits 2..9: a[7:0], MSB first\n(let k 8)\ne1:\n(set D0 (shr x 7))\n(set D1 (shr y 7))\n(let x (shl x 1))\n(let y (shl y 1))\n(adv 3000)\n(set D0 1)\n(set D1 1)\n(adv 27000)\ndjnz k e1\n\n; ---- bits 10..17: b[15:8], MSB first\n(let x (shr b 8))\n(let y (xor x 65535))\n(let k 8)\ne2:\n(set D0 (shr x 7))\n(set D1 (shr y 7))\n(let x (shl x 1))\n(let y (shl y 1))\n(adv 3000)\n(set D0 1)\n(set D1 1)\n(adv 27000)\ndjnz k e2\n\n; ---- bits 18..25: b[7:0], MSB first\n(let x (and b 255))\n(let y (xor x 65535))\n(let k 8)\ne3:\n(set D0 (shr x 7))\n(set D1 (shr y 7))\n(let x (shl x 1))\n(let y (shl y 1))\n(adv 3000)\n(set D0 1)\n(set D1 1)\n(adv 27000)\ndjnz k e3\n\n; ---- trailing parity: C = parity(b[3:0]), s = NOT C\n(let s (and b 15))\n(let t (shr s 2))\n(let s (xor s t))\n(let t (shr s 1))\n(let s (xor s t))               ; s bit0 = parity of b[3:0] = C\n(let s (xor s 1))               ; s bit0 = NOT C = trailing parity bit\n\n; ---- bit 26: trailing parity\n(set D0 s)\n(set D1 (xor s 1))\n(adv 3000)\n(set D0 1)\n(set D1 1)\n(adv 27000)\n\njmp frame",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "IndexError: string index out of range"
+   },
+   {
+    "id": "e61c139735",
+    "parent": "new",
+    "round": 1,
+    "source": "pin D0 uo1\npin D1 uo2\nlane\n; Wiegand 26 bit: 50us pulses, 500us spacing (3000 / 30000 clocks)\nouter:\n(waiteq:\n(pull a)\n(pull b)\n\n; ---- parity bit 0: even parity of first 13 bits ----\n(let par 0)\n(let t a)\n(let n 8)\npa1:\n(let bit (and t 1))\n(let par (xor par bit))\n(let t (shr t 1))\ndjnz n pa1\n(let t b)\n(let n 4)\npb1:\n(let bit (and t 1))\n(let par (xor par bit))\n(let t (shr t 1))\ndjnz n pb1\n(let q0 par)\n\n; ---- parity bit 1: odd parity of last 13 bits ----\n(let par 0)\n(let t b)\n(let n 12)\npb2:\n(let bit (and t 1))\n(let par (xor par bit))\n(let t (shr t 1))\ndjnz n pb2\n(let q1 (xor par 1))\n\n(wait D0 1)\n\n; ---- transmit 26 bits: q0, a7..a0, b15..b0, q1 ----\n(let cnt 26)\nbitloop:\n(brz q0 sent0)\n(set D0 1) (set D1 0) (adv 3000) (set D1 1) (adv 27000)\njmp nextbit\nsent0:\n(set D0 0) (set D1 1) (adv 3000) (set D0 1) (adv 27000)\nnextbit:\ndjnz cnt bitloop\n\njmp outer\n\nhalt",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 6: a statement that starts here has no )"
+   },
+   {
+    "id": "34eddec8bc",
+    "parent": "a1538a7a7e",
+    "round": 1,
+    "source": "; 26-bit Wiegand transmitter.\n;\n; D0 and D1 idle high.\n; A 0 bit is a low pulse on D0.\n; A 1 bit is a low pulse on D1.\n;\n; Pulse width: 3000 clocks = 50 us.\n; Pulse period: 30000 clocks = 500 us.\n;\n; Frame, sent MSB first:\n;   P1, a7..a0, b15..b0, P2\n;\n; a = first host value, use its low 8 bits.\n; b = second host value, use all 16 bits.\n;\n; P1 makes the first 13 bits even:\n;   P1 = parity(a7..a0) xor parity(b15..b12)\n;\n; P2 makes the last 13 bits odd:\n;   P2 = not parity(b11..b0)\n\npin D0 uo1\npin D1 uo2\n\nlane\n\n; Drive both lines high immediately.\n(set D0 1) (set D1 1)\n\nframe:\n\n; Wait for the two host values.\n(pull a)\n(pull b)\n\n; Keep only the low 8 data bits of a.\n(let a (and a 255))\n\n; Compute parity(a7..a0).\n(let x a)\n(let x (xor x (shr x 8)))\n(let x (xor x (shr x 4)))\n(let x (xor x (shr x 2)))\n(let x (xor x (shr x 1)))\n(let x (and x 1))\n\n; Compute parity(b15..b12).\n(let y (shr b 12))\n(let y (xor y (shr y 2)))\n(let y (xor y (shr y 1)))\n(let y (and y 1))\n\n; First frame bit.\n(let t (xor x y))\n(let nd (xor t 1))\n\n; Compute parity(b11..b0), including b11..b8 omitted before.\n(let x (and b 4095))\n(let x (xor x (shr x 4)))\n(let x (xor x (shr x 2)))\n(let x (xor x (shr x 1)))\n(let x (and x 1))\n\n; Last frame bit: odd parity.\n(let y (xor x 1))\n\n; Hold the start of the frame.\n; If a pull waited, this uses the arrival deadline.\n; If both values were already queued, this keeps the normal 500 us spacing\n; after the previous frame's last pulse.\n(adv 1)\n\n; Send P1 and a7..a1.\n(let n 8)\nabit:\n(set D1 t) (set D0 nd)\n(adv 3000)\n(set D1 1) (set D0 1)\n(let t (shr a 7))\n(let a (shl a 1))\n(let nd (xor t 1))\n(adv 27000)\ndjnz n abit\n\n; Send a0 and b15..b0.\n(let n 17)\nbbit:\n(set D1 t) (set D0 nd)\n(adv 3000)\n(set D1 1) (set D0 1)\n(let t (shr b 15))\n(let b (shl b 1))\n(let nd (xor t 1))\n(adv 27000)\ndjnz n bbit\n\n; Send P2.\n(let t y)\n(let nd (xor t 1))\n(set D1 t) (set D0 nd)\n(adv 3000)\n(set D1 1) (set D0 1)\n(adv 27000)\n\njmp frame",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 754766,
+    "words": 80,
+    "feedback": "On the chip, a checker reports: bits\nThis was 754766 clocks after the start. The host had received []."
+   },
+   {
+    "id": "4087579e36",
+    "parent": "a1538a7a7e",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------------\n; 26-bit Wiegand transmitter\n;\n; D0, D1 idle at 1.  0 bit = low pulse on D0, 1 bit = low pulse on D1.\n;   pulse  3000 clocks =  50 us   (40 .. 60 us)\n;   period 30000 clocks = 500 us  (400 .. 600 us, pulse start to pulse start)\n;\n; Frame, MSB first:\n;   P1        parity of the first 12 data bits -> those 13 bits have an even\n;             number of ones\n;   a7..a0    low 8 bits of host value 0\n;   b15..b0   all 16 bits of host value 1\n;   P2        parity of the last 12 data bits -> those 13 bits have an odd\n;             number of ones\n;\n; One frame per pair of host values.\n; ---------------------------------------------------------------------------\n\npin D0 uo1\npin D1 uo2\n\nlane\n\n; ---- idle levels first, well inside the 300 clock limit --------------------\n(set D0 1) (set D1 1)\n\nframe:\n(pull a)                       ; host value 0\n(pull b)                       ; host value 1\n\n; ---- a := its 8 data bits, s := parity(a7..a0) -----------------------------\n(let s a)\n(let s (and s 255))\n(let a (shr s 4))\n(let s (xor s a))\n(let a s)\n(let s (shr s 2))\n(let a (xor s a))\n(let s (shr a 1))\n(let a (xor s a))\n(let s (and a 1))              ; s = parity of the 8 low bits of a\n\n; ---- t := parity of b15..b12, folded into the first parity -----------------\n(let t b)\n(let t (shr t 12))\n(let t (xor t (shr t 2)))\n(let t (xor t (shr t 1)))\n(let t (and t 1))\n(let t (xor s t))              ; t = P1, the first bit of the frame\n\n; ---- keep parity(b11..b0) for the last parity ------------------------------\n(let u b)\n(let u (and u 255))\n(let b (shr u 4))\n(let u (xor u b))\n(let b u)\n(let u (shr u 2))\n(let b (xor u b))\n(let u (shr b 1))\n(let b (xor u b))\n(let b (and b 1))              ; b = parity of b11..b0\n\n(wait D0 1)                    ; D0 is high: this fixes the deadline to now\n\n; ---- 8 rounds: P1 then a7..a1; each round loads the next a bit -------------\n(let n 8)\nabit:\n(set D0 t) (set D1 nd)         ; t=1 -> low pulse on D1 (1 bit)\n(adv 3000)                     ; 50 us pulse\n(set D0 1) (set D1 1)\n(let t (shr a 7))              ; MSB first\n(let a (shl a 1))\n(let nd (xor t 1))             ; the other line keeps its idle level\n(adv 27000)                    ; 30000 clocks from the deadline = 500 us\ndjnz n abit\n\n; ---- 17 rounds: a0 then b15..b0; each round loads the next b bit -----------\n(let n 17)\nbbit:\n(set D0 t) (set D1 nd)\n(adv 3000)\n(set D0 1) (set D1 1)\n(let t (shr b 15))\n(let b (shl b 1))\n(let nd (xor t 1))\n(adv 27000)\ndjnz n bbit\n\n; ---- b0 has gone: send P2 = not parity(b11..b0) ----------------------------\n(let t (xor b 1))              ; odd number of ones over the last 13 bits\n(let nd (xor t 1))\n(set D0 t) (set D1 nd)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\njmp frame",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 1810,
+    "words": 80,
+    "feedback": "On the chip, a checker reports: both lines low\nThis was 1810 clocks after the start. The host had received []."
+   },
+   {
+    "id": "397c750f95",
+    "parent": "a1538a7a7e",
+    "round": 1,
+    "source": "; ---------------------------------------------------------------------------\n; 26-bit Wiegand transmitter.\n;\n; D0 / D1 idle high.  A 0 bit is a low pulse on D0, a 1 bit a low pulse on D1:\n;   the line that carries the bit value goes low, the other one stays high.\n; Pulse  3000 clocks = 50 us    (spec: 40 .. 60 us)\n; Period 30000 clocks = 500 us  (spec: 400 .. 600 us, pulse start to start)\n;\n; Frame, MSB first:\n;   P1          parity of a7..a0 and b15..b12 -> first 13 bits have an\n;                                 even number of ones\n;   a7..a0      low 8 bits of host value 0\n;   b15..b0     all 16 bits of host value 1\n;   P2          parity of b11..b0            -> last 13 bits have an\n;                                 odd number of ones\n;\n; Two host values are pulled per frame, so one frame per pair, then repeat.\n; ---------------------------------------------------------------------------\n\npin D0 uo1\npin D1 uo2\n\nlane\n\n; ---- idle levels before anything else, well inside the 300 clock limit ----\n(set D0 1) (set D1 1)\n\nframe:\n(pull a)                       ; host value 0\n(pull b)                       ; host value 1\n\n; ---- keep only the 8 data bits of the first value -------------------------\n(let a (and a 255))\n\n; ---- x = parity(a7..a0), y = parity(b15..b12) ----------------------------\n(let x a)\n(let x (xor x (shr x 8)))\n(let x (xor x (shr x 4)))\n(let x (xor x (shr x 2)))\n(let x (xor x (shr x 1)))\n(let x (and x 1))\n(let y (shr b 12))\n(let y (xor y (shr y 2)))\n(let y (xor y (shr y 1)))\n(let y (and y 1))\n\n; ---- first bit of the frame: even parity over the first 13 bits ----------\n(let t (xor x y))              ; bit value: 1 -> D1 low, 0 -> D0 low\n(let nd (xor t 1))             ; the other line keeps its idle level\n\n; ---- y = parity(b11..b0), kept for the closing odd parity bit -----------\n(let y (and b 255))\n(let y (xor y (shr y 4)))\n(let y (xor y (shr y 2)))\n(let y (xor y (shr y 1)))\n(let y (and y 1))\n\n(wait D0 1)                    ; both lines are idle high: deadline := now\n\n; ---- 8 rounds: P1 then a7..a1, each round loads the next a bit ----------\n(let n 8)\nabit:\n(set D0 t) (set D1 nd)         ; bit on D0, complement on D1\n(adv 3000)                     ; 50 us pulse\n(set D0 1) (set D1 1)          ; back to idle\n(let t (shr a 7))              ; MSB first\n(let a (shl a 1))\n(let nd (xor t 1))\n(adv 27000)                    ; 30000 clocks since the last deadline = 500 us\ndjnz n abit\n\n; ---- 17 rounds: a0 then b15..b0, each round loads the next b bit --------\n(let n 17)\nbbit:\n(set D0 t) (set D1 nd)\n(adv 3000)\n(set D0 1) (set D1 1)\n(let t (shr b 15))             ; MSB first\n(let b (shl b 1))\n(let nd (xor t 1))\n(adv 27000)\ndjnz n bbit\n\n; ---- b0 has gone and y holds parity(b11..b0): send the odd parity bit ---\n(let t (xor y 1))\n(let nd (xor t 1))\n(set D0 t) (set D1 nd)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\njmp frame                      ; next pair of host values",
+    "ran": true,
+    "stuck": false,
+    "passed": false,
+    "clocks": 754801,
+    "words": 79,
+    "feedback": "On the chip, a checker reports: bits\nThis was 754801 clocks after the start. The host had received []."
+   },
+   {
+    "id": "ca730b8fdb",
+    "parent": "cef3520afa",
+    "round": 1,
+    "source": "pin D0 uo1\npin D1 uo2\nlane\n\nstart:\n(set D0 1) (set D1 1)        ; idle high, inside the first 300 clocks\n(pull a)                     ; host value 1: low byte is data\n(pull b)                     ; host value 2: all 16 bits are data\n(wait D0 1)                  ; known level -> deadline = now\n\n; P1: even parity of the first 13 bits (P1, a7..a0, b15..b12)\n(let p1 0)\n(let t a)\n(let n 8)\npa:\n(let c (and t 1))\n(let p1 (xor p1 c))\n(let t (shr t 1))\ndjnz n pa\n(let t (shr b 12))           ; b15..b12 in bits 3..0\n(let n 4)\npb:\n(let c (and t 1))\n(let p1 (xor p1 c))\n(let t (shr t 1))\ndjnz n pb\n\n; P2: odd parity of the last 13 bits (P2, b11..b0)\n(let p2 0)\n(let t b)\n(let n 12)\npc:\n(let c (and t 1))\n(let p2 (xor p2 c))\n(let t (shr t 1))\ndjnz n pc\n(let p2 (xor p2 1))          ; invert: odd number of ones\n\n; move a's byte to the top so it leaves MSB first\n(let a (shl a 8))\n\n; --- parity bit 1 ---\n(let c p1)\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)                   ; low for 50 us\n(set D0 1) (set D1 1)\n(adv 27000)                  ; pulse starts 500 us apart\n\n; --- data: a7..a0 ---\n(let n 8)\nsa:\n(let c (shr a 15))\n(let a (shl a 1))\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\ndjnz n sa\n\n; --- data: b15..b0 ---\n(let n 16)\nsb:\n(let c (shr b 15))\n(let b (shl b 1))\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\ndjnz n sb\n\n; --- parity bit 2 ---\n(let c p2)\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\n\njmp start                    ; next pair of host values",
+    "ran": true,
+    "stuck": false,
+    "passed": true,
+    "clocks": 760768,
+    "words": 75,
+    "feedback": ""
+   },
+   {
+    "id": "6c37a50600",
+    "parent": "cef3520afa",
+    "round": 1,
+    "source": "; 26-bit Wiegand: P1(even) + a7..a0 + b15..b0 + P2(odd), MSB first.\n; Bit time 3000 cl = 50 us (40..60 us ok), period 30000 cl = 500 us (400..600 us ok).\n; Bit 1 -> D1 low, D0 high.  Bit 0 -> D0 low, D1 high.  Both idle high.\n\npin D0 uo1\npin D1 uo2\n\nlane\nframe:\n(set D0 1)\n(set D1 1)\n(pull a)                                   ; wait for host value 1\n(pull b)                                   ; wait for host value 2\n(wait D0 1)                                ; D0 known idle -> deadline = now\n\n; ---- P1: even parity over a7..a0 and b15..b12 (first 13 bits incl. P1) ----\n(let t a)\n(let p1 0)\n(let n 8)\npaloop:\n(let c (and t 1))\n(let p1 (xor p1 c))\n(let t (shr t 1))\n(djnz n paloop)\n(let t (shr b 12))                         ; b15..b12 now in bits 3..0\n(let n 4)\npbloop:\n(let c (and t 1))\n(let p1 (xor p1 c))\n(let t (shr t 1))\n(djnz n pbloop)\n\n; ---- P2: odd parity over b11..b0 (last 13 bits incl. P2) ----\n(let t b)\n(let p2 0)\n(let n 12)\npcl:\n(let c (and t 1))\n(let p2 (xor p2 c))\n(let t (shr t 1))\n(djnz n pcl)\n(let p2 (xor p2 1))\n\n; ---- send P1 ----\n(let c p1)\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\n\n; ---- send a7..a0, MSB first ----\n(let a (shl a 8))                          ; a7..a0 into bits 15..8\n(let n 8)\nab:\n(let c (shr a 15))\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\n(let a (shl a 1))\n(djnz n ab)\n\n; ---- send b15..b0, MSB first ----\n(let n 16)\nbb:\n(let c (shr b 15))\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\n(let b (shl b 1))\n(djnz n bb)\n\n; ---- send P2 ----\n(let c p2)\n(let nc (xor c 1))\n(set D0 c) (set D1 nc)\n(adv 3000)\n(set D0 1) (set D1 1)\n(adv 27000)\n\njmp frame",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 21: unknown statement (djnz ...)"
+   },
+   {
+    "id": "bdfd54f4c9",
+    "parent": "cef3520afa",
+    "round": 1,
+    "source": "total 44\ndrwxr-xr-x 1 root root  4096 Nov 25 09:57 .\ndrwxr-xr-x 1 root root  4096 Nov 25 09:59 ..\n-rw-r--r-- 1 root root 12233 Nov 25 09:57 README.md\n-rw-r--r-- 1 root root  9562 Nov 25 09:57 asm.py\ndrwxr-xr-x 1 root root  4096 Nov 25 09:57 tools\n-rw-r--r-- 1 root root  1900 Nov 25 09:57 table.json\nPython 3.11.14",
+    "ran": false,
+    "stuck": false,
+    "passed": false,
+    "clocks": 0,
+    "words": 0,
+    "feedback": "error: line 1: 'total 44' is neither a statement in parentheses, a label nor a control line"
    }
   ],
   "uart_duplex": [
