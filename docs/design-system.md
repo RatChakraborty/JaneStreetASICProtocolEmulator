@@ -620,7 +620,9 @@ again. Track A with Qwen4 (`tracka`), the improver on Track B's chip (`improve`)
 to run this way, so `runs/arch-q4` is not continued here. For a fair comparison every other chip has to be programmed by Qwen4 with the same budget too.
 `runs/improve-c1` applied the improver to the generated chip `generated_c1` on January 2, 2027. Of 36 rewrites in three rounds, 12 were proven to behave the same and 3 are
 used, one each in the host link, the lane and the top module. The last round added nothing. Before layout the logic went from 251,963 to 247,980 µm² and the slowest path from
-5,921 to 5,885 ps. The result is `designs/improved_c1`, which is laid out with the settings of `generated_c1` to see what remains after routing. `runs/improve-evolved`
+5,921 to 5,885 ps. The result is `designs/improved_c1`. Laid out with the settings of `generated_c1` (run 53254843740), it
+passes the routing, LVS, antenna, precheck and start-up checks. Its cells take 343,460 µm² against 355,729 µm², 3.4% less, and the slowest path is 14.12 ns against 14.08 ns. This is one layout
+of each chip, so the small difference in speed means nothing and part of the one in area may be chance. `runs/improve-evolved`
 does the same for `evolved_e643`. `docs/submission-checklist.md` compares the chips with the
 competition's rules.
 
