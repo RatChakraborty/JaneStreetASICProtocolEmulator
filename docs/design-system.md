@@ -418,7 +418,7 @@ against 7.5 MHz on `four_lane`. The nine programs also pass with the foundry's m
 solutions into working programs for 8 of them. Three needed programs by hand. The display bus has 10 pins and a lane drives 8, so two lanes share it. The
 quadrature decoder needs a second lane that remembers directions while the host is slow. The flash reader only needed longer clock phases. The same programs
 also give 11 of 11 on `generated_c1` and `generated_c3`, so this set does not tell the generated chips apart. All programs were written by the author of the
-tasks, as on Track B. Whether an independent programmer can use the chip is still open.
+tasks, as on Track B. The programming test on `evolved_e643` below asks whether an independent programmer can use such a chip.
 
 All 20 hand-written programs, the 11 hidden protocols included, also pass on the final netlist of the tuned chip (Actions run 52646643656).
 
@@ -463,6 +463,12 @@ checksum bit by bit and acknowledges a frame only if it is right. Its checker se
 with a stuffed bit after the checksum, and sender clocks are off by up to 0.4%. On `evolved_e643` it also received 160 random frames with clocks off by up to 0.5%. Like the others, these
 programs were written by the author of the checkers. All 26 hand-written programs pass on the final netlists of
 `evolved_e643` (Actions run 53300375028) and `t43_deep` (run 53300377297).
+
+**Programming test on `evolved_e643`.** Qwen4 wrote programs for the 11 hidden protocols with only the chip's manual and the task texts (`runs/prog-evolved`).
+It had 8 programs per protocol in each of three rounds, and from the second round on it saw its own errors. It solved 5 protocols in the first round, 7 after the second and 8
+of 11 in all. The manual and the assembler did not change during the test. The display bus, the flash reader and the I2S sender stay open. The display bus has 10 pins,
+and every program put them in one lane, which drives 8, or named the wrong pins. Many other failures are syntax, such as a control line (`djnz`, `rep`) in parentheses. The
+older 32B model solved 1 of 11 on Track B, but model and chip both differ there, so the two results do not compare the chips.
 
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
 

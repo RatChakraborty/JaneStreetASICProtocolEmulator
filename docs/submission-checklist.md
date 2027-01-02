@@ -41,7 +41,7 @@ agent's chip (`designs/generated_c2`). On December 30 the chip from the instruct
 
 | Criterion | State |
 |---|---|
-| Flexibility for protocols that were not planned, the main criterion | Track B, `t43`, `t43_deep` and `evolved_e643` run all 11 unseen protocols, with programs by the author of the tasks. An independent programmer, the old 32B model, solved 1 on Track B. This is the largest gap |
+| Flexibility for protocols that were not planned, the main criterion | Track B, `t43`, `t43_deep` and `evolved_e643` run all 11 unseen protocols, with programs by the author of the tasks. With only the manual, Qwen4 solved 8 of the 11 on `evolved_e643`, and the older 32B model solved 1 on Track B |
 | UART, SPI and I2C | Met. UART at 115200 baud, SPI controller in modes 0 to 3, SPI target in mode 0, I2C controller at 100 and 375 kHz, I2C target for controllers at 400 kHz. SPI targets in modes 1 to 3 run on `t43_deep` and `evolved_e643` at 3 MHz, with one byte per frame |
 | Low-speed USB and 10 Mbit Ethernet, stretch goals | Track B sends and receives low-speed USB, and sends whole 10 Mb/s Ethernet frames with their checksum. The host computes the USB checksum, the frame has to lie in program memory, and the signal is single-ended, so a real cable needs a driver outside the chip. On Track B nothing receives Ethernet. The chips with deep queues, `t43_deep` and `evolved_e643`, take Ethernet frames from the host while they send, and receive 10BASE-T frames. The chip from table `t43` does the same with hand-written programs, while its compiler misses the Manchester timing |
 | CAN | On `t43_deep` and `evolved_e643` one lane receives frames at 1 Mb/s, checks the checksum and acknowledges. Identifiers have 11 bits. A program that sends a stuffed bit stream exists, but none that sends complete frames or arbitrates |
@@ -54,5 +54,5 @@ agent's chip (`designs/generated_c2`). On December 30 the chip from the instruct
 
 1. Confirm that the submission form arrived
 2. Decide by about January 8 which chip to enter
-3. A fair test of how well others can program the chip, with a stronger model than the 32B one
+3. A fair test of how well others can program the chip, with a stronger model than the 32B one. Done for `evolved_e643`, open for Track B
 4. Template-shaped project for the chosen chip (`python -m layout.assemble`), and the write-up with verification and use of AI
