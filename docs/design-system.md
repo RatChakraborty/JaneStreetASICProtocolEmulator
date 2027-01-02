@@ -645,6 +645,9 @@ did the same for `evolved_e643`. Of 36 rewrites, 14 were proven to behave the sa
 area from 297,391 to 297,221 µm². The result is `designs/improved_evolved`. The run first threw this rewrite away, because programs failed on it in simulation although the proof had passed.
 The rewrite calls a function that reads signals beyond its arguments. Under `always @*` a simulator does not watch those, while synthesis does, so only the simulation was wrong. The improver
 now writes such blocks as `always_comb`, and a person then repeated its selection over the same 36 rewrites. All 26 hand-written programs pass on the result in simulation.
+Laid out with the settings of `evolved_e643` (run 53321183431), it passes the routing, LVS, antenna, precheck and start-up checks, and all 26 programs pass on its netlist (run 53334662921).
+The slowest path is 13.75 ns against 13.83 ns, the cells take 447,681 µm² against 453,299 µm², and the hold margin is 0.11 ns against 0.15 ns. It has 26 slew warnings against 16 and no
+capacitance warnings. Repeated layouts of one chip differ by more than this, so the two are about equal. `runs/opt-improved-evolved` searches settings for it.
 `docs/submission-checklist.md` compares the chips with the
 competition's rules.
 
