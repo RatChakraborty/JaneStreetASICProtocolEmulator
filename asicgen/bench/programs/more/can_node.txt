@@ -1,0 +1,89 @@
+; CAN at 1 Mb/s, 60 clocks per bit, with 11-bit identifiers. Gives the host the identifier, the control bits (remote, extended, reserved
+; and the length in the low four), every data byte, and then 1 if the checksum was right or 0 if the frame was bad. It acknowledges only
+; a right checksum. Every edge sets the deadline again, so the sender's clock may be off.
+; l: last level, r: equal bits left until a stuffed one, c: checksum, d: data, n: bits left in this field,
+; m: 100 in the identifier, 99 in the control bits, then the data bytes that are left
+(set TX 1)
+idle:                     ; 7 bits without a 0. Inside a frame there are never more than 5
+(wait RX 1) (let k 150)
+quiet:
+(let t (in RX))
+brz t idle
+djnz k quiet
+(let l 1) (let r 4) (let c 0) (let d 0) (let n 12) (let m 100)
+(wait RX 0)
+jmp timed
+look:                     ; an edge comes about 30 clocks after the last sample, if there is one
+(adv 24) (let k 4)
+l1:
+(let t (in RX)) (let t (eq t l))
+brz t edge
+djnz k l1
+(adv 36)
+jmp sample
+edge:
+brz l rise
+(wait RX 0)               ; true at once: the deadline is now
+jmp timed
+rise:
+(wait RX 1)
+timed:                    ; sample about half a bit after the edge. Later would hide the next edge behind the work that follows a sample
+(adv 24)
+sample:
+(let t (in RX)) (let t (eq t l))
+brz t changed
+brz r bad                 ; a sixth equal bit
+(let r (sub r 1))
+jmp bit
+changed:
+(let l (xor l 1))
+brz r stuffed
+(let r 4)
+bit:
+(let d (shl d 1)) (let d (or d l))
+(let t (shr c 14)) (let t (xor t l)) (let t (and t 1)) (let c (shl c 1))
+brz t same
+(let c (xor c 17817))
+same:
+djnz n look
+brz m check
+(push d)                  ; the end of a field
+(let t (sub m 99))
+brz t control
+djnz t data
+(let m 99) (let n 7) (let d 0)
+jmp look
+control:
+(let m (and d 15)) (let t (and d 8))
+brz t short
+(let m 8)
+short:
+(let t (and d 64))
+brz t field
+(let m 0)                 ; a remote frame has no data
+jmp field
+data:
+(let m (sub m 1))
+field:
+(let d 0) (let n 15)
+brz m look
+(let n 8)
+jmp look
+stuffed:
+(let r 4)
+jmp look
+check:                    ; over a frame with its checksum the result is 0
+(let t (shl c 1))
+brz t good
+bad:
+(push 0)
+jmp idle
+good:
+brz r extra
+jmp ack
+extra:
+(adv 60)
+ack:
+(adv 86) (set TX 0) (adv 60) (set TX 1)
+(push 1)
+jmp idle

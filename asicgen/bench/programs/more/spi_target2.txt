@@ -1,0 +1,6 @@
+; Mode 2, a controller at 3 MHz and a byte per frame. SCK idles at 1, both sides read when it falls and change their pin when it rises
+loop:
+(wait CS 1) (wait CS 0) (pull q) (let d 0)
+(repeat 8 (set MISO (shr q 7)) (let q (shl q 1)) (wait SCK 0) (let d (or (in MOSI) (shl d 1))) (wait SCK 1))
+(push d)
+jmp loop

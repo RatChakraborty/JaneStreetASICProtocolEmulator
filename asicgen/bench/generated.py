@@ -1,6 +1,7 @@
 """Runs the hand-written programs on a generated chip: python -m asicgen.bench.generated DESIGN_DIR [TASK ...] [--macro]
 
-They cover what the compiler's own programs do not: the extra protocols, streaming Manchester code and the hidden protocols. The
+They cover what the compiler's own programs do not: the extra protocols, streaming Manchester code, the hidden protocols,
+and on chips with deep queues fast data, SPI targets and a CAN node. The
 assembler is asicgen/gen/asm.py. This file is apart from it, because agents may not import anything that knows the hidden tasks.
 """
 import argparse
@@ -12,11 +13,11 @@ from pathlib import Path
 from ..gen import table
 from ..gen.asm import assemble
 from ..gen.compiler import CompileError
-from . import burst, chipbench, extra, hidden
+from . import burst, chipbench, extra, hidden, more
 
 HERE = Path(__file__).parent / "programs"
 SETS = {"extra": list(extra.TASKS), "visible": ["manchester_tx"], "hidden": list(hidden.TASKS)}
-BURST = {"burst": list(burst.TASKS)}                             # only for chips with deep queues
+BURST = {"burst": list(burst.TASKS), "more": list(more.TASKS)}  # only for chips with deep queues
 
 
 def ethernet(frame, small=()):

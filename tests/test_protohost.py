@@ -11,7 +11,7 @@ from asicgen.bench import chipbench
 from asicgen.contract import ROOT
 
 
-@pytest.mark.parametrize("name,free", [("four_lane", 4), ("system-1_t43", 4), ("t43_deep", 15)])
+@pytest.mark.parametrize("name,free", [("four_lane", 4), ("system-1_t43", 4), ("t43_deep", 15), ("evolved_e643", 15)])
 def test_tool_on_rtl(tmp_path, name, free):
     d = ROOT / "designs" / name
     assert chipbench.build(sorted(d.glob("*.sv")), tmp_path / "chip.vvp") is None

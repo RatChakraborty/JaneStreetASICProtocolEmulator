@@ -457,6 +457,12 @@ The full layout with these settings (run 52702913412) gives the same numbers and
 All 22 hand-written programs pass on its netlist (run 52713379710).
 All 22 hand-written programs pass in simulation and on the netlist of the first layout (run 52659496581), among them all 8 extra and 11 hidden protocols.
 
+**SPI targets and CAN.** Four more hand-written programs run on the two chips with deep queues (`asicgen/bench/more.py`). Three make the chip an SPI
+target in modes 1 to 3 for a controller at 3 MHz. The fourth is a CAN node in one lane. It removes the stuffed bits, follows the sender's clock, computes the
+checksum bit by bit and acknowledges a frame only if it is right. Its checker sends a damaged frame, a frame that another node stops, a remote frame and one
+with a stuffed bit after the checksum, and sender clocks are off by up to 0.4%. On `evolved_e643` it also received 160 random frames with clocks off by up to 0.5%. Like the others, these
+programs were written by the author of the checkers.
+
 **Manual and assembler.** `asicgen/gen/manual.py` writes `ISA.md` and `asm.py` for any generated chip from its table. The two examples in the manual are tested.
 
 **Choice of base model.** The pipeline started with Qwen2.5-Coder from 2024. Before any training for Track C, two newer open

@@ -99,3 +99,24 @@ def test_deep_queues_carry_ethernet_both_ways(name, old, new):
     job = asm.assemble(d, text.replace(old, new) if old else text, chipbench.tasks_of("burst")[name]["pins"])
     assert not old or old in text
     assert chipbench.run(DEEP, [name], which="burst", programs={name: job})[name]["passed"] == (not old)
+
+
+MORE = [(n, None, None) for n in asm.BURST["more"]] + [
+    ("spi_target1", "(wait SCK 1)", "(wait SCK 0)"), ("spi_target2", "(shr q 7)", "(shr q 6)"), ("spi_target3", "(or (in MOSI)", "(or (xor (in MOSI) 1)"),
+    ("can_node", "(xor c 17817)", "(xor c 17816)"), ("can_node", "brz t good\n", "jmp good\n"), ("can_node", "brz r extra\n", "nop\n"),
+    ("can_node", "brz r bad ", "nop\nnop "), ("can_node", "(let m 0)", "nop"), ("can_node", "(adv 60) (set TX 1)", "(adv 90) (set TX 1)")]
+
+
+@pytest.mark.parametrize("name,old,new", MORE)
+def test_spi_targets_and_can(name, old, new):
+    chip = CHIP.parent / "evolved_e643"
+    d = json.loads((chip / "table.json").read_text())
+    text = asm.source(d, name)
+    assert old is None or old in text
+    job = asm.assemble(d, text.replace(old, new) if old else text, chipbench.tasks_of("more")[name]["pins"])
+    assert chipbench.run(chip, [name], which="more", programs={name: job})[name]["passed"] == (not old)
+
+
+def test_can_checksum_against_the_published_value():
+    from asicgen.bench import more
+    assert more.crc15([b for c in b"123456789" for b in more.bits(c, 8, True)]) == 0x059E
