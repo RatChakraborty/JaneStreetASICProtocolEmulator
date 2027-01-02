@@ -1,0 +1,65 @@
+{
+ "lanes": 4,
+ "fast_loops": true,
+ "pin_slots": 8,
+ "fifo": 128,
+ "small": [
+  0,
+  1,
+  40,
+  8,
+  6,
+  24,
+  75
+ ],
+ "instructions": [
+  {
+   "name": "x0",
+   "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1))"
+  },
+  {
+   "name": "x1",
+   "semantics": "(set P0 (shr R0 7)) (let R0 (shl R0 1)) (adv K0)"
+  },
+  {
+   "name": "x2",
+   "semantics": "(set P0 (and R0 1)) (let R0 (shr R0 1)) (adv E0)"
+  },
+  {
+   "name": "x3",
+   "semantics": "(oe P0 (xor (shr R0 7) 1)) (let R0 (shl R0 1)) (adv E0)"
+  },
+  {
+   "name": "x4",
+   "semantics": "(set P0 (xor (and R0 1) 1)) (adv K0) (set P0 (and R0 1)) (let R0 (shr R0 1)) (adv K0)"
+  },
+  {
+   "name": "x5",
+   "semantics": "(let R0 (or (shl (in P0) 7) (shr R0 K3)))"
+  },
+  {
+   "name": "x6",
+   "semantics": "(let R0 (or (in P0) (shl R0 1)))"
+  },
+  {
+   "name": "x7",
+   "semantics": "(set P0 E0) (adv E1)"
+  },
+  {
+   "name": "x8",
+   "semantics": "(adv E0) (oe P0 E1)"
+  },
+  {
+   "name": "x9",
+   "semantics": "(adv E0) (set P0 E1)"
+  },
+  {
+   "name": "x10",
+   "semantics": "(oe P0 0) (wait P0 K3) (adv 75) (oe P0 1)"
+  },
+  {
+   "name": "x11",
+   "semantics": "(set P0 E1) (let R2 (shr|sub R2 1))"
+  }
+ ]
+}

@@ -170,6 +170,12 @@ def same(old, new, name, others="", timeout=240):
             + (", ".join(names[:12]) or log[-500:]))
 
 
+def watch_all(rtl):
+    """Simulators do not watch signals that a function reads on its own when it is called under `always @*`, but synthesis does.
+    `always_comb` watches them, so that the programs run on the same behavior that the proof and the chip have."""
+    return re.sub(r"\balways\s*@\s*(\*|\(\s*\*\s*\))", "always_comb", rtl)
+
+
 def screen(text, name, old):
     """(module source, None) or (None, reason)."""
     rtl = coder.extract(text, name)
@@ -183,6 +189,7 @@ def screen(text, name, old):
         return None, why
     if re.search(r"'\s*s?[bodh][0-9a-f_]*[xz?]|'[xz]\b|\bcase[xz]\b|\(\*(?!\))|\bassume\b|\bassert\b", code, re.I):
         return None, "x and z values, casex, casez, attributes and assertions are not allowed."
+    rtl = watch_all(rtl)
     if "`default_nettype" not in rtl:
         rtl = "`default_nettype none\n" + rtl + "\n`default_nettype wire"
     if code.split() == harness.strip_comments(old).split():

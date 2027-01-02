@@ -4,7 +4,10 @@
  "samples": 12,
  "rounds": 3,
  "round": 0,
- "job": null,
+ "job": {
+  "id": "system-1-improve-t43-r0",
+  "ref": "asicgen-improver"
+ },
  "jobs": [],
  "base": {
   "ok": true,

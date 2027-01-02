@@ -16,7 +16,7 @@ Status: in progress. See the README for setup.
 | Programming agent | Finished on Track B. The 32B model solved 1 of 11 hidden protocols (8080 display bus) in 3 rounds of 8 programs |
 | Layout | The four-lane design passes the whole flow and the Tiny Tapeout precheck at 60 MHz, with 0.3 ns to spare in the worst corner. All 26 of its programs pass on the routed netlist, now as part of every layout run (`layout/gates.py`) |
 | Combined system | Written and tested without a model (`asicgen/system.py`). `system-1` waits for GPU time |
-| Chip improver | Working (`asicgen/improver.py`). Its first run with Qwen4, on `generated_c1`, made the logic 1.6% smaller and 0.6% faster before layout |
+| Chip improver | Working (`asicgen/improver.py`). Its first run with Qwen4, on `generated_c1`, made the logic 1.6% smaller and 0.6% faster before layout. On `evolved_e643` the slowest path before layout got 1.7% faster |
 | Processor generator (Track C) | Working (`asicgen/gen`). A table with only the base instructions runs 14 of 15 training protocols |
 | Repair adapter (Track C) | 3,064 examples and a held-out set of 60 built (`runs/repair-1`). The plain 32B model already repairs 72% of the held-out bugs, so harder examples are needed before training |
 | Layout optimizer | Written (`asicgen/optimizer.py`). In 24 layouts, `opt-1` brought the four-lane design from 16.28 ns to 13.43 ns with no rule violations |
@@ -641,7 +641,11 @@ used, one each in the host link, the lane and the top module. The last round add
 5,921 to 5,885 ps. The result is `designs/improved_c1`. Laid out with the settings of `generated_c1` (run 53254843740), it
 passes the routing, LVS, antenna, precheck and start-up checks. Its cells take 343,460 µm² against 355,729 µm², 3.4% less, and the slowest path is 14.12 ns against 14.08 ns. This is one layout
 of each chip, so the small difference in speed means nothing and part of the one in area may be chance. `runs/improve-evolved`
-does the same for `evolved_e643`. `docs/submission-checklist.md` compares the chips with the
+did the same for `evolved_e643`. Of 36 rewrites, 14 were proven to behave the same and one, of the lane, is used. Before layout the slowest path went from 6,156 to 6,049 ps and the
+area from 297,391 to 297,221 µm². The result is `designs/improved_evolved`. The run first threw this rewrite away, because programs failed on it in simulation although the proof had passed.
+The rewrite calls a function that reads signals beyond its arguments. Under `always @*` a simulator does not watch those, while synthesis does, so only the simulation was wrong. The improver
+now writes such blocks as `always_comb`, and a person then repeated its selection over the same 36 rewrites. All 26 hand-written programs pass on the result in simulation.
+`docs/submission-checklist.md` compares the chips with the
 competition's rules.
 
 **Practice modules** (`asicgen/train/tasks.py`, `practice.py`). 25 families of small clocked modules, such as a timed sampler, an

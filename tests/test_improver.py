@@ -46,6 +46,9 @@ def test_screen():
     assert "not allowed" in answer(SHARED.replace("  assign", "  (* keep *) assign"))[1]
     assert "exactly one" in answer(SHARED + "module b; endmodule\n")[1]
     assert improver.screen("no code", "leaf", LEAF)[0] is None
+    for star in ("@*", "@ (*)", "@( * )"):                  # a simulator would miss signals that a function reads on its own
+        rtl = answer(SHARED.replace("  always_ff", f"  reg [7:0] z; always {star} z = a;\n  always_ff"))[0]
+        assert "always_comb z = a;" in rtl and "always_ff @(posedge clk" in rtl
 
 
 class Backend:
